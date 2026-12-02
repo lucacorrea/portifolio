@@ -1,4 +1,4 @@
-# Mapa de telas — CGM360 V0.1
+# Mapa de telas — CGM360 V0.2
 
 ## Controladoria
 - Visão geral

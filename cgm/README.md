@@ -1,4 +1,4 @@
-# CGM360 — Protótipo navegável V0.1
+# CGM360 — Protótipo navegável V0.2
 **Prefeitura Municipal de Coari • Controladoria Geral do Município**
 
 ## Como abrir
@@ -16,7 +16,7 @@ Alternativamente, abra `index.html` mantendo a pasta `assets` no mesmo local. É
 - Navegação lateral, busca global (Ctrl+K), filtros, abas, paginação e ações por clique na linha.
 - Cadastro e edição local de registros nos módulos permitidos, histórico simulado, movimentações, checklist, matriz de riscos, agenda, relatórios, CSV e impressão pelo navegador.
 - Telas responsivas para desktop e celular.
-- Identidade visual conceitual azul-marinho e verde-petróleo; o ícone institucional não é o brasão oficial.
+- Identidade visual própria em azul-marinho e azul institucional, com barra superior escura, menu lateral claro, central de trabalho reorganizada e ícone de escudo conceitual (não é o brasão oficial).
 
 ## Limites da versão
 Este é um protótipo de interface, não um sistema operacional. Não há PHP, servidor de aplicação, autenticação ou autorização reais, MySQL, integração externa, assinatura digital, transmissão de documentos, gestão oficial ou validação jurídica. Dados e números são fictícios. Os perfis e fluxos são propostas. Não insira informações reais ou sigilosas.
@@ -36,4 +36,4 @@ A aplicação tenta salvar alterações em `localStorage`, quando permitido pelo
 Após aprovação visual e validação dos requisitos pela CGM, migrar para arquitetura PHP modular com MySQL/MariaDB, rotas, controllers, serviços, views, migrations, autenticação e permissões verificadas no backend. Não reutilizar o login simulado ou o localStorage como mecanismos de segurança.
 
 ## Verificação realizada
-Sintaxe JavaScript validada com Node.js. Navegação, detalhes e modais dos quatro ambientes exercitados em Chromium, incluindo cadastro, movimentação, checklist, relatório, exportação CSV e viewport móvel de 390px. O ambiente de testes bloqueou navegação direta para `file://` e servidor local, por isso os arquivos CSS/JS foram carregados no navegador de teste por injeção local. A abertura direta em navegador do usuário e a persistência entre sessões não foram verificadas neste ambiente.
+Na V0.2, a identidade visual foi reformulada após comparação com o projeto Obras360. As 41 páginas, os quatro ambientes e as interações originais foram preservados. Sintaxe JavaScript validada com Node.js. Navegação, detalhes e modais dos quatro ambientes exercitados em Chromium, incluindo cadastro, movimentação, checklist, relatório, exportação CSV e viewport móvel de 390px. O ambiente de testes bloqueou navegação direta para `file://` e servidor local, por isso os arquivos CSS/JS foram carregados no navegador de teste por injeção local. A abertura direta em navegador do usuário e a persistência entre sessões não foram verificadas neste ambiente.
