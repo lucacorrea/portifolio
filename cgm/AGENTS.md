@@ -32,3 +32,8 @@
 - O perfil autenticado `suporte` tem acesso a todos os módulos, formulários e operações existentes, em teste e produção. A troca de ambiente altera a apresentação, não a autoridade. Não ocultar formulários nem módulos do suporte.
 - Preservar isolamento de contas institucionais, autoria real nos logs, validações, CSRF e autenticação. Não criar formulários para adulterar logs, históricos e registros protegidos.
 - Não reduzir os privilégios do suporte sem autorização explícita. Manter layout, URL limpa e conexão existentes.
+
+## RC2.7 — Exportação e impressão
+- Não oferecer exportação CSV como substituto do Excel. Usar XLSX real, com as três abas e a padronização de tabelas do Obras360 V6 adaptadas à CGM360.
+- A emissão deve consultar o MySQL no servidor, respeitar sessão, CSRF, permissões, unidade e filtros e registrar auditoria. Não exportar senhas, hashes ou tokens.
+- Preservar o CSS principal e o layout aprovado. A impressão tem folha de estilos independente e identidade CGM360; não limitar a exportação à página atual da tabela.
