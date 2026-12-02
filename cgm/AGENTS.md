@@ -25,5 +25,10 @@
 - Manter a URL do painel fixa em `/cgm/public/`, sem page/view/id. Preservar a navegação no histórico da aba, vinculada à sessão e ao ambiente; revalidar acesso e registro antes de restaurar. Não armazenar dados de formulários no histórico.
 
 ## RC2.5
-- Em teste, suporte pode operar os formulários autorizados do ambiente CGM/secretaria selecionado, com auditoria do ator real. Em produção preservar somente leitura na troca de ambiente. Gestão permanece consulta.
+- Política RC2.5 substituída pela RC2.6 abaixo.
 - Capacidades de salvar, tramitar e conferir vêm do PHP; validar novamente em cada POST. Não modificar CSS ou esquema sem necessidade.
+
+## RC2.6 — acesso integral do desenvolvedor
+- O perfil autenticado `suporte` tem acesso a todos os módulos, formulários e operações existentes, em teste e produção. A troca de ambiente altera a apresentação, não a autoridade. Não ocultar formulários nem módulos do suporte.
+- Preservar isolamento de contas institucionais, autoria real nos logs, validações, CSRF e autenticação. Não criar formulários para adulterar logs, históricos e registros protegidos.
+- Não reduzir os privilégios do suporte sem autorização explícita. Manter layout, URL limpa e conexão existentes.

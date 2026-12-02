@@ -27,3 +27,10 @@ PDO MySQL e servidor MySQL/MariaDB indisponíveis no ambiente local; tentativa d
 ## RC2.1
 - Validar a leitura exclusiva de config/conexao.php e ausência de exposição HTTP da configuração.
 - Não há mudança no SQL. Testar a conexão e o login real na Hostinger.
+
+## RC2.6 — Acesso integral do suporte
+- `php tools/testar_formularios.php`: verifica que o perfil autenticado suporte conserva todas as capacidades nos quatro ambientes; módulos desativados não limitam o suporte, contas institucionais preservam suas restrições.
+- `node tools/testar_formularios.cjs`: 30 formulários, 178 combinações de módulo/perfil, campos e envio simulado à API aprovados.
+- `node tools/testar_url_limpa.cjs`: 64 rotas institucionais e 160 acessos adicionais de suporte, com History API simulada, aprovados.
+- CSS, scripts SQL e configuração da conexão preservados byte a byte. Sintaxe PHP e JavaScript aprovada.
+- Homologação pendente: testar autenticação e gravação real no MySQL, trocar entre os quatro ambientes com suporte, criar e editar registros e conferir a autoria nos logs. Testar contas comuns para verificar que as restrições continuam vigentes.

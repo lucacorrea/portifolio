@@ -10,9 +10,9 @@ const context=vm.createContext({document,window:{CGM_BOOT:{csrf:'csrf-test'}},co
 vm.runInContext(fs.readFileSync(root+'/public/assets/data.js','utf8')+'\n'+appjs.slice(0,appjs.indexOf("document.addEventListener('click'")),context);
 const run=s=>vm.runInContext(s,context);context.navSpy=(...a)=>lastNav=a;context.toastSpy=()=>{};run('go=navSpy;toast=toastSpy');
 async function main(){let seen=new Set(),cases=0;
-for(const [role,perms] of Object.entries(matrix)){
- context.testRole=role;context.testPerms=perms;
- run("role=testRole;unit='Secretaria de teste';ctx={role,readonly:false};permissions=testPerms;ORGS.splice(0,ORGS.length,'Secretaria de teste');actor={id:1,role:'suporte',name:'Suporte'};db={};");
+for(const [key,perms] of Object.entries(matrix)){
+ const [actorRole,role=actorRole]=key.split(':');context.testRole=role;context.testActor=actorRole;context.testPerms=perms;
+ run("role=testRole;unit='Secretaria de teste';ctx={role,readonly:false,actor_role:testActor};permissions=testPerms;ORGS.splice(0,ORGS.length,'Secretaria de teste');actor={id:1,role:testActor,name:'Usuário QA'};db={};");
  for(const [m,p] of Object.entries(schema.PAGES)){
   if(!perms[m].save)continue;seen.add(m);cases++;
   context.testModule=m;run("page=testModule;view='create';recordId=null;");
