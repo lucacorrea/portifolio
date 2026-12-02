@@ -28,8 +28,8 @@ body{background:var(--bg)}
 @media(max-width:680px){.main{padding:15px 12px}.topbar{height:62px;padding:0 10px}.pagehead{align-items:flex-start;padding-bottom:12px}.pagehead h1{font-size:24px}.banner{padding:18px 15px;min-height:0}.banner h2{font-size:20px}.metrics{gap:0}.metrics>.metric{min-height:116px;padding:12px;border-bottom:1px solid var(--line)}.metrics>.metric:nth-child(2n){border-right:0}.metrics>.metric:nth-last-child(-n+2){border-bottom:0}.metric-value{font-size:26px}.dashboard-grid,.workbench{grid-template-columns:minmax(0,1fr);gap:12px}.work-queue .quick-grid{padding:10px;gap:6px}.quick{padding:9px}.quick small{font-size:10px}.quick>.ico{display:none}.login{display:block;padding:13px}.login-visual{min-height:0;border-right:1px solid #3a5487;border-radius:9px 9px 0 0;padding:23px}.login-hero{margin:18px 0 0}.login-seal{display:none}.login-hero h1{font-size:33px;letter-spacing:-1px}.login-side{border-radius:0 0 9px 9px;padding:24px 20px 30px}.login-box h1{font-size:26px}.login-box>p{font-size:13px}.cardhead{padding:14px 13px}.priority-panel .cardhead{padding:12px 13px}.notice{margin-bottom:15px}}
 @media print{.layout{display:block}.pagehead{border:0}.metrics{border:1px solid #bbb;box-shadow:none}.banner{background:white!important;color:#142851!important;border:1px solid #bbb}.banner p,.banner .eyebrow{color:#243c65!important}.paper-head{border-color:#193e80}.card{box-shadow:none}}
 
-/* V0.3 — ajustes pontuais solicitados: fundo externo branco e saída na troca de ambiente. */
-.login{background:#fff}
+/* V0.3 — ajustes pontuais solicitados: fundo externo ajustado e saída na troca de ambiente. */
+.login{background:#edf1f8}
 .login-side{border:1px solid #dce3ef;border-left:0;box-shadow:none}
 .session-actions{border-top:1px solid var(--line);margin-top:17px;padding-top:16px}
 .session-logout{width:100%;color:#ad3444;border-color:#efd0d5;background:#fff9f9}

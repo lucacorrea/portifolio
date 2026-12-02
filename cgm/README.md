@@ -1,4 +1,4 @@
-# CGM360 — Protótipo navegável V0.3
+# CGM360 — Protótipo navegável V0.4
 **Prefeitura Municipal de Coari • Controladoria Geral do Município**
 
 ## Como abrir
@@ -43,3 +43,9 @@ Na V0.2, a identidade visual foi reformulada após comparação com o projeto Ob
 - Encerrar sessão dentro da janela Trocar ambiente, em todos os perfis, mantendo o atalho original.
 - Arquivos modulares com versão na URL para reduzir problemas de cache após publicação.
 - V0.3: sintaxe validada com Node.js; fundo branco e encerramento de sessão testados em Chromium nos quatro perfis e em viewport móvel, nas versões autônoma e modular (conteúdo carregado diretamente no navegador de teste). Sem erros JavaScript detectados nesses testes.
+
+## Alterações V0.4
+- Fundo externo da tela de login em #EDF1F8 (RGB 237, 241, 248), conforme amostra fornecida. Painel institucional azul, formulário branco e demais funcionalidades preservados.
+- Versão dos recursos atualizada para evitar cache antigo.
+
+- Testes V0.4: cor exata confirmada em Chromium nas duas versões; encerramento de sessão nos quatro perfis e layout móvel verificados, sem erros de JavaScript nos testes.
