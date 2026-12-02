@@ -1,6 +1,6 @@
-# CGM360 — V1.0 RC2.1
+# CGM360 — V1.0 RC2.2
 
-Controladoria Geral do Município de Coari. Aplicação PHP + MySQL, com layout do protótipo V0.4 preservado byte por byte no CSS.
+Controladoria Geral do Município de Coari. Aplicação PHP + MySQL, com layout do protótipo V0.4 preservado, exceto pelos ajustes pontuais de espaçamento das ações da conta.
 
 ## Antes de instalar
 
@@ -35,3 +35,7 @@ Testes realizados nesta entrega: sintaxe PHP/JS, CSS idêntico, cobertura estát
 ## RC2.1 — Correção DB-CONFIGURACAO
 
 Fonte única: `config/conexao.php`; `app/conexao.php` é o conector PDO utilizado por `db()` em todos os módulos. A configuração foi validada localmente sem exibir a senha. Não há alteração de layout ou esquema SQL nesta revisão. O erro DB-CONFIGURACAO indica configuração ausente ou inválida; DB-CREDENCIAIS indica recusa pelo MySQL; DB-CONEXAO indica indisponibilidade do host; DB-DRIVER indica ausência de pdo_mysql. A conexão real na hospedagem ainda precisa ser testada. Para diagnosticar, execute `php tools/verificar.php` em terminal privado. Nunca exponha os arquivos de configuração por HTTP.
+
+## RC2.2 — Ajuste visual
+
+Botões Alterar senha e Encerrar sessão com largura uniforme e intervalo de 10 px na modal. Na tela de alteração de senha, a saída está em uma seção separada por margem e divisor. Cache dos arquivos estáticos atualizado. Não houve alteração no banco, conexão ou autenticação.

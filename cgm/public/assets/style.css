@@ -38,3 +38,9 @@ body{background:var(--bg)}
 .session-logout:hover{background:#fcecef;border-color:#db9ca6}
 .session-logout:focus-visible{outline:2px solid #ad3444;outline-offset:2px}
 @media(max-width:680px){.login-side{border-left:1px solid #dce3ef;border-top:0}}
+
+/* RC2.2 — espaçamento e alinhamento das ações de segurança da conta. */
+.session-actions{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.session-actions>.action-row{width:100%;min-width:0;box-sizing:border-box}
+.password-session-actions{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.password-session-actions>.btn{width:100%;justify-content:center;min-height:42px}
