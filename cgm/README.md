@@ -1,11 +1,11 @@
-# CGM360 — Protótipo navegável V0.2
+# CGM360 — Protótipo navegável V0.3
 **Prefeitura Municipal de Coari • Controladoria Geral do Município**
 
 ## Como abrir
 1. Extraia todo o ZIP para uma pasta.
 2. Abra `ABRIR-CGM360.html` com o Chrome, Edge ou Firefox. Essa versão é autônoma, inclusive sem internet.
 3. Na tela inicial, escolha um dos quatro ambientes demonstrativos (não exige senha real).
-4. Para mudar de ambiente, utilize **Trocar ambiente** no menu lateral.
+4. Para mudar de ambiente, utilize **Trocar ambiente** no menu lateral. A mesma janela também oferece **Encerrar sessão**, com confirmação.
 
 Alternativamente, abra `index.html` mantendo a pasta `assets` no mesmo local. É a versão modular, indicada para continuar o desenvolvimento.
 
@@ -37,3 +37,9 @@ Após aprovação visual e validação dos requisitos pela CGM, migrar para arqu
 
 ## Verificação realizada
 Na V0.2, a identidade visual foi reformulada após comparação com o projeto Obras360. As 41 páginas, os quatro ambientes e as interações originais foram preservados. Sintaxe JavaScript validada com Node.js. Navegação, detalhes e modais dos quatro ambientes exercitados em Chromium, incluindo cadastro, movimentação, checklist, relatório, exportação CSV e viewport móvel de 390px. O ambiente de testes bloqueou navegação direta para `file://` e servidor local, por isso os arquivos CSS/JS foram carregados no navegador de teste por injeção local. A abertura direta em navegador do usuário e a persistência entre sessões não foram verificadas neste ambiente.
+
+## Alterações V0.3
+- Fundo externo da tela de acesso branco; painel institucional azul preservado.
+- Encerrar sessão dentro da janela Trocar ambiente, em todos os perfis, mantendo o atalho original.
+- Arquivos modulares com versão na URL para reduzir problemas de cache após publicação.
+- V0.3: sintaxe validada com Node.js; fundo branco e encerramento de sessão testados em Chromium nos quatro perfis e em viewport móvel, nas versões autônoma e modular (conteúdo carregado diretamente no navegador de teste). Sem erros JavaScript detectados nesses testes.
