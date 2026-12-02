@@ -17,3 +17,6 @@
 ## RC2.1
 - A configuração única do banco fica em `config/conexao.php` (privada, fora de public e ignorada pelo Git). O conector `app/conexao.php` usa esses dados. Não utilizar arquivos de configuração antigos nem credenciais do Obras360.
 - Preservar o layout e o esquema RC2; validar a conexão real na hospedagem.
+
+## RC2.3
+- Permitir retorno ao painel na alteração voluntária de senha, sem encerrar sessão ou enviar formulário. Manter a troca inicial obrigatória protegida pelo servidor.

@@ -1,4 +1,4 @@
-# CGM360 — V1.0 RC2.2
+# CGM360 — V1.0 RC2.3
 
 Controladoria Geral do Município de Coari. Aplicação PHP + MySQL, com layout do protótipo V0.4 preservado, exceto pelos ajustes pontuais de espaçamento das ações da conta.
 
@@ -39,3 +39,7 @@ Fonte única: `config/conexao.php`; `app/conexao.php` é o conector PDO utilizad
 ## RC2.2 — Ajuste visual
 
 Botões Alterar senha e Encerrar sessão com largura uniforme e intervalo de 10 px na modal. Na tela de alteração de senha, a saída está em uma seção separada por margem e divisor. Cache dos arquivos estáticos atualizado. Não houve alteração no banco, conexão ou autenticação.
+
+## RC2.3 — Retorno ao painel
+
+A tela de alteração voluntária da senha possui a opção Voltar ao painel, sem enviar o formulário nem encerrar a sessão. Quando a troca inicial é obrigatória, o servidor não disponibiliza o botão e continua bloqueando o acesso ao painel até a atualização da senha. Não há alteração no SQL ou na configuração do banco.

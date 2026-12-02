@@ -1,3 +1,3 @@
 <?php
-header("Cache-Control: no-store");
-header("Location: public/index.php",true,302); exit;
+require_once __DIR__.'/../app/modules.php';require_once __DIR__.'/../app/view.php';
+try{$u=require_login();shell(['mode'=>'app','state'=>snapshot($u)]);}catch(Throwable $e){error_log('[CGM360 carregamento] '.$e);service_error();}

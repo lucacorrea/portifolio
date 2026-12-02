@@ -44,3 +44,7 @@ body{background:var(--bg)}
 .session-actions>.action-row{width:100%;min-width:0;box-sizing:border-box}
 .password-session-actions{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .password-session-actions>.btn{width:100%;justify-content:center;min-height:42px}
+
+/* RC2.3: ações independentes na alteração de senha. */
+.password-session-actions{display:flex;flex-direction:column;gap:10px}
+.password-session-actions>a.btn{text-decoration:none}
