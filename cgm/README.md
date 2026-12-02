@@ -1,4 +1,4 @@
-# CGM360 — V1.0 RC2.3
+# CGM360 — V1.0 RC2.5
 
 Controladoria Geral do Município de Coari. Aplicação PHP + MySQL, com layout do protótipo V0.4 preservado, exceto pelos ajustes pontuais de espaçamento das ações da conta.
 
@@ -20,7 +20,7 @@ Requisitos: PHP 8.2+ (recomendado 8.4), PDO MySQL, Argon2id, fileinfo, sessões 
 
 ## Autenticação e sessão
 
-Não há entrada livre ou login demonstrativo. O formulário envia para `actions-login.php`, que consulta `users`, verifica a senha por Argon2id, estado da conta, CSRF e limites de tentativas. O perfil vem do banco; não pode ser escolhido no login. O suporte pode consultar outros ambientes de maneira auditada e somente leitura. Após atualizar a versão, é necessário fazer login uma vez, pois a sessão RC2 usa o cookie próprio `cgm360_sid_v2`. A sessão permanece nas atualizações da página; o URL também preserva o módulo/registro atual. O limite de inatividade é 30 minutos e o absoluto, 12 horas. O logout destrói a sessão. Erros de banco mostram erro 503 e não apagam a sessão. O navegador não armazena registros em localStorage/sessionStorage.
+Não há entrada livre ou login demonstrativo. O formulário envia para `actions-login.php`, que consulta `users`, verifica a senha por Argon2id, estado da conta, CSRF e limites de tentativas. O perfil vem do banco; não pode ser escolhido no login. O suporte pode operar cadastros da CGM e da secretaria selecionada somente em APP_ENV=teste, com autoria real e auditoria. Em produção a troca de ambiente continua somente leitura. Gestão municipal permanece somente consulta. Após atualizar a versão, é necessário fazer login uma vez, pois a sessão RC2 usa o cookie próprio `cgm360_sid_v2`. A sessão permanece nas atualizações da página; o histórico interno da aba preserva o módulo/registro atual sem parâmetros na URL. O limite de inatividade é 30 minutos e o absoluto, 12 horas. O logout destrói a sessão. Erros de banco mostram erro 503 e não apagam a sessão. O navegador não armazena registros em localStorage/sessionStorage.
 
 ## Banco de dados
 
@@ -43,3 +43,15 @@ Botões Alterar senha e Encerrar sessão com largura uniforme e intervalo de 10 
 ## RC2.3 — Retorno ao painel
 
 A tela de alteração voluntária da senha possui a opção Voltar ao painel, sem enviar o formulário nem encerrar a sessão. Quando a troca inicial é obrigatória, o servidor não disponibiliza o botão e continua bloqueando o acesso ao painel até a atualização da senha. Não há alteração no SQL ou na configuração do banco.
+
+## RC2.4 — Navegação com URL limpa
+
+O painel mantém o endereço `/cgm/public/` em todos os módulos, listagens, cadastros, edições e detalhes. O histórico da aba preserva somente os identificadores de navegação ao recarregar, vinculados à sessão e ao ambiente. As permissões e a existência do registro são revalidadas com o estado recebido do servidor. Links antigos com `?page=...` são interpretados e limpos após autenticação. Não há armazenamento de dados dos formulários no navegador nem mudança de SQL. Login, troca de senha e endpoints PHP continuam separados.
+
+Validação RC2.4: `node tools/testar_url_limpa.cjs` verificou 64 rotas, restauração da navegação, formulários, detalhes, remoção de registro, mudança de sessão e links legados com History API simulada. Sintaxe PHP/JS e regras de acesso aprovadas; CSS, SQL e configuração de conexão preservados. O navegador local bloqueou a navegação HTTP do teste, portanto a recarga em navegador real com login MySQL deve ser confirmada na hospedagem.
+
+## RC2.5 — Restabelecimento dos formulários
+
+A causa da ausência de cadastros para o suporte era a troca de ambiente somente leitura. Em `APP_ENV=teste`, o suporte pode exercer as operações do perfil CGM ou da secretaria selecionada, sempre com autoria real nos logs e restrições do perfil. Em produção, o acesso técnico a outros ambientes permanece somente leitura; contas institucionais mantêm suas permissões próprias. Gestão municipal, logs, perfis fixos e backups continuam consultas (backup real pela CLI). A matriz de capacidades agora vem do PHP e diferencia salvar, tramitar e conferir. Todos os 30 formulários de cadastro previstos (29 tabelas de módulos + usuários) continuam na estrutura original; cadastro e edição enviam à API com CSRF e validação no servidor. Dados são lidos do MySQL, não de seeds JavaScript. Nenhuma mudança de SQL ou CSS. A URL limpa RC2.4 foi preservada.
+
+**Testes locais:** `php tools/testar_formularios.php` e `node tools/testar_formularios.cjs` conferem capacidades do servidor, campos de formulário, tabelas e envio simulado à API. `node tools/testar_url_limpa.cjs` verifica a navegação. O teste real de gravação depende do MySQL; execute `php tools/testar_persistencia.php` em banco de teste separado. Não declare homologação integral sem testar as operações na hospedagem.

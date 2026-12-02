@@ -20,3 +20,10 @@
 
 ## RC2.3
 - Permitir retorno ao painel na alteração voluntária de senha, sem encerrar sessão ou enviar formulário. Manter a troca inicial obrigatória protegida pelo servidor.
+
+## RC2.4
+- Manter a URL do painel fixa em `/cgm/public/`, sem page/view/id. Preservar a navegação no histórico da aba, vinculada à sessão e ao ambiente; revalidar acesso e registro antes de restaurar. Não armazenar dados de formulários no histórico.
+
+## RC2.5
+- Em teste, suporte pode operar os formulários autorizados do ambiente CGM/secretaria selecionado, com auditoria do ator real. Em produção preservar somente leitura na troca de ambiente. Gestão permanece consulta.
+- Capacidades de salvar, tramitar e conferir vêm do PHP; validar novamente em cada POST. Não modificar CSS ou esquema sem necessidade.

@@ -2,8 +2,8 @@ Options -Indexes
 DirectoryIndex index.php index.html
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteRule ^(?:index\.html|ABRIR-CGM360\.html)$ public/index.php [R=302,L,NC]
-RewriteRule ^$ public/index.php [R=302,L]
+RewriteRule ^(?:index\.html|ABRIR-CGM360\.html)$ public/ [R=302,L,NC]
+RewriteRule ^$ public/ [R=302,L]
 RewriteRule ^(?!public(?:/|$)|index\.php$).+ - [F,L,NC]
 </IfModule>
 <FilesMatch "(?i)(\.env|\.sql|\.log|\.ini|\.bak|\.zip|PRIMEIRO_ACESSO\.txt)$">

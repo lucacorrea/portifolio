@@ -5,17 +5,25 @@ function schema(): array {static $s;return $s??=json_decode(file_get_contents(AP
 function context(array $u): array {
  $role=$u['role'];$org=$u['org'];
  if($role==='suporte'&&isset($_SESSION['view_role'])){$role=$_SESSION['view_role'];$org=$_SESSION['view_org']??'';}
- return ['role'=>$role,'org'=>$org,'readonly'=>$u['role']==='suporte'&&$role!=='suporte','actor_role'=>$u['role']];
+ return ['role'=>$role,'org'=>$org,'readonly'=>$u['role']==='suporte'&&$role!=='suporte'&&!(env_value('APP_ENV','teste')==='teste'&&in_array($role,['cgm','secretaria'],true)),'actor_role'=>$u['role']];
 }
 function allowed(array $c,string $m): bool {return $m==='ajuda'||in_array($m,array_merge(...array_column(schema()['NAV'][$c['role']],1)),true);}
 function disabled_modules(): array {$st=db()->query("SELECT name FROM settings WHERE name LIKE 'mod-%' AND value='0'");return array_map(fn($r)=>substr($r['name'],4),$st->fetchAll());}
 function may_read(array $c,string $m): bool {return allowed($c,$m)&&($c['role']==='suporte'||!in_array($m,disabled_modules(),true));}
-function may_write(array $c,string $m,string $op='save'): bool {
- if($c['readonly']||!may_read($c,$m)||!isset(schema()['PAGES'][$m])||!empty(schema()['PAGES'][$m]['readonly'])||$m==='perfis')return false;
+/** Authorization rules shared by the API and the browser's form capabilities. */
+function write_policy(array $c,string $m,string $op='save'): bool {
+ if(!in_array($op,['save','transition','check'],true)||$c['readonly']||!isset(schema()['PAGES'][$m])||!empty(schema()['PAGES'][$m]['readonly'])||$m==='perfis')return false;
+ $p=schema()['PAGES'][$m];
+ if($op==='transition'&&empty($p['workflow']))return false;
+ if($op==='check'&&empty($p['check']))return false;
  if($c['role']==='suporte')return true;
  if($c['role']==='cgm')return $m!=='secretarias';
  if($c['role']!=='secretaria')return false;
- return in_array($m,$op==='transition'?['processos','notificacoes','recomendacoes','planosacao','prestacao','documentos']:['processos','documentos','prestacao'],true);
+ return in_array($m,$op==='transition'?['processos','notificacoes','recomendacoes','planosacao']:($op==='save'?['processos','documentos','prestacao']:[]),true);
+}
+function may_write(array $c,string $m,string $op='save'): bool {return write_policy($c,$m,$op)&&may_read($c,$m);}
+function form_permissions(array $c,array $disabled): array {
+ $result=[];foreach(schema()['PAGES'] as $m=>$p){$visible=allowed($c,$m)&&($c['role']==='suporte'||!in_array($m,$disabled,true));foreach(['save','transition','check'] as $op)$result[$m][$op]=$visible&&write_policy($c,$m,$op);}return $result;
 }
 /** The registry owns IDs, audit links and optimistic versioning. Current form values live in typed module tables. */
 function module_tables(): array {return array_values(array_diff(array_keys(schema()['PAGES']),['usuarios','perfis','logs']));}
@@ -55,7 +63,7 @@ function snapshot(array $u): array {
  $rows=db()->query('SELECT * FROM records WHERE deleted_at IS NULL ORDER BY id DESC')->fetchAll();foreach($rows as $r){$m=$r['module'];if(!isset($data[$m])||!may_read($c,$m)||in_array($m,['usuarios','logs','perfis'],true))continue;$v=decode_record($r);if(row_visible($c,$v))$data[$m][]=with_attachments($r,$v);}
  if($c['role']==='suporte'){$data['usuarios']=user_rows();$data['logs']=log_rows();$data['perfis']=db()->query("SELECT CONCAT('PER-',role_key) AS id,name,scope,description,status FROM cgm_profiles ORDER BY role_key")->fetchAll();}
  $prefs=preferences($u);foreach(disabled_modules() as $m)$prefs['mod-'.$m]=false;
- return ['db'=>$data,'prefs'=>(object)$prefs,'orgs'=>$c['role']==='secretaria'?[$c['org']]:orgs(),'context'=>$c,'user'=>public_user($u),'disabled'=>disabled_modules(),'env'=>env_value('APP_ENV','teste'),'serverTime'=>date('c'),'checkItems'=>checklist_items()];
+ return ['db'=>$data,'prefs'=>(object)$prefs,'orgs'=>$c['role']==='secretaria'?[$c['org']]:orgs(),'context'=>$c,'permissions'=>form_permissions($c,disabled_modules()),'user'=>public_user($u),'disabled'=>disabled_modules(),'env'=>env_value('APP_ENV','teste'),'serverTime'=>date('c'),'checkItems'=>checklist_items()];
 }
 function textval(mixed $v,string $label,int $max=10000): string {if(!is_scalar($v)||is_bool($v))throw new HttpError('Campo inválido: '.$label);$v=trim((string)$v);if(strlen($v)>$max||preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F]/',$v))throw new HttpError('Conteúdo inválido: '.$label);return $v;}
 function validated(string $m,array $data,array $c): array {

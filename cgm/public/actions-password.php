@@ -9,7 +9,7 @@ try {
     foreach(['old','new','confirm'] as $k)if(!isset($_POST[$k])||!is_string($_POST[$k])||strlen($_POST[$k])>256)throw new HttpError('Senha inválida.');
     change_my_password($u,$_POST['old'],$_POST['new'],$_POST['confirm']);
     $_SESSION['profile_notice'] = 'Senha atualizada com sucesso.';
-    redirect_to('index.php');
+    redirect_to('./');
 } catch (Throwable $e) {
     error_log('[CGM360 password] ' . $e->getMessage());
     $_SESSION['password_error'] = $e instanceof HttpError ? $e->getMessage() : 'Não foi possível atualizar a senha.';
