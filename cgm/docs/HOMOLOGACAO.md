@@ -34,3 +34,7 @@ PDO MySQL e servidor MySQL/MariaDB indisponíveis no ambiente local; tentativa d
 - `node tools/testar_url_limpa.cjs`: 64 rotas institucionais e 160 acessos adicionais de suporte, com History API simulada, aprovados.
 - CSS, scripts SQL e configuração da conexão preservados byte a byte. Sintaxe PHP e JavaScript aprovada.
 - Homologação pendente: testar autenticação e gravação real no MySQL, trocar entre os quatro ambientes com suporte, criar e editar registros e conferir a autoria nos logs. Testar contas comuns para verificar que as restrições continuam vigentes.
+
+## RC2.10 — Apresentação institucional
+- Validação local: sintaxe PHP/JS; teste da política `require_admin` nos quatro perfis; dez capítulos renderizados em Chromium desktop e mobile com HTML gerado pelo PHP e recursos locais injetados, links confrontados com o catálogo de módulos, navegação por botões/teclado e ausência de transbordamento horizontal. PDF de estudo com oito páginas renderizado e revisado.
+- Na hospedagem: confirmar a opção Modo apresentação em todas as visões do suporte, negar a rota direta para contas CGM/secretaria/gestão e sem sessão, conferir tela cheia e abertura das telas em outra aba. Testes autenticados com MySQL continuam pendentes.

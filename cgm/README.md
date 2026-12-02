@@ -1,4 +1,4 @@
-# CGM360 — V1.0 RC2.9
+# CGM360 — V1.0 RC2.10
 
 Controladoria Geral do Município de Coari. Aplicação PHP + MySQL, com layout do protótipo V0.4 preservado, exceto pelos ajustes pontuais de espaçamento das ações da conta.
 
@@ -71,3 +71,7 @@ O fundo azul-claro da prévia é exclusivo da mídia de tela. Na impressão, a r
 
 ## RC2.9 — Créditos institucionais
 Rodapés do painel, acesso, alteração de senha e relatórios/fichas: Direitos reservados à Prefeitura Municipal de Coari (esquerda) e Desenvolvido por Junior Praia, Lucas Correa e Luiz Frota (direita), empilhados em telas estreitas. Nenhuma alteração no banco.
+
+## RC2.10 — Modo apresentação
+
+O menu lateral do suporte inclui **Modo apresentação**, que abre `public/apresentacao.php`. O PHP exige sessão válida e perfil autenticado `suporte`, inclusive quando o suporte estiver em outro ambiente visual. A página possui dez capítulos, navegação por teclado e tela cheia, com atalhos para os módulos reais em outra aba (os links antigos são limpos pelo painel). O roteiro de estudo está em `docs/ROTEIRO_APRESENTACAO.pdf` e deve ser aberto a partir do ZIP local; a pasta docs permanece protegida. Nenhum SQL novo. O conteúdo institucional não contém dados reais. Usar somente banco de testes para demonstração; a homologação técnica e institucional permanece pendente.

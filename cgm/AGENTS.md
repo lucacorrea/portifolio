@@ -43,3 +43,7 @@
 
 ## RC2.9 — Rodapés institucionais
 Preservar os créditos: Direitos reservados à Prefeitura Municipal de Coari; Desenvolvido por Junior Praia, Lucas Correa e Luiz Frota. Manter alinhamento esquerda/direita no desktop e disposição responsiva em telas estreitas.
+
+## RC2.10 — Apresentação institucional
+- Modo apresentação visível somente ao perfil autenticado suporte, com verificação de sessão e autorização no PHP. Não conceder acesso por ambiente visual ou somente por JavaScript.
+- Manter roteiro e apresentação sincronizados; não prometer homologação, integrações ou assinatura certificada enquanto pendentes. Preservar layout geral, SQL e conexão.
