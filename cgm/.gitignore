@@ -1,0 +1,6 @@
+/config/conexao.local.php
+/PRIMEIRO_ACESSO.txt
+/storage/uploads/*
+!/storage/uploads/.gitkeep
+/storage/backups/
+*.log

@@ -1,0 +1,10 @@
+Options -Indexes
+DirectoryIndex index.php
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^$ public/acesso.php [R=302,L]
+RewriteRule ^(?!public(?:/|$)).+ - [F,L,NC]
+</IfModule>
+<FilesMatch "(?i)(\.env|\.sql|\.log|\.ini|\.bak|\.zip|PRIMEIRO_ACESSO\.txt)$">
+Require all denied
+</FilesMatch>

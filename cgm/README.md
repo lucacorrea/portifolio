@@ -1,51 +1,31 @@
-# CGM360 — Protótipo navegável V0.4
-**Prefeitura Municipal de Coari • Controladoria Geral do Município**
+# CGM360 — V1.0 RC1
+Controladoria Geral do Município de Coari — implementação inicial em PHP/MySQL sobre o protótipo V0.4.
 
-## Como abrir
-1. Extraia todo o ZIP para uma pasta.
-2. Abra `ABRIR-CGM360.html` com o Chrome, Edge ou Firefox. Essa versão é autônoma, inclusive sem internet.
-3. Na tela inicial, escolha um dos quatro ambientes demonstrativos (não exige senha real).
-4. Para mudar de ambiente, utilize **Trocar ambiente** no menu lateral. A mesma janela também oferece **Encerrar sessão**, com confirmação.
+## Instalação (Hostinger / Apache)
+1. Crie um banco MySQL/MariaDB **exclusivo** para a CGM e um usuário com acesso a ele. Não utilize o banco Obras360.
+2. Importe `database/01_CREATE_TABLE.sql` e depois `database/02_INSERT_INICIAIS.sql` no phpMyAdmin. Não há CREATE DATABASE e não há dados fictícios de processos. `03_VERIFICAR_TABELAS.sql` é somente consulta.
+3. Envie o conteúdo da pasta do projeto para `public_html/cgm/` (ou a pasta desejada). Inclua os arquivos ocultos `.htaccess`.
+4. Edite `config/conexao.local.php` e preencha DB_NAME, DB_USER, DB_PASS. O host padrão é localhost, porta 3306. Se o painel indicar outro host, ajuste DB_HOST. Alternativamente, mantenha o arquivo de conexão fora de public_html em `cgm360-private/conexao.php`, que tem prioridade. Nunca reutilize senhas ou dados de conexão do Obras360.
+5. Use PHP 8.2+ (preferencialmente 8.4) com PDO MySQL, Argon2id, fileinfo, session, JSON, OpenSSL e Phar. Mantenha HTTPS. Para teste estritamente local por HTTP, configure APP_FORCE_HTTPS=0. `storage/uploads/` deve ser gravável pelo usuário do PHP, não use chmod 777. Ajuste upload_max_filesize, post_max_size e max_file_uploads conforme o limite de 10 MB por arquivo e 10 arquivos.
+6. Abra `https://SEU-DOMINIO/cgm/`. A raiz redireciona a `public/acesso.php`; também é possível acessar `/cgm/public/`. Recomendado: document root diretamente em `public/` quando o provedor permitir. Verifique que app/, config/, database/, storage/, docs/ e tools/ devolvam 403/404 pela web, e que PRIMEIRO_ACESSO.txt não seja acessível. Não publique se a proteção .htaccess não estiver ativa.
+7. Consulte `PRIMEIRO_ACESSO.txt` para as credenciais temporárias únicas. Troque a senha no primeiro acesso e apague o arquivo de credenciais da hospedagem (guarde-o somente em local privado até o primeiro acesso). A conta inicial é suporte. Não há seleção de perfil no login, pois o perfil vem do banco. O suporte cadastra as secretarias reais e os demais usuários em suas próprias telas.
+8. Execute `php tools/verificar.php` pelo terminal, caso disponível. Em seguida, siga `docs/HOMOLOGACAO.md` antes de utilizar dados oficiais.
 
-Alternativamente, abra `index.html` mantendo a pasta `assets` no mesmo local. É a versão modular, indicada para continuar o desenvolvimento.
+## Organização
+- `public/`: entrada, autenticação, interface JS original, API e download autorizado.
+- `app/`: conexão, sessão, autorização, regras de módulos, auditoria.
+- `config/`: modelo de conexão e catálogo de módulos.
+- `database/`: instalação e conferência.
+- `storage/uploads/`: anexos privados; `storage/backups/`: backups privados.
+- `tools/`: diagnósticos e backup CLI.
 
-## O que está incluído
-- 41 páginas distintas de navegação, além da tela de entrada e dos formulários, detalhes, modais e prévias.
-- 4 ambientes: Controladoria, Secretaria, Gestão municipal e Suporte técnico.
-- 20 módulos planejados representados por telas e subpáginas.
-- Navegação lateral, busca global (Ctrl+K), filtros, abas, paginação e ações por clique na linha.
-- Cadastro e edição local de registros nos módulos permitidos, histórico simulado, movimentações, checklist, matriz de riscos, agenda, relatórios, CSV e impressão pelo navegador.
-- Telas responsivas para desktop e celular.
-- Identidade visual própria em azul-marinho e azul institucional, com barra superior escura, menu lateral claro, central de trabalho reorganizada e ícone de escudo conceitual (não é o brasão oficial).
+## Escopo implementado
+O CSS é idêntico ao protótipo V0.4. Foram preservados menus, estrutura de login, listagens, formulários, modais, indicadores e os quatro ambientes. Foram alterados somente textos de demonstração e controles necessários para autenticação, segurança e persistência. A arquitetura reaproveita a lógica do Obras360: login por usuário/e-mail, hash Argon2id, bloqueio de tentativas, CSRF, sessão PHP, PDO e registros por módulo com payload JSON. O suporte tem administração técnica e consulta auditada aos demais painéis, sem poder praticar atos institucionais em nome do usuário. Gestão é consulta; secretarias acessam somente a própria unidade. A CGM opera os módulos autorizados. A tabela de perfis apresenta os quatro perfis efetivos; permissões detalhadas por cargo ainda não são configuráveis.
 
-## Limites da versão
-Este é um protótipo de interface, não um sistema operacional. Não há PHP, servidor de aplicação, autenticação ou autorização reais, MySQL, integração externa, assinatura digital, transmissão de documentos, gestão oficial ou validação jurídica. Dados e números são fictícios. Os perfis e fluxos são propostas. Não insira informações reais ou sigilosas.
+Cadastros persistentes, edição, anexos com download protegido, tramitação com justificativa, versionamento de registros, checklist básico, busca, filtros, paginação, CSV, impressão e prévia de minutas, dashboards, agenda, logs, preferências, ativação de módulos não essenciais e monitoramento de conexão são implementados. A geração PDF usa a impressão do navegador, como no protótipo. O SQL inicial contém apenas suporte e Controladoria Geral; secretarias e usuários são cadastrados pelo suporte.
 
-A aplicação tenta salvar alterações em `localStorage`, quando permitido pelo navegador. Dependendo da política do navegador para arquivos locais, a persistência entre sessões pode não funcionar; nesse caso, a navegação e as simulações continuam em memória. Os anexos registram somente nomes, sem copiar conteúdo. A opção de restaurar dados fica em Suporte > Configurações. As duas versões HTML podem ter armazenamentos locais distintos.
+## Limites / homologação
+Esta é uma versão candidata à implantação (RC1), não uma certificação de funcionamento integral. O ambiente de desenvolvimento não dispõe de PDO MySQL nem servidor MySQL/MariaDB. A execução das operações persistentes e concorrentes, backup, restore e compatibilidade com a hospedagem precisam ser testadas com banco real. O código implementa rotinas genéricas para os módulos do protótipo, não todos os processos jurídicos e administrativos específicos. Fluxos processuais e modelos são catálogos; a tramitação usa regras básicas por módulo. Checklist usa itens iniciais fixos. Assinatura digital certificada, integrações externas (TCE-AM, contabilidade, SIGO, Obras360, SO, Ficha Servidor), recuperação de senha por e-mail, MFA, configuração de permissões granulares e relatórios especializados não estão homologados/implementados. Nenhum dado deve ser tratado como oficial antes da validação da CGM. O ambiente teste/produção é configurado por instalação e banco separados, não por botão de troca de banco.
 
-## Estrutura
-- `ABRIR-CGM360.html`: versão autônoma pronta para abrir.
-- `index.html`: entrada da versão modular.
-- `assets/style.css`: estilos e responsividade.
-- `assets/data.js`: catálogo de páginas, perfis, colunas e dados fictícios.
-- `assets/app.js`: navegação, renderização e interações locais.
-- `docs/MAPA_DE_TELAS.md`: mapa das áreas e planejamento de implementação.
-- `docs/preview/`: capturas de tela da demonstração.
-
-## Próxima fase
-Após aprovação visual e validação dos requisitos pela CGM, migrar para arquitetura PHP modular com MySQL/MariaDB, rotas, controllers, serviços, views, migrations, autenticação e permissões verificadas no backend. Não reutilizar o login simulado ou o localStorage como mecanismos de segurança.
-
-## Verificação realizada
-Na V0.2, a identidade visual foi reformulada após comparação com o projeto Obras360. As 41 páginas, os quatro ambientes e as interações originais foram preservados. Sintaxe JavaScript validada com Node.js. Navegação, detalhes e modais dos quatro ambientes exercitados em Chromium, incluindo cadastro, movimentação, checklist, relatório, exportação CSV e viewport móvel de 390px. O ambiente de testes bloqueou navegação direta para `file://` e servidor local, por isso os arquivos CSS/JS foram carregados no navegador de teste por injeção local. A abertura direta em navegador do usuário e a persistência entre sessões não foram verificadas neste ambiente.
-
-## Alterações V0.3
-- Fundo externo da tela de acesso branco; painel institucional azul preservado.
-- Encerrar sessão dentro da janela Trocar ambiente, em todos os perfis, mantendo o atalho original.
-- Arquivos modulares com versão na URL para reduzir problemas de cache após publicação.
-- V0.3: sintaxe validada com Node.js; fundo branco e encerramento de sessão testados em Chromium nos quatro perfis e em viewport móvel, nas versões autônoma e modular (conteúdo carregado diretamente no navegador de teste). Sem erros JavaScript detectados nesses testes.
-
-## Alterações V0.4
-- Fundo externo da tela de login em #EDF1F8 (RGB 237, 241, 248), conforme amostra fornecida. Painel institucional azul, formulário branco e demais funcionalidades preservados.
-- Versão dos recursos atualizada para evitar cache antigo.
-
-- Testes V0.4: cor exata confirmada em Chromium nas duas versões; encerramento de sessão nos quatro perfis e layout móvel verificados, sem erros de JavaScript nos testes.
+## Backup
+Em janela de manutenção, suspenda escritas no sistema e execute `php tools/backup.php`. A ferramenta gera arquivo tar.gz privado com SQL e anexos e registra a execução em Backups. Configure cópia externa protegida e retenção adequada; teste restauração em banco isolado. O SQL de restauração contém DROP TABLE: **nunca** importe sobre produção sem procedimento de recuperação autorizado. Não foi executado nesta máquina por ausência de MySQL. Não há agendamento automático embutido; configure cron do servidor apenas após validar o procedimento.
