@@ -13,3 +13,7 @@
 - Campos de formulários em tabelas próprias cgm_<modulo>; preservar registry, anexos e versões.
 - Não apagar sessão por indisponibilidade do banco. Manter CSS V0.4.
 - Atualizar scripts de instalação e migração em toda mudança de esquema. Homologar no MySQL antes de liberar produção.
+
+## RC2.1
+- A configuração única do banco fica em `config/conexao.php` (privada, fora de public e ignorada pelo Git). O conector `app/conexao.php` usa esses dados. Não utilizar arquivos de configuração antigos nem credenciais do Obras360.
+- Preservar o layout e o esquema RC2; validar a conexão real na hospedagem.

@@ -2,7 +2,7 @@
 from pathlib import Path
 import json,re,subprocess,time,requests
 root=Path(__file__).resolve().parents[1]
-config=root/'config/conexao.local.php'
+config=root/'config/conexao.php'
 original=config.read_text()
 config.write_text(original.replace("'APP_FORCE_HTTPS' => '1'","'APP_FORCE_HTTPS' => '0'"))
 proc=subprocess.Popen(['php','-S','127.0.0.1:8867','-t',str(root)],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)

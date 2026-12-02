@@ -23,3 +23,7 @@
 
 ## Bloqueio desta entrega
 PDO MySQL e servidor MySQL/MariaDB indisponíveis no ambiente local; tentativa de instalar pacotes falhou por DNS. Sem homologação real de SQL/login/persistência. Integrações e assinatura certificada não estão operacionais.
+
+## RC2.1
+- Validar a leitura exclusiva de config/conexao.php e ausência de exposição HTTP da configuração.
+- Não há mudança no SQL. Testar a conexão e o login real na Hostinger.

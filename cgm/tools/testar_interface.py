@@ -1,7 +1,7 @@
 from pathlib import Path
 import subprocess, time, json, requests, re, os
 from playwright.sync_api import sync_playwright
-root=Path(__file__).resolve().parents[1];config=root/'config/conexao.local.php';old=config.read_text();config.write_text(old.replace("'APP_FORCE_HTTPS' => '1'","'APP_FORCE_HTTPS' => '0'"))
+root=Path(__file__).resolve().parents[1];config=root/'config/conexao.php';old=config.read_text();config.write_text(old.replace("'APP_FORCE_HTTPS' => '1'","'APP_FORCE_HTTPS' => '0'"))
 proc=subprocess.Popen(['php','-S','127.0.0.1:8866','-t',str(root/'public')],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 try:
  time.sleep(.5);url='http://127.0.0.1:8866/'
