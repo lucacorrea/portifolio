@@ -39,7 +39,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "SEC",
       "statuses": [
         "Ativo",
@@ -97,7 +96,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "CGM-2026",
       "statuses": [
         "Rascunho",
@@ -154,7 +152,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "ACI",
       "statuses": [
         "Recebido",
@@ -210,7 +207,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "CHK",
       "statuses": [
         "Rascunho",
@@ -264,7 +260,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "PAR-2026",
       "statuses": [
         "Rascunho",
@@ -319,7 +314,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "AUD-2026",
       "statuses": [
         "Planejada",
@@ -379,7 +373,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "PAA",
       "statuses": [
         "Planejada",
@@ -437,7 +430,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "ACH",
       "statuses": [
         "Em análise",
@@ -490,7 +482,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "FIS",
       "statuses": [
         "Agendada",
@@ -549,7 +540,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "LIC",
       "statuses": [
         "Rascunho",
@@ -609,7 +599,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "CT-2026",
       "statuses": [
         "Ativo",
@@ -669,7 +658,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "AD",
       "statuses": [
         "Em análise",
@@ -716,7 +704,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "FOR",
       "statuses": [
         "Ativo",
@@ -784,7 +771,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "DES",
       "statuses": [
         "Recebido",
@@ -844,7 +830,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "ORC",
       "statuses": [
         "Em acompanhamento",
@@ -902,7 +887,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "PES",
       "statuses": [
         "Em análise",
@@ -956,7 +940,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "PAT",
       "statuses": [
         "Em análise",
@@ -1014,7 +997,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "NOT-2026",
       "statuses": [
         "Rascunho",
@@ -1073,7 +1055,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "REC",
       "statuses": [
         "Pendente",
@@ -1127,7 +1108,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "PLA",
       "statuses": [
         "Pendente",
@@ -1187,7 +1167,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "RIS",
       "statuses": [
         "Identificado",
@@ -1241,7 +1220,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "EXT",
       "statuses": [
         "Recebido",
@@ -1296,7 +1274,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "PC",
       "statuses": [
         "Pendente",
@@ -1354,7 +1331,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "OUV",
       "statuses": [
         "Recebido",
@@ -1416,7 +1392,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "DOC-2026",
       "statuses": [
         "Rascunho",
@@ -1465,7 +1440,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "MOD",
       "statuses": [
         "Publicado",
@@ -1524,7 +1498,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "USR",
       "statuses": [
         "Ativo",
@@ -1570,7 +1543,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "PER",
       "statuses": [
         "Ativo",
@@ -1617,7 +1589,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "DEP",
       "statuses": [
         "Ativo",
@@ -1663,7 +1634,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "FLX",
       "statuses": [
         "Publicado",
@@ -1716,7 +1686,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "LOG",
       "statuses": [
         "Registrado"
@@ -1762,7 +1731,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "BKP",
       "statuses": [
         "Concluído",
@@ -1810,7 +1778,6 @@
           "options": []
         }
       ],
-      "rows": [],
       "prefix": "INT",
       "statuses": [
         "Planejada",
@@ -1981,32 +1948,32 @@
   "ROLES": {
     "cgm": {
       "name": "Controladoria",
-      "user": "Controlador demonstrativo",
-      "initial": "CG",
+      "user": "",
+      "initial": "",
       "icon": "shield",
       "unit": "Controladoria Geral",
       "desc": "Análise e controle interno"
     },
     "secretaria": {
       "name": "Secretaria",
-      "user": "Responsável setorial",
-      "initial": "RS",
+      "user": "",
+      "initial": "",
       "icon": "building",
-      "unit": "Secretaria de Saúde",
+      "unit": "Secretaria vinculada",
       "desc": "Processos e respostas"
     },
     "gestao": {
       "name": "Gestão municipal",
-      "user": "Gestor demonstrativo",
-      "initial": "GM",
+      "user": "",
+      "initial": "",
       "icon": "chart",
       "unit": "Gabinete • Visão gerencial",
       "desc": "Indicadores consolidados"
     },
     "suporte": {
       "name": "Suporte técnico",
-      "user": "Administrador técnico",
-      "initial": "ST",
+      "user": "",
+      "initial": "",
       "icon": "settings",
       "unit": "Administração técnica",
       "desc": "Configurações e manutenção"

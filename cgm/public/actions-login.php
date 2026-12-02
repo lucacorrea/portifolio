@@ -6,7 +6,7 @@ try {
     verify_csrf();
     $login = post_string('login', 255);
     $password = $_POST['password'] ?? '';
-    if (!is_string($password) || strlen($password) > 512) throw new HttpError('Credenciais inválidas.');
+    if ($login === '' || !is_string($password) || $password === '' || strlen($password) > 512) throw new HttpError('Credenciais inválidas.');
     if (login_attempt($login, $password)) redirect_to('index.php');
     $_SESSION['login_error'] = 'Usuário/e-mail ou senha inválidos. Se necessário, tente novamente mais tarde.';
 } catch (Throwable $e) {

@@ -1,9 +1,10 @@
 Options -Indexes
-DirectoryIndex index.php
+DirectoryIndex index.php index.html
 <IfModule mod_rewrite.c>
 RewriteEngine On
-RewriteRule ^$ public/acesso.php [R=302,L]
-RewriteRule ^(?!public(?:/|$)).+ - [F,L,NC]
+RewriteRule ^(?:index\.html|ABRIR-CGM360\.html)$ public/index.php [R=302,L,NC]
+RewriteRule ^$ public/index.php [R=302,L]
+RewriteRule ^(?!public(?:/|$)|index\.php$).+ - [F,L,NC]
 </IfModule>
 <FilesMatch "(?i)(\.env|\.sql|\.log|\.ini|\.bak|\.zip|PRIMEIRO_ACESSO\.txt)$">
 Require all denied

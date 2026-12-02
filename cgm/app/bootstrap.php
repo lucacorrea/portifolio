@@ -37,12 +37,21 @@ ini_set('session.use_strict_mode', '1');
 ini_set('session.use_only_cookies', '1');
 ini_set('session.cookie_httponly', '1');
 ini_set('session.cookie_samesite', 'Lax');
-session_name('cgm360_sid');
+// Keep session files in this installation (not a shared hosting temp directory).
+ini_set('session.gc_maxlifetime', '43200');
+session_name('cgm360_sid_v2');
+if (PHP_SAPI !== 'cli') {
+    $sessionDir=APP_ROOT.'/storage/sessions';
+    if(!is_dir($sessionDir)||!is_writable($sessionDir)){http_response_code(503);exit('Armazenamento de sessões indisponível. Verifique a permissão de storage/sessions.');}
+    session_save_path($sessionDir);
+}
+$sessionPath=rtrim(str_replace('\\','/',dirname($_SERVER['SCRIPT_NAME']??'/')),'/').'/';
+
 if (session_status() !== PHP_SESSION_ACTIVE) {
     session_set_cookie_params([
-        'lifetime' => 0, 'path' => '/', 'secure' => request_https(), 'httponly' => true, 'samesite' => 'Lax',
+        'lifetime' => 0, 'path' => $sessionPath, 'secure' => request_https(), 'httponly' => true, 'samesite' => 'Lax',
     ]);
-    session_start();
+    if(!session_start()){http_response_code(503);exit('Não foi possível iniciar a sessão.');}
 }
 /** Conexão única para login, usuários, mapas, cadastros, estoque e API. */
 function db(): PDO {

@@ -41,7 +41,7 @@ function login_attempt(string $identifier, string $password): bool {
         $pdo->commit();
         session_regenerate_id(true);
         $_SESSION = ['user_id' => (int)$row['id'], 'csrf' => bin2hex(random_bytes(32)), 'auth_at' => time(), 'last_activity' => time()];
-        audit_log('auth.login');
+        try {audit_log('auth.login');} catch(Throwable $e) {$_SESSION=[];session_regenerate_id(true);throw $e;}
         return true;
     } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
 }

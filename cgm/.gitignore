@@ -4,3 +4,7 @@
 !/storage/uploads/.gitkeep
 /storage/backups/
 *.log
+
+/storage/sessions/*
+!/storage/sessions/.gitkeep
+!/storage/sessions/.htaccess

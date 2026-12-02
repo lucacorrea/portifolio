@@ -1,31 +1,33 @@
-# CGM360 — V1.0 RC1
-Controladoria Geral do Município de Coari — implementação inicial em PHP/MySQL sobre o protótipo V0.4.
+# CGM360 — V1.0 RC2
 
-## Instalação (Hostinger / Apache)
-1. Crie um banco MySQL/MariaDB **exclusivo** para a CGM e um usuário com acesso a ele. Não utilize o banco Obras360.
-2. Importe `database/01_CREATE_TABLE.sql` e depois `database/02_INSERT_INICIAIS.sql` no phpMyAdmin. Não há CREATE DATABASE e não há dados fictícios de processos. `03_VERIFICAR_TABELAS.sql` é somente consulta.
-3. Envie o conteúdo da pasta do projeto para `public_html/cgm/` (ou a pasta desejada). Inclua os arquivos ocultos `.htaccess`.
-4. Edite `config/conexao.local.php` e preencha DB_NAME, DB_USER, DB_PASS. O host padrão é localhost, porta 3306. Se o painel indicar outro host, ajuste DB_HOST. Alternativamente, mantenha o arquivo de conexão fora de public_html em `cgm360-private/conexao.php`, que tem prioridade. Nunca reutilize senhas ou dados de conexão do Obras360.
-5. Use PHP 8.2+ (preferencialmente 8.4) com PDO MySQL, Argon2id, fileinfo, session, JSON, OpenSSL e Phar. Mantenha HTTPS. Para teste estritamente local por HTTP, configure APP_FORCE_HTTPS=0. `storage/uploads/` deve ser gravável pelo usuário do PHP, não use chmod 777. Ajuste upload_max_filesize, post_max_size e max_file_uploads conforme o limite de 10 MB por arquivo e 10 arquivos.
-6. Abra `https://SEU-DOMINIO/cgm/`. A raiz redireciona a `public/acesso.php`; também é possível acessar `/cgm/public/`. Recomendado: document root diretamente em `public/` quando o provedor permitir. Verifique que app/, config/, database/, storage/, docs/ e tools/ devolvam 403/404 pela web, e que PRIMEIRO_ACESSO.txt não seja acessível. Não publique se a proteção .htaccess não estiver ativa.
-7. Consulte `PRIMEIRO_ACESSO.txt` para as credenciais temporárias únicas. Troque a senha no primeiro acesso e apague o arquivo de credenciais da hospedagem (guarde-o somente em local privado até o primeiro acesso). A conta inicial é suporte. Não há seleção de perfil no login, pois o perfil vem do banco. O suporte cadastra as secretarias reais e os demais usuários em suas próprias telas.
-8. Execute `php tools/verificar.php` pelo terminal, caso disponível. Em seguida, siga `docs/HOMOLOGACAO.md` antes de utilizar dados oficiais.
+Controladoria Geral do Município de Coari. Aplicação PHP + MySQL, com layout do protótipo V0.4 preservado byte por byte no CSS.
 
-## Organização
-- `public/`: entrada, autenticação, interface JS original, API e download autorizado.
-- `app/`: conexão, sessão, autorização, regras de módulos, auditoria.
-- `config/`: modelo de conexão e catálogo de módulos.
-- `database/`: instalação e conferência.
-- `storage/uploads/`: anexos privados; `storage/backups/`: backups privados.
-- `tools/`: diagnósticos e backup CLI.
+## Antes de instalar
 
-## Escopo implementado
-O CSS é idêntico ao protótipo V0.4. Foram preservados menus, estrutura de login, listagens, formulários, modais, indicadores e os quatro ambientes. Foram alterados somente textos de demonstração e controles necessários para autenticação, segurança e persistência. A arquitetura reaproveita a lógica do Obras360: login por usuário/e-mail, hash Argon2id, bloqueio de tentativas, CSRF, sessão PHP, PDO e registros por módulo com payload JSON. O suporte tem administração técnica e consulta auditada aos demais painéis, sem poder praticar atos institucionais em nome do usuário. Gestão é consulta; secretarias acessam somente a própria unidade. A CGM opera os módulos autorizados. A tabela de perfis apresenta os quatro perfis efetivos; permissões detalhadas por cargo ainda não são configuráveis.
+Requisitos: PHP 8.2+ (recomendado 8.4), PDO MySQL, Argon2id, fileinfo, sessões PHP, MySQL 8 ou MariaDB 10.6+, HTTPS e armazenamento privado gravável. Use um banco exclusivo, separado da produção. Não utilize os dados opcionais de teste em produção.
 
-Cadastros persistentes, edição, anexos com download protegido, tramitação com justificativa, versionamento de registros, checklist básico, busca, filtros, paginação, CSV, impressão e prévia de minutas, dashboards, agenda, logs, preferências, ativação de módulos não essenciais e monitoramento de conexão são implementados. A geração PDF usa a impressão do navegador, como no protótipo. O SQL inicial contém apenas suporte e Controladoria Geral; secretarias e usuários são cadastrados pelo suporte.
+### Substituir o protótipo ou atualizar RC1
 
-## Limites / homologação
-Esta é uma versão candidata à implantação (RC1), não uma certificação de funcionamento integral. O ambiente de desenvolvimento não dispõe de PDO MySQL nem servidor MySQL/MariaDB. A execução das operações persistentes e concorrentes, backup, restore e compatibilidade com a hospedagem precisam ser testadas com banco real. O código implementa rotinas genéricas para os módulos do protótipo, não todos os processos jurídicos e administrativos específicos. Fluxos processuais e modelos são catálogos; a tramitação usa regras básicas por módulo. Checklist usa itens iniciais fixos. Assinatura digital certificada, integrações externas (TCE-AM, contabilidade, SIGO, Obras360, SO, Ficha Servidor), recuperação de senha por e-mail, MFA, configuração de permissões granulares e relatórios especializados não estão homologados/implementados. Nenhum dado deve ser tratado como oficial antes da validação da CGM. O ambiente teste/produção é configurado por instalação e banco separados, não por botão de troca de banco.
+1. Faça backup dos arquivos, da configuração, do banco e de `storage/uploads`. Se o RC1 já contém registros, não apague o banco.
+2. Extraia a pasta `CGM360` do ZIP. Envie **o conteúdo** dela para `public_html/cgm/`, não uma pasta CGM360 adicional. Não deixe os antigos arquivos de protótipo sendo servidos na raiz. Os `index.html` e `ABRIR-CGM360.html` incluídos são somente redirecionadores, e `assets/` na raiz contém bloqueios/arquivos inertes. Os arquivos reais ficam em `public/assets/`.
+3. Preserve a configuração real do banco e os anexos existentes ao substituir os arquivos. `config/conexao.local.php` é um modelo sem credenciais reais. Configure `DB_NAME`, `DB_USER`, `DB_PASS`, e, se necessário, `DB_HOST` e `DB_PORT`. Configure `APP_FORCE_HTTPS=1` na hospedagem e `APP_ENV=teste` enquanto homologar.
+4. Garanta permissão de gravação de `storage/sessions/` e `storage/uploads/` para o processo PHP; não use chmod 777. Diretórios app, config, database, docs, storage e tools devem ser inacessíveis via HTTP. Preferir apontar o document root diretamente para `public/`; se usar subdiretório cgm, o Apache deve honrar os .htaccess. Verifique que URLs de arquivos privados retornam 403/404.
+5. No phpMyAdmin selecione o banco CGM. Importe **`database/INSTALACAO_COMPLETA.sql`** (para instalação nova ou atualização RC1). Alternativamente, execute os arquivos 01, 02 e 03, nessa ordem, sem executar o consolidado adicionalmente. O script 02 adiciona tabelas de formulários e migra os registros JSON antigos, sem apagar seus valores originais. Faça a migração sem usuários escrevendo no sistema. Se houver erro, pare e analise o diagnóstico antes de liberar.
+6. Opcional: execute `04_INSERT_FICTICIOS_OPCIONAL.sql` **somente no banco de testes**. Contém 110 registros identificados como TESTE e três contas fictícias, todos inseridos no banco. Não são incluídos logs ou backups falsos. As contas `teste.cgm@exemplo.invalid`, `teste.secretaria@exemplo.invalid`, `teste.gestao@exemplo.invalid` usam a senha inicial `Teste#CGM2026!` e exigem alteração no primeiro login. Não importe este arquivo no banco oficial.
+7. Execute `05_VERIFICAR_TABELAS.sql` para conferir as tabelas e registros. Se houver acesso ao terminal: `php tools/verificar.php`. Em ambiente de testes, `php tools/testar_persistencia.php` executa teste transacional dos campos dos módulos e usuários, revertendo as gravações no final.
+8. Acesse `https://SEU_DOMINIO/cgm/public/`. A raiz `/cgm/` também direciona para o PHP. Use Ctrl+F5 uma vez para atualizar o cache antigo. Se a tela exibir senha demo123, seleção de perfil ou "ambiente demonstrativo", ainda está sendo servido o protótipo; revise a raiz, o cache e a publicação.
+9. Em instalação nova, o usuário inicial `suporte` / `suporte@cgm.local` e sua senha temporária estão em `PRIMEIRO_ACESSO.txt`. O sistema exige a troca inicial de senha. Se já existia usuário suporte, sua senha não será substituída. Guarde as credenciais em local seguro e remova esse TXT da hospedagem após o uso.
 
-## Backup
-Em janela de manutenção, suspenda escritas no sistema e execute `php tools/backup.php`. A ferramenta gera arquivo tar.gz privado com SQL e anexos e registra a execução em Backups. Configure cópia externa protegida e retenção adequada; teste restauração em banco isolado. O SQL de restauração contém DROP TABLE: **nunca** importe sobre produção sem procedimento de recuperação autorizado. Não foi executado nesta máquina por ausência de MySQL. Não há agendamento automático embutido; configure cron do servidor apenas após validar o procedimento.
+## Autenticação e sessão
+
+Não há entrada livre ou login demonstrativo. O formulário envia para `actions-login.php`, que consulta `users`, verifica a senha por Argon2id, estado da conta, CSRF e limites de tentativas. O perfil vem do banco; não pode ser escolhido no login. O suporte pode consultar outros ambientes de maneira auditada e somente leitura. Após atualizar a versão, é necessário fazer login uma vez, pois a sessão RC2 usa o cookie próprio `cgm360_sid_v2`. A sessão permanece nas atualizações da página; o URL também preserva o módulo/registro atual. O limite de inatividade é 30 minutos e o absoluto, 12 horas. O logout destrói a sessão. Erros de banco mostram erro 503 e não apagam a sessão. O navegador não armazena registros em localStorage/sessionStorage.
+
+## Banco de dados
+
+43 tabelas no esquema de instalação. `records` é o registro central de identificadores, versão, vínculos dos anexos e auditoria. Novos registros usam `{}` no campo legado payload; **campos de formulário são lidos e gravados nas 30 tabelas `cgm_<modulo>`**, com colunas explícitas, datas, números e valores decimais. Usuários e observações em `users`, perfis em `cgm_profiles`, auditoria em `audit_logs`, movimentações em `record_history`, itens e respostas em `checklist_items` e `checklist_responses`, preferências em colunas de `user_preferences`, configurações em `settings`. O JSON antigo é preservado para evidência histórica e compatibilidade com migração; versões antigas continuam em `record_versions`. Anexos têm metadados no banco e arquivos privados em `storage/uploads`. Os parâmetros de interface JS não contêm dados de exemplo.
+
+## Limites e homologação
+
+Os módulos mantêm os formulários e operações do protótipo; isso não significa implementação de todas as regras institucionais futuras. Assinatura digital certificada, integração com sistemas externos, MFA, recuperação por e-mail e fluxos/permissões dinâmicos completos continuam pendentes. Perfis fixos no backend. Não utilizar em produção antes dos testes reais de banco, autenticação, permissões, carga e homologação da CGM.
+
+Testes realizados nesta entrega: sintaxe PHP/JS, CSS idêntico, cobertura estática dos campos, hash do usuário inicial, HTTP de acesso sem sessão, CSRF, ausência de acesso livre, cookie, logout e manutenção de sessão simulada diante de erro de banco; 68 acessos de interface com estado injetado, sem erro JS. O ambiente local não possui pdo_mysql nem servidor MySQL/MariaDB e não permite instalar os pacotes; não foi possível executar o SQL ou testar login válido e persistência real. Consulte `docs/HOMOLOGACAO.md`.

@@ -6,3 +6,10 @@
 - Não excluir registros oficiais silenciosamente; registrar versões, justificativas e autoria.
 - Não inserir dados reais em ambiente de testes. Não publicar senhas ou arquivos privados.
 - Documentar mudanças, testar autorização, persistência e regressões. Não afirmar homologação sem testes reais.
+
+## RC2
+- Login exclusivamente PHP com credenciais verificadas no MySQL; nenhum atalho demonstrativo.
+- Não inserir registros fictícios no JavaScript. Seeds SQL opcionais somente no ambiente de teste.
+- Campos de formulários em tabelas próprias cgm_<modulo>; preservar registry, anexos e versões.
+- Não apagar sessão por indisponibilidade do banco. Manter CSS V0.4.
+- Atualizar scripts de instalação e migração em toda mudança de esquema. Homologar no MySQL antes de liberar produção.

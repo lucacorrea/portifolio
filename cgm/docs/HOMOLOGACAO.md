@@ -1,23 +1,25 @@
-# Roteiro de homologação na hospedagem
-## Testes já efetuados no ambiente de criação
-- Sintaxe PHP de todos os arquivos; sintaxe JS com Node.
-- CSS comparado byte por byte com o V0.4.
-- Testes locais PHP: esquema de módulos, perfis, isolamento por unidade, Argon2id, senha fraca, entrada inválida.
-- HTTP local real: acesso à tela de login, redirecionamento de index sem sessão, 401 na API/anexo sem sessão, CSRF inválido rejeitado.
-- Chromium: interface carregada com estado de teste injetado, 68 acessos aos menus nos quatro perfis, formulários de processo e usuário, modal de sessão, nenhum erro JS detectado. Isso não testa persistência nem autenticação com banco. Navegação HTTP pelo Chromium local foi bloqueada pelo ambiente; requisições HTTP foram feitas separadamente.
+# Homologação — V1.0 RC2
 
-## Testes necessários (banco real)
-- [ ] Executar os dois SQL e o verificador; conferir proteção dos diretórios privados.
-- [ ] Login válido, login inválido, limitação de tentativas, troca obrigatória de senha, logout e expiração.
-- [ ] Criar duas secretarias e contas de cada perfil; verificar isolamento inclusive tentando usar a API manualmente.
-- [ ] Criar processo como secretaria, receber e tramitar como CGM, verificar histórico e persistência após logout.
-- [ ] Cadastro e edição de registros em todos os módulos; testar rejeição de valores e datas inválidos.
-- [ ] Anexar PDF e imagem, baixar, testar formatos inválidos e acesso cruzado a anexos.
-- [ ] Conferir checklist, mudança de situação, versionamento, conflito de edição simultânea, filtros e relatórios.
-- [ ] Verificar acesso de suporte somente de consulta nos outros ambientes; gestão sem escrita.
-- [ ] Testar preferências, ativação de módulos, logs de auditoria, alteração e bloqueio de usuários.
-- [ ] Fazer backup, restaurar em instalação isolada, verificar hashes e anexos; validar retenção.
-- [ ] Realizar testes de carga, revisão de segurança e homologação institucional de fluxos, checklists, dados e legislação.
+## Validações locais concluídas
+- PHP lint e Node check.
+- CSS idêntico ao V0.4 (comparação de bytes).
+- Cobertura estática de todos os campos dos módulos na estrutura SQL; observações de usuário também armazenadas.
+- Testes de política de senha, Argon2id e regras de isolamento; conferência do hash de senha inicial.
+- HTTP real local: redirecionamento raiz para PHP, API e anexos negados sem sessão, CSRF inválido rejeitado, credenciais vazias rejeitadas, cookie de sessão, falha de banco sem apagar sessão simulada e logout.
+- 68 navegações com estado de teste injetado no Chromium, quatro perfis, sem erros JavaScript. Isso não equivale a teste de banco ou de autenticação válida.
 
-## Situação
-Não foi possível conectar a MySQL neste ambiente (PDO::getAvailableDrivers() retorna vazio); não há resultado de testes persistentes. A hospedagem deve ser validada antes de uso oficial. Assinatura digital e integrações não devem ser tratadas como funcionando.
+## A executar no servidor de testes
+- [ ] Importar INSTALACAO_COMPLETA.sql e executar 05_VERIFICAR_TABELAS.sql; conferir que as 43 tabelas existem e preservar dados RC1.
+- [ ] Confirmar que a URL /cgm/ redireciona ao PHP, sem login antigo, campos preenchidos ou seleção de perfil.
+- [ ] Verificar acesso HTTP negado a config, database, storage, app, tools, docs e assets da raiz.
+- [ ] Testar login correto, senha incorreta, usuário inexistente/inativo, bloqueio, alteração obrigatória de senha, logout e expiração.
+- [ ] Após login, atualizar a página em cada módulo e verificar sessão e módulo preservados; abrir /cgm/ novamente.
+- [ ] Executar `php tools/testar_persistencia.php` apenas no banco de testes; verificar inserção/edição de campos e rollback. Este teste foi incluído, mas não executado localmente por falta de PDO MySQL.
+- [ ] Criar usuários de cada perfil, incluindo duas secretarias; conferir isolamento de consultas, mutações e anexos.
+- [ ] Criar e editar registros pela interface de todos os módulos; testar observações, datas, valores, itens e histórico.
+- [ ] Conferir tramitação, checklist, versionamento, concorrência, notificações, filtros, relatórios e preferências.
+- [ ] Testar upload/download, limites e acesso cruzado, backup e restauração em ambiente separado.
+- [ ] Homologar regras institucionais e realizar testes de segurança, desempenho e carga.
+
+## Bloqueio desta entrega
+PDO MySQL e servidor MySQL/MariaDB indisponíveis no ambiente local; tentativa de instalar pacotes falhou por DNS. Sem homologação real de SQL/login/persistência. Integrações e assinatura certificada não estão operacionais.
