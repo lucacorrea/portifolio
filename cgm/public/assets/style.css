@@ -48,3 +48,6 @@ body{background:var(--bg)}
 /* RC2.3: ações independentes na alteração de senha. */
 .password-session-actions{display:flex;flex-direction:column;gap:10px}
 .password-session-actions>a.btn{text-decoration:none}
+
+/* RC2.8 — o fundo da interface nunca deve ser impresso. */
+@media print{:root,html,body,#app,.layout,.shell,.main{background:#fff!important;background-image:none!important}}

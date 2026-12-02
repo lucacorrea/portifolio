@@ -37,3 +37,6 @@
 - Não oferecer exportação CSV como substituto do Excel. Usar XLSX real, com as três abas e a padronização de tabelas do Obras360 V6 adaptadas à CGM360.
 - A emissão deve consultar o MySQL no servidor, respeitar sessão, CSRF, permissões, unidade e filtros e registrar auditoria. Não exportar senhas, hashes ou tokens.
 - Preservar o CSS principal e o layout aprovado. A impressão tem folha de estilos independente e identidade CGM360; não limitar a exportação à página atual da tabela.
+
+## RC2.8 — Fundo da impressão
+- Manter o fundo da página impressa branco, inclusive com gráficos de fundo ativos. O azul-claro externo da prévia só pode ser usado em mídia de tela. Preservar as cores das tabelas e cabeçalhos e o layout em tela.
