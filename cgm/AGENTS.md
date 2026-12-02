@@ -40,3 +40,6 @@
 
 ## RC2.8 — Fundo da impressão
 - Manter o fundo da página impressa branco, inclusive com gráficos de fundo ativos. O azul-claro externo da prévia só pode ser usado em mídia de tela. Preservar as cores das tabelas e cabeçalhos e o layout em tela.
+
+## RC2.9 — Rodapés institucionais
+Preservar os créditos: Direitos reservados à Prefeitura Municipal de Coari; Desenvolvido por Junior Praia, Lucas Correa e Luiz Frota. Manter alinhamento esquerda/direita no desktop e disposição responsiva em telas estreitas.

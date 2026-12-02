@@ -459,7 +459,7 @@ function rpt_print_document(array $d,string $mode='print'): string {
     $title=rpt_module_title($d['module']);$cols=rpt_columns($d['module'],false);$record=$d['filters']['record']!=='';
     $e=static fn($x)=>htmlspecialchars((string)$x,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');
     ob_start(); ?>
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?= $e($title) ?> | CGM360</title><link rel="stylesheet" href="assets/relatorios.css?v=1.0-rc2.8"><?php if(!$record&&count($cols)>5): ?><style>@page{size:A4 landscape}</style><?php endif; ?><script defer src="assets/relatorios.js?v=1.0-rc2.8"></script></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title><?= $e($title) ?> | CGM360</title><link rel="stylesheet" href="assets/relatorios.css?v=1.0-rc2.9"><?php if(!$record&&count($cols)>5): ?><style>@page{size:A4 landscape}</style><?php endif; ?><script defer src="assets/relatorios.js?v=1.0-rc2.9"></script></head><body>
 <div class="print-tools"><div><strong>CGM360</strong><span>Prévia de impressão</span></div><button id="print-action" type="button">Imprimir / salvar PDF</button></div>
 <main class="report-sheet">
 <header class="institution"><div class="emblem"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 5 40 11v13c0 9-7 15-16 19C15 39 8 33 8 24V11Z" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m16 24 6 6 11-13" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div><div class="institution-city">PREFEITURA MUNICIPAL DE COARI</div><div class="institution-name">Controladoria Geral do Município</div><div class="institution-sub">CGM360 · Controle interno e governança</div></div><div class="report-tag"><?= $mode==='minuta'?'MINUTA':($record?'FICHA':'RELATÓRIO') ?></div></header>
@@ -473,6 +473,6 @@ function rpt_print_document(array $d,string $mode='print'): string {
 <?php if($d['money']): ?><section class="totals"><?php foreach($d['money'] as $label=>$amount): ?><div><span><?= $e($label) ?> — total</span><strong><?= $e(rpt_currency($amount)) ?></strong></div><?php endforeach; ?></section><?php endif; ?>
 <section class="section"><h2>Relação de registros</h2><table class="records"><thead><tr><?php foreach($cols as [$key,$label]): ?><th scope="col"><?= $e($label) ?></th><?php endforeach; ?></tr></thead><tbody><?php foreach($d['rows'] as $r): ?><tr><?php foreach($cols as [$key]): ?><td><?= $e(rpt_display_value($key,$r[$key]??'')) ?></td><?php endforeach; ?></tr><?php endforeach; ?><?php if(!$d['total']): ?><tr><td colspan="<?= count($cols) ?>">Nenhum registro encontrado para os filtros selecionados.</td></tr><?php endif; ?></tbody></table></section>
 <?php endif; ?>
-<footer><span>CGM360 · Controladoria Geral do Município de Coari</span><span>Fonte: banco de dados do sistema</span></footer></main></body></html>
+<footer><span>Direitos reservados à Prefeitura Municipal de Coari</span><span>Desenvolvido por Junior Praia, Lucas Correa e Luiz Frota</span></footer></main></body></html>
 <?php return (string)ob_get_clean();
 }

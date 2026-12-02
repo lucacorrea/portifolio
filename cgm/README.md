@@ -1,4 +1,4 @@
-# CGM360 — V1.0 RC2.8
+# CGM360 — V1.0 RC2.9
 
 Controladoria Geral do Município de Coari. Aplicação PHP + MySQL, com layout do protótipo V0.4 preservado, exceto pelos ajustes pontuais de espaçamento das ações da conta.
 
@@ -68,3 +68,6 @@ Testes: `php tools/testar_relatorios.php` gera arquivos de QA sintéticos fora d
 
 ## RC2.8 — Fundo branco na impressão
 O fundo azul-claro da prévia é exclusivo da mídia de tela. Na impressão, a raiz do documento, o corpo e a folha têm fundo branco explícito, inclusive quando a impressão de gráficos de fundo está ativa. A regra também protege a impressão direta do painel. Cabeçalhos, tabelas, bordas e identidade institucional foram preservados. Sem alteração de banco de dados ou da exportação Excel.
+
+## RC2.9 — Créditos institucionais
+Rodapés do painel, acesso, alteração de senha e relatórios/fichas: Direitos reservados à Prefeitura Municipal de Coari (esquerda) e Desenvolvido por Junior Praia, Lucas Correa e Luiz Frota (direita), empilhados em telas estreitas. Nenhuma alteração no banco.

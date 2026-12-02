@@ -1,0 +1,10 @@
+Options -Indexes
+DirectoryIndex index.php index.html
+<FilesMatch "(?i)(\.env|\.sql|\.log|\.ini|\.bak|\.zip)$">
+Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteRule ^index\.html$ index.php [R=302,L,NC]
+</IfModule>

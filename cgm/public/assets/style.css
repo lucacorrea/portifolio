@@ -51,3 +51,13 @@ body{background:var(--bg)}
 
 /* RC2.8 — o fundo da interface nunca deve ser impresso. */
 @media print{:root,html,body,#app,.layout,.shell,.main{background:#fff!important;background-image:none!important}}
+
+/* RC2.9 — créditos institucionais compartilhados. */
+.institutional-footer{align-items:flex-start;line-height:1.6;gap:8px 24px;color:#526580}
+.institutional-footer>span:last-child{text-align:right}
+.main{display:flex;flex-direction:column;min-height:calc(100vh - 66px)}
+.main>#content{flex:1 0 auto;min-width:0}
+#app>.login{min-height:calc(100vh - 52px)}
+.access-footer{margin:0 auto;padding:12px clamp(16px,5vw,70px);max-width:100%;background:transparent}
+@media(max-width:700px){.institutional-footer{flex-direction:column;gap:4px;align-items:center;text-align:center}.institutional-footer>span:last-child{text-align:center}.access-footer{padding:12px 16px}}
+@media print{.main{min-height:0;display:block!important}}
