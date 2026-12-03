@@ -24,3 +24,6 @@ Protótipo HTML/CSS/JS. Não transformar ações simuladas em operações de pro
 - Preservar páginas de listagem, formulários de cadastro separados e modais de ações por linha.
 - O HTML é apenas protótipo; as rotas, a autenticação e os controles efetivos de acesso deverão ser implementados no PHP.
 - As regras de retenção e a confirmação de recebimento devem preservar o acervo institucional; a matriz demonstrativa de permissões não é um controle de segurança real.
+
+## Identidade visual V1.2
+- Preservar a paleta própria da Comunicação: ameixa (#281735), violeta (#7735b9) e lavanda (#f1e7fc). Não reaproveitar a identidade cromática do Obras360. Manter cores semânticas de sucesso, alerta e erro.

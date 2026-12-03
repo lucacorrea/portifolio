@@ -1,5 +1,8 @@
-# COMUNICA360 — Protótipo V1.1 — completo
+# COMUNICA360 — Protótipo V1.2 — identidade visual própria
 Prefeitura Municipal de Coari | Secretaria Municipal de Comunicação
+
+## Identidade visual V1.2
+Paleta violeta, ameixa e lavanda aplicada aos dois ambientes, login, botões, modais e formulários. Cores de alerta e estados operacionais continuam distinguíveis. Todas as páginas e simulações da V1.1 foram mantidas.
 
 ## Como abrir
 1. Extraia todo o ZIP para uma pasta.
@@ -50,3 +53,6 @@ A aplicação possui 29 entradas de página HTML na pasta `pages/`, incluindo lo
 
 ## Validação
 Sintaxe JavaScript validada com Node.js. Testes em Chromium: 28 itens de menu (15 operacionais e 13 técnicos), 29 HTML de entrada, navegação voltar/avançar, criação e renomeação de pasta, envio híbrido de amostra, confirmação de recebimento preservando a cópia local e navegação mobile. Nenhum erro JavaScript observado nesses testes. O ambiente de teste bloqueia a abertura direta de arquivo e URLs de teste; por isso os HTML, CSS e JS foram carregados inline em Chromium para verificar renderização e interações. Não foram testados servidores reais, persistência local entre origens ou operações em produção.
+
+## Validação V1.2
+As 29 páginas e o index foram renderizados em Chromium, por carregamento inline, sem erros JavaScript observados. A alteração é visual; as simulações da V1.1 foram preservadas.
