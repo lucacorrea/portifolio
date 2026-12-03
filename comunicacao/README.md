@@ -1,61 +1,39 @@
-# COMUNICA360 — Protótipo V1.3 — identidade visual preta e branca
-Prefeitura Municipal de Coari | Secretaria Municipal de Comunicação
-
-## Identidade visual V1.3
-Preto (#101010), grafite (#303030), cinza claro (#f5f5f5) e branco (#ffffff), aplicados aos dois ambientes, login, botões, modais e formulários. Cores semânticas de status e alerta preservadas. Todas as 29 telas e simulações anteriores foram mantidas.
+# COMUNICA360 — Protótipo completo V1.5
+Prefeitura Municipal de Coari · Secretaria Municipal de Comunicação
 
 ## Como abrir
-1. Extraia todo o ZIP para uma pasta.
-2. Abra `index.html` no Chrome, Edge ou Firefox. Mantenha a pasta `assets` ao lado do arquivo.
-3. O painel operacional aparece inicialmente. No menu lateral, clique em **Área de suporte** para entrar no ambiente técnico separado.
-4. Para apresentar a tela de acesso, use **Encerrar sessão** e escolha um dos ambientes demonstrativos.
+1. Extraia o ZIP inteiro, mantendo as pastas.
+2. Abra `index.html` em Chrome ou Edge. Escolha um perfil demonstrativo.
+3. Para testar o fluxo, use **Trocar perfil** no menu lateral. Em Influencer e Editor, selecione a conta no topo.
+4. Preferencialmente, hospede a pasta em um servidor estático (sem PHP) ou execute `python -m http.server 8000` e abra `http://localhost:8000`. O funcionamento de localStorage entre arquivos `file://` diferentes depende do navegador; a hospedagem estática permite compartilhar os registros entre módulos e perfis.
 
-Não exige PHP, banco de dados, credenciais, internet, dependências externas ou instalação. Se a política do navegador impedir abertura de arquivos locais, publique a pasta em um servidor web estático (ou utilize `python -m http.server 8000` dentro da pasta, se tiver Python, e abra `http://localhost:8000`).
+## O que contém
+- Sete perfis de produção (Recepção, Admin, Influencer, Editor, Secretário, Social Media e Diretor), com menus e filas próprios, e ambiente técnico separado.
+- Solicitações com ou sem ofício; protocolo único, briefing, prioridades, prazos, equipes com quatro ou mais integrantes distintos.
+- Captação com múltiplos clipes de até 15s e conclusão individual; líder encaminha ao editor após as entregas.
+- Edição com um vídeo completo por versão, revisão, devolução com comentário, nova versão, aprovação vinculada à versão vigente.
+- Social Media com fila de aprovados, calendário semanal, pendências, legenda, canal, agendamento interno e registro manual da publicação.
+- Diretor com indicadores, equipes e acompanhamento. Admin com acervo vinculado às demandas e simulações de transferência, recebimento, expiração e indisponibilidade.
+- Páginas V1.4 de armazenamento geral e suporte preservadas em `acervo-geral.html` e `pages/`; a matriz técnica e os perfis foram atualizados. O cadastro técnico sincroniza a seleção de usuários ativos e a disponibilidade de servidores ao reabrir o fluxo, quando o navegador compartilha localStorage. Acervo geral legado e acervo vinculado às demandas são conjuntos de dados demonstrativos distintos.
+- Identidade azul-marinho V1.4; listagem primeiro, formulário/modal de ações por linha, layout responsivo.
 
-## Roteiro sugerido para apresentação
-- Visão geral: indicadores, nuvem temporária e acervo local.
-- Enviar arquivos: selecione um destino (nuvem, local, híbrido), pasta, categoria e responsável. Use uma amostra sem precisar escolher um arquivo real.
-- Nuvem: clique na linha de um arquivo, simule o download e confirme o recebimento. A regra híbrida remove a cópia temporária; a cópia local, se existente, permanece.
-- Transferências: transfira um arquivo da nuvem ao servidor local e consulte o registro.
-- Meus arquivos: crie uma pasta, pesquise, filtre, alterne lista/grade e compartilhe um material.
-- Suporte: navegue por servidores, usuários, retenção, transferências, backups e auditoria. Em regras de retenção, use **Demonstrar vencimento** para antecipar o prazo de uma cópia fictícia, sem aguardar cinco dias.
-- Configurações: restaure a demonstração para repor os dados iniciais.
+## Roteiro de demonstração integrado
+1. Recepção: criar solicitação (com ou sem ofício) e anotar protocolo.
+2. Admin: em Demandas recebidas, abrir a demanda, selecionar quatro ou mais integrantes, incluindo um editor e um líder de captação. Completar briefing e prazos.
+3. Influencer: escolher cada conta da equipe no seletor superior. Adicionar clipe de até 15s, concluir sua entrega. Ao concluir todas as entregas, o líder encaminha à edição. Um clipe de 16s será rejeitado.
+4. Editor: iniciar edição e enviar versão V01. Use nome fictício ou selecione um único arquivo local.
+5. Secretário: abrir Aguardando análise, solicitar correção e informar observação. O editor inicia as correções e envia V02. Voltar ao Secretário e aprovar V02.
+6. Social Media: somente a versão aprovada aparece em Vídeos aprovados; programar canal/data/legenda, registrar link da publicação e finalizar após a guarda local confirmada. Ver calendário e pendências.
+7. Diretor: consultar indicadores e histórico. Admin: em Acervo de demandas, simular transferência ao local, recebimento e vencimento. Para demonstrar o prazo, abra um material e clique em Simular vencimento deste arquivo. A rotina também avalia prazos ao abrir a aplicação.
+8. Suporte: abrir o perfil de suporte no acesso inicial; consultar servidores, monitoramento, usuários, matriz de permissões, retenção, rotinas, backups e auditoria. Usar o link para voltar aos perfis de produção.
 
-## Limitações da versão
-Este projeto é exclusivamente front-end (HTML, CSS, JavaScript). As ações manipulam registros fictícios, mantidos no localStorage quando disponível. A escolha de arquivos reais lê apenas nome e tamanho; não envia, armazena ou exclui conteúdo binário. Não há login real, integração com nuvem, servidor local, banco, tarefas de fundo ou backup real. A expiração é avaliada ao abrir o protótipo ou executar a rotina demonstrativa. A segurança, integridade e permissões dependem da futura versão PHP. O protótipo não deve ser utilizado para dados institucionais reais.
+## Limitações e decisões provisórias
+O projeto é apenas HTML, CSS e JavaScript. Não possui PHP, banco de dados, segurança de autenticação real, upload, exclusão de arquivos binários, integração externa, rotinas de fundo ou publicação em redes sociais. As ações alteram metadados fictícios no navegador. Clipes selecionados são lidos localmente para obter a duração, quando o navegador suporta o formato; vídeos completos selecionados podem ser reproduzidos na mesma sessão por URL temporária. As demais prévias usam um vídeo ilustrativo. Download gera manifesto JSON demonstrativo, não os vídeos originais. Arquivos reais não permanecem armazenados após a sessão. A validação de duração e permissões deverá ser feita no servidor na fase PHP. Retomada real de uploads, verificação SHA-256, player de arquivos persistidos, segurança, backups e integração de armazenamento são requisitos futuros, não implementados. Notificações são histórico de eventos visível ao perfil, não mensagens push.
 
-## Organização
-- `index.html`: entrada da aplicação.
-- `assets/style.css`: estilo responsivo.
-- `assets/app.js`: navegação e dados simulados.
-- `AGENTS.md`: padrões e regras para orientar a futura implementação.
-
-## Páginas disponíveis
-A aplicação possui 29 entradas de página HTML na pasta `pages/`, incluindo login, 15 páginas operacionais e 13 páginas do suporte. O arquivo `index.html` é o ponto de entrada recomendado: todos os módulos são acessíveis pelo menu, com navegação por fragmento de URL e suporte a voltar/avançar. Os HTML individuais abrem diretamente cada módulo, compartilhando os mesmos CSS e JS. Em abertura por `file://`, o comportamento de localStorage entre arquivos HTML diferentes depende do navegador; use preferencialmente o index ou hospedagem estática para compartilhar o estado.
-
-| Secretaria | Suporte |
-|---|---|
-| Visão geral | Painel de suporte |
-| Meus arquivos | Servidores |
-| Pastas e acervo | Monitoramento |
-| Enviar arquivos | Usuários |
-| Nuvem temporária | Perfis e permissões |
-| Servidor local | Regras de retenção |
-| Compartilhados | Rotinas automáticas |
-| Recebimentos | Transferências |
-| Transferências | Backups |
-| Arquivos expirando | Auditoria |
-| Histórico | Configurações |
-| Notificações | Meu perfil |
-| Configurações | Guia do sistema |
-| Meu perfil | |
-| Guia do sistema | |
+Nesta demonstração, Secretário e Diretor são separados; os quatro integrantes incluem editor; todos os participantes de captação devem concluir sua entrega antes de o líder encaminhar; calendário de segunda a domingo usa data/hora local do navegador; publicação é manual; cópias híbridas preservam o local; a cópia única protegida fica em exceção ao expirar. Todas essas propostas continuam sujeitas a confirmação da Secretaria. Não inserir dados reais.
 
 ## Validação
-Sintaxe JavaScript validada com Node.js. Testes em Chromium: 28 itens de menu (15 operacionais e 13 técnicos), 29 HTML de entrada, navegação voltar/avançar, criação e renomeação de pasta, envio híbrido de amostra, confirmação de recebimento preservando a cópia local e navegação mobile. Nenhum erro JavaScript observado nesses testes. O ambiente de teste bloqueia a abertura direta de arquivo e URLs de teste; por isso os HTML, CSS e JS foram carregados inline em Chromium para verificar renderização e interações. Não foram testados servidores reais, persistência local entre origens ou operações em produção.
+Fluxo principal executado em Chromium com HTML/CSS/JS carregados inline, pois o ambiente de teste bloqueia a navegação direta para localhost. Testes: solicitação sem ofício, mínimo de quatro pessoas, rejeição de 16s e aceitação de 15s, exclusão de acesso a demanda de outra equipe, entrega de todos os integrantes, V01 devolvida com comentário obrigatório, V02 aprovada, Social Media sem acesso à versão devolvida, agendamento, publicação, finalização e indicadores. Tela mobile em largura 390px sem overflow horizontal da página. A navegação real por arquivos separados e a integração de localStorage entre módulos precisam ser conferidas na hospedagem de teste.
 
-## Validação V1.2
-As 29 páginas e o index foram renderizados em Chromium, por carregamento inline, sem erros JavaScript observados. A alteração é visual; as simulações da V1.1 foram preservadas.
-
-## Validação V1.3
-Renderização das 29 páginas e do index em Chromium por carregamento inline, sem erros JavaScript observados. Sintaxe JavaScript validada com Node.js. Alteração restrita à identidade visual e indicação da versão; nenhuma integração real foi adicionada.
+## Arquivos
+`index.html` — acesso e produção; `assets/workflow.js` — estado e regras simuladas; `assets/workflow.css` — estilos; `assets/icons.js` — ícones; `assets/demo.mp4` — vídeo ilustrativo; `acervo-geral.html`, `pages/`, `assets/app.js` — armazenamento geral e suporte; `AGENTS.md` — regras e requisitos do desenvolvimento futuro.

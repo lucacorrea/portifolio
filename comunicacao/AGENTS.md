@@ -1,29 +1,207 @@
-# Diretrizes de desenvolvimento — COMUNICA360
+# AGENTS.md — COMUNICA360
 
-## Fase atual
-Protótipo HTML/CSS/JS. Não transformar ações simuladas em operações de produção sem implementar backend, segurança e homologação. Preservar a identidade visual aprovada pela Secretaria.
+**Prefeitura Municipal de Coari | Secretaria Municipal de Comunicação**  
+**Revisão de planejamento:** 03/12/2026 — proposta de fluxo V1.5  
+**Base existente:** protótipo V1.4, HTML/CSS/JavaScript. Este documento orienta a próxima evolução; não atesta funcionalidades já implementadas.
 
-## Padrões do sistema
-- Login único e encaminhamento por perfil. Área de suporte separada, com menu lateral próprio.
-- Listagem primeiro; cadastro em formulário/modal separado. Ações de arquivo e usuário ao clicar na linha.
-- Interface responsiva, mensagens claras, filtros e navegação consistente.
-- Não assumir que acesso técnico equivale a acesso irrestrito ao conteúdo institucional. Definir permissões e auditoria.
+## 1. Objetivo e autoridade das regras
 
-## Próxima fase (PHP)
-- Backend modular PHP e MySQL/MariaDB, configuração por variáveis de ambiente, migrations, testes, documentação e segredos fora do repositório.
-- Arquivos binários fora do banco; persistir metadados, permissões, localizações, hash, prazos e histórico.
-- Armazenamento em nuvem temporário, local e híbrido. Prazo padrão máximo de cinco dias, sujeito à política de guarda institucional aprovada.
-- Download não implica confirmação de recebimento. Validar integridade, registrar autorização e confirmar cópia íntegra antes de excluir cópias de materiais que exigem preservação. Não apagar o único exemplar de documento sujeito a guarda obrigatória.
-- Exclusão da nuvem não elimina a cópia local. Bloquear acesso expirado e acompanhar a efetiva remoção, com retentativas e auditoria.
-- Implementar upload em partes, retomada, verificação de malware, hash SHA-256, autenticação, autorização por recurso e filas idempotentes.
-- Agente local com conexão autenticada, sem exposição pública direta de pastas. Backups independentes, testes de restauração e monitoramento.
-- Antes da produção, validar volume de dados, conectividade, retenção, regras de recebimento, perfis, hardware e política de segurança com a Secretaria.
+O COMUNICA360 deve organizar a produção audiovisual institucional de ponta a ponta: receber pedidos, planejar equipes, captar vídeos, editar, aprovar, publicar e preservar os materiais. Armazenamento em nuvem e servidor local são serviços transversais ao fluxo, não o objetivo exclusivo do produto.
 
-## Mapa de telas aprovado para prototipagem (V1.1)
-- Manter os 15 módulos operacionais e 13 técnicos, além do acesso demonstrativo, descritos no README.
-- Preservar páginas de listagem, formulários de cadastro separados e modais de ações por linha.
-- O HTML é apenas protótipo; as rotas, a autenticação e os controles efetivos de acesso deverão ser implementados no PHP.
-- As regras de retenção e a confirmação de recebimento devem preservar o acervo institucional; a matriz demonstrativa de permissões não é um controle de segurança real.
+- Adaptar o sistema à rotina de cada setor, reduzindo digitação repetida, mensagens paralelas, retrabalho e espera desnecessária.
+- Uma demanda possui um identificador e um histórico único; as áreas de trabalho exibem perspectivas do mesmo processo, sem recadastrar a demanda a cada etapa.
+- Os requisitos explícitos do solicitante são obrigatórios. As propostas descritas como pendentes ou sugeridas exigem validação com a Secretaria antes de virar política definitiva.
+- Não alterar regras de negócio, perfis, cadeia de aprovação, limites de mídia ou retenção silenciosamente. Documentar mudanças e consultar o desenvolvedor responsável.
+- Nesta fase, desenvolver apenas o protótipo navegável; não implantar PHP, autenticação real ou armazenamento real sem autorização para a próxima fase.
 
-## Identidade visual V1.3
-- Utilizar preto (#101010), grafite (#303030), branco (#ffffff) e cinza claro (#f5f5f5). Evitar roxo e preservar as cores semânticas de sucesso, alerta e erro, bem como o contraste dos textos.
+## 2. Perfis e escopo de acesso
+
+| Perfil | Escopo padrão | Responsabilidades | Restrições |
+|---|---|---|---|
+| Recepção (`recepcao`) | Pedidos registrados e fila de atendimento autorizada | Registrar solicitação com ou sem ofício; complementar dados; acompanhar andamento | Não aprovar vídeo, montar equipe ou publicar |
+| Admin (`admin`) | Demandas da Secretaria | Triar, planejar, atribuir equipe, distribuir prazos, acompanhar e tratar exceções | Não aprovar em nome do secretário; não conceder acesso técnico |
+| Influencer (`influencer`) | Demandas das equipes às quais pertence | Consultar briefing, roteiro e agenda; enviar e organizar clipes; concluir sua entrega | Não acessar demandas de outras equipes sem autorização; não aprovar/publicar |
+| Editor de vídeo (`editor_video`) | Demandas atribuídas à edição | Consultar e baixar clipes da equipe, editar, enviar versão completa, responder correções | Não aprovar a própria versão; não publicar como Social Media |
+| Secretário (`secretario`) | Fila institucional de análise e histórico autorizado | Reproduzir versão vigente, aprovar ou solicitar correção | Não alterar arquivo enviado; não aprovar versões substituídas |
+| Social Media (`social_media`) | Materiais finais aprovados e calendário de publicação | Baixar versão aprovada, preparar legenda, organizar agenda e registrar publicações | Não publicar versão pendente/devolvida; não editar a versão aprovada |
+| Diretor (`diretor`) | Visão gerencial das demandas da Secretaria | Acompanhar prazos, gargalos, equipes, relatórios e prioridades | Sem aprovação adicional obrigatória; sem acesso técnico automático |
+| Suporte (`suporte`) | Ambiente técnico independente | Administrar contas, perfis, permissões, integrações, rotinas, infraestrutura e auditoria | Acesso técnico não implica acesso irrestrito aos materiais; acesso excepcional deve ser autorizado e auditado |
+
+A separação Secretário/Diretor é uma proposta para conciliar os cargos informados com a exigência de aprovação pelo secretário. Confirmar se são pessoas/perfis distintos. Uma conta poderá possuir mais de um perfil autorizado (proposta), com contexto ativo claro. Não usar contas compartilhadas. Em produção, aplicar autorização por perfil, ação, demanda, vínculo de equipe e estado do fluxo no backend; ocultar menus não é segurança. Suporte cadastra perfis e permissões inicialmente; delegação ao admin para contas operacionais é decisão pendente. Não permitir autoelevação de privilégios.
+
+## 3. Fluxo obrigatório e máquina de estados
+
+```text
+Recepção: pedido com ou sem ofício
+    -> RECEBIDA -> EM_PLANEJAMENTO
+Admin: organiza equipe de 4 ou mais integrantes e distribui a demanda
+    -> EM_CAPTACAO
+Influencer(s): enviam vários clipes de até 15 segundos cada
+    -> MATERIAL_ENTREGUE (conclusão explícita da captação)
+Editor: recebe materiais, edita e envia um vídeo completo
+    -> EM_EDICAO -> AGUARDANDO_APROVACAO
+Secretário: analisa a versão submetida
+    -> CORRECAO_SOLICITADA -> EM_EDICAO -> AGUARDANDO_APROVACAO (repetir)
+    OU -> APROVADA
+Social Media: recebe versão aprovada automaticamente
+    -> AGENDADA (opcional) -> PUBLICADA
+    -> FINALIZADA (registro e guarda conforme política institucional)
+```
+
+| Transição | Ator | Condição e efeito |
+|---|---|---|
+| Registrar -> RECEBIDA | Recepção | Dados essenciais válidos; ofício opcional; protocolo automático |
+| RECEBIDA -> EM_PLANEJAMENTO | Admin | Triagem e registro do responsável |
+| EM_PLANEJAMENTO -> EM_CAPTACAO | Admin | Pelo menos 4 pessoas distintas na equipe; briefing, responsáveis e prazos definidos; ao menos um editor responsável como proposta |
+| EM_CAPTACAO -> MATERIAL_ENTREGUE | Influencer(s) / responsável pela captação | Pelo menos um clipe válido e entregas esperadas concluídas; responsável consolida o envio; editor notificado |
+| MATERIAL_ENTREGUE -> EM_EDICAO | Editor | Aceite da tarefa; materiais disponíveis |
+| EM_EDICAO -> AGUARDANDO_APROVACAO | Editor responsável | Uma versão completa válida, com upload concluído; fila do secretário atualizada |
+| AGUARDANDO_APROVACAO -> CORRECAO_SOLICITADA | Secretário | Observação de correção obrigatória, vinculada à versão analisada |
+| CORRECAO_SOLICITADA -> EM_EDICAO | Editor | Correções recebidas; nova versão será enviada |
+| AGUARDANDO_APROVACAO -> APROVADA | Secretário | Aprovação da versão vigente com autor, data e identificador; entrega automática ao Social Media |
+| APROVADA -> AGENDADA | Social Media | Data, canal e planejamento registrados; agendamento interno não significa publicação automática externa |
+| APROVADA/AGENDADA -> PUBLICADA | Social Media | Publicação efetivamente realizada e registrada por canal |
+| PUBLICADA -> FINALIZADA | Regra do sistema / responsável autorizado | Entregas previstas concluídas, histórico e guarda do material final confirmados |
+
+- Permitir rascunhos antes do protocolo. Após envio, não pular etapas nem editar status diretamente. Cada transição deve ser ação explícita, validada e auditada.
+- Proposta: situação excepcional CANCELADA, com motivo e histórico, por admin autorizado; se necessário, suspensão/retomada mantendo o estado anterior. Não excluir demanda para corrigir fluxo.
+- Permitir devolução à captação quando faltarem imagens, pelo editor via solicitação ao admin; manter briefing, vídeos e histórico. Não criar atalho para ignorar a aprovação.
+- A edição pode começar a consultar materiais enquanto chegam, mas a submissão para aprovação exige entrega consolidada. Evitar bloqueios desnecessários na leitura.
+- Prazos e prioridades são metadados, não estados. Atraso não muda a etapa nem cancela automaticamente uma demanda.
+- Uma pessoa pode estar em várias equipes. Não contar a mesma pessoa duas vezes para o mínimo de quatro.
+- Proteger ações concorrentes: uma versão vigente por demanda, transições transacionais, rejeitar submissões desatualizadas e repetir tarefas automáticas de modo idempotente.
+
+## 4. Entrada de pedidos e planejamento
+
+- Campos mínimos propostos: protocolo automático, tema/título, órgão solicitante, solicitante, descrição do pedido, origem, data de recebimento, indicador de ofício (sim/não).
+- Quando houver ofício, registrar número/referência e anexo quando disponível. Permitir pendência de anexo com sinalização, sem perder o pedido. Sem ofício, registrar a origem do pedido; não impor justificativa burocrática adicional.
+- Campos complementares: data desejada, local, contato estritamente necessário, finalidade, formato/destino, observações, prioridade e anexos.
+- Admin define briefing, roteiro, data de gravação, prazo de entrega à edição, prazo de análise e publicação desejada. Não prometer aprovação automática por prazo.
+- Equipe mínima de 4 integrantes (regra solicitada), podendo ser maior. Composição por função configurável; confirmar se os quatro incluem o editor ou se são quatro na captação. Não fixar 3 influencers + 1 editor como composição obrigatória. Identificar responsável pela captação e editor principal; funções e suplências são propostas.
+- Mostrar agenda, conflitos, quantidade de atividades ativas e prazos por profissional. Sugerir distribuição equilibrada, sem atribuir automaticamente sem decisão do admin.
+- Mudanças de equipe/prazo após início devem notificar envolvidos e manter histórico. Não remover acesso necessário a material já atribuído sem transferência de responsabilidade.
+
+## 5. Captação e experiência mobile
+
+- A tela inicial do influencer deve mostrar 'Minhas demandas', briefing, local/data, prazo e tarefas pendentes. A gravação e o envio devem funcionar bem em celular.
+- Permitir múltiplos clipes, anexos em lote e reordenação/descrição por clipe. Cada clipe deve ter duração máxima de 15 segundos (inclusive). Não limitar a quantidade total arbitrariamente; definir quotas após levantamento.
+- Exibir duração, tamanho, autor, ordem, progresso, erro e situação de envio. No protótipo, simular e, se houver arquivo selecionado, ler metadados locais quando possível, sem enviar conteúdo real.
+- Em PHP, validar duração com ferramenta confiável no servidor (ex.: ffprobe), tipo real, integridade e limites; não confiar só na extensão ou no JavaScript. Arquivos fora do limite devem ser rejeitados com orientação de recorte, sem perder os demais válidos.
+- Upload retomável, fila individual, reenvio de falhas, prevenção de duplicatas e confirmação de recebimento. Não cortar ou recomprimir automaticamente o original sem autorização.
+- Cada integrante confirma sua entrega; o responsável pela captação consolida a equipe e o envio ao editor. Pendente validar se todos os integrantes da captação precisam confirmar ou se basta o responsável.
+
+## 6. Edição, análise e controle de versões
+
+- Editor vê somente demandas atribuídas, briefing, todos os clipes autorizados e pedidos de correção. Disponibilizar prévia, seleção múltipla, download individual e em lote, conforme capacidade de infraestrutura.
+- Um único vídeo completo por submissão/versão. O limite de 15 segundos aplica-se apenas aos clipes de captação, não ao vídeo editado final.
+- Versões sequenciais V01, V02, V03 etc. Não substituir nem apagar a trilha de versões. Preservar metadados e decisão de cada versão; arquivos binários anteriores seguem política de guarda definida, sem presumir retenção infinita.
+- Apenas uma versão vigente aguarda análise. Em correção, editor envia nova versão e a anterior permanece identificada como devolvida/substituída.
+- Secretário deve ter fila simples, player, identificação da demanda/versão, briefing e ações Aprovar ou Solicitar correção. Correção exige texto; comentários por minuto/segundo são sugestão prioritária.
+- Aprovar exatamente a versão analisada. Não permitir substituir o arquivo aprovado por outro sem reabertura e nova aprovação formal.
+- Aprovação cria item de publicação automaticamente, uma única vez por versão aprovada, sem recadastro. Correção devolve ao editor e notifica. Não há limite arbitrário de revisões.
+- Se surgir necessidade de alterar material já aprovado, proposta: admin solicita reabertura ao secretário; bloquear novas publicações da versão invalidada, avisar Social Media e preservar registros já publicados. Validar procedimento com Secretaria.
+
+## 7. Social Media e calendário semanal
+
+- Fila de entrada: somente versões aprovadas e vigentes, com download autorizado. Versões em edição/devolvidas não são publicáveis.
+- Visão da semana: sugestão de segunda a domingo, com fuso operacional America/Manaus (validar com equipe); persistir instantes em UTC e converter na interface.
+- Filtrar por semana de aprovação, semana planejada de publicação, secretaria solicitante, tema e situação. Mostrar backlog de aprovados sem data ou não publicados, inclusive de semanas anteriores. Não esconder pendências na virada da semana.
+- Registrar legenda, canal/perfil institucional, data/hora planejada, responsável e link/data real da publicação. Uma versão aprovada pode ter diversas publicações em canais distintos, sem duplicar o arquivo.
+- Status por publicação: a planejar, agendada, publicada, cancelada. A demanda só finaliza após as entregas previstas serem concluídas ou formalmente dispensadas.
+- Agendamento interno e registro manual na primeira fase. Integração com APIs de redes sociais é evolução futura, sujeita a autorização e disponibilidade de cada plataforma.
+- Se não houver cópia disponível, sinalizar imediatamente e orientar recuperação; nunca trocar por versão não aprovada.
+
+## 8. Armazenamento em nuvem, local e híbrido
+
+Preservar a finalidade original do projeto: nuvem temporária de até cinco dias, armazenamento local e possibilidade de alternar entre modalidades sem recriar demanda ou perder vínculos.
+
+- Nuvem: prazo de 120 horas a partir da conclusão de cada upload temporário. Exibir expiração, destinatário, recebimento e localização da cópia.
+- Local: acervo e área de trabalho, sem aplicar automaticamente prazo de cinco dias do transporte em nuvem. Política de retenção institucional a definir.
+- Híbrido: nuvem como ponte para receber/distribuir; cópia local verificada como destino de trabalho ou preservação.
+- Alternar destino significa copiar/transferir com verificação; não é apagar a origem antes de garantir o destino. Manter localização por arquivo, não apenas por demanda.
+- Para materiais sujeitos a guarda, originais necessários à edição e versões necessárias à análise/publicação, confirmar cópia íntegra e acessível em destino autorizado antes da eliminação da cópia temporária. Em produção, validar política com responsáveis pelo acervo.
+- Download iniciado, link acessado ou percentual 100% exibido não equivalem a recebimento confiável. Registrar confirmação explícita do destinatário ou transferência local verificada. Hash e tamanho devem ser conferidos na transferência gerenciada.
+- Proposta de padrão: excluir a cópia temporária quando o responsável confirmar recebimento íntegro conforme política ou quando completar cinco dias, desde que a guarda exigida esteja garantida. Antecipar cópia local dos materiais necessários; alertar responsáveis com antecedência (sugestão: 48h, 24h e 6h).
+- Se chegar ao prazo sem destino íntegro para material que não pode ser perdido, bloquear acesso temporário normal, sinalizar exceção de preservação ao admin/suporte, tentar transferência e registrar tratamento. Não apagar silenciosamente a única cópia indispensável. Validar com a Secretaria como compatibilizar essa exceção com a exigência de cinco dias.
+- Se o servidor local estiver indisponível, exibir estado e fila de transferências; retomar quando retornar. Não indicar sucesso fictício em produção.
+- Cópias de transporte de clipes, arquivo editado em revisão, versão aprovada e ofício possuem políticas próprias conforme classificação. O vídeo aprovado deve permanecer recuperável para a publicação semanal e para a guarda institucional definida.
+- Excluir uma localização não exclui a demanda, seus eventos ou outra localização. Remover acesso expirado, confirmar exclusão no provedor, repetir falhas, registrar auditoria. Configurar regras de versionamento, réplicas e backups coerentes com retenção; não prometer eliminação física instantânea.
+- Agente local autenticado com conexão de saída, sem expor pastas diretamente à internet; backups independentes e testes de restauração. RAID não substitui backup.
+
+## 9. Interface e eficiência operacional
+
+- Preservar a identidade V1.4: azul-marinho escuro, fundo cinza-azulado claro, cards brancos, destaques azuis e estados semânticos. Não retornar ao tema roxo/preto nem alterar identidade sem pedido.
+- Login único, redirecionamento ao painel do perfil; suporte em área separada com menu lateral próprio. Protótipo deve permitir escolher/trocar perfil demonstrativo, claramente identificado como simulação.
+- Listagem primeiro; formulário de cadastro em tela/modal separada. Clicar na linha para modal de ações contextuais, com acesso a página de detalhes quando necessário (player, briefing, histórico longo).
+- Cada painel deve priorizar 'O que preciso fazer agora?', prazos, próximas ações e tarefas atribuídas. Não reproduzir o mesmo menu inteiro para todos.
+- Criar detalhe único da demanda com cabeçalho, protocolo, etapa, equipe, briefing, arquivos, versões, comentários e histórico, exibidos conforme perfil e estado.
+- Atribuição/entrega muda automaticamente a fila do próximo setor. Notificar destinatário apenas em eventos relevantes: nova tarefa, mudança de prazo, material entregue, correção, aprovação, risco de expiração.
+- Busca por protocolo/tema/secretaria, filtros de etapa/prazo/responsável, lista e calendário, ordenação por prioridade e prazo. Preservar filtros ao voltar.
+- Evitar formulários duplicados, exigir somente dados essenciais, preenchimento automático e salvar rascunho de pedidos/briefing. Confirmar ações críticas, não cada clique.
+- Mensagens simples, estados vazios úteis, carregamento, erro com recuperação, acessibilidade, contraste, navegação por teclado e layout responsivo.
+- Priorizar celulares na captação; edição em desktop; análise simples em celular/desktop; calendário e fila no Social Media; gestão consolidada no Admin/Diretor.
+- Medir tempos por etapa, quantidade de demandas ativas, atrasos, revisões, disponibilidade de armazenamento e pendências. Usar métricas para melhorar gargalos, não para ranking punitivo de funcionários.
+
+## 10. Menus propostos por perfil (prototipagem)
+
+| Perfil | Menu principal |
+|---|---|
+| Recepção | Visão geral, Solicitações, Nova solicitação (ação), Acompanhar demandas, Notificações, Meu perfil |
+| Admin | Visão geral, Demandas recebidas, Planejamento, Equipes, Agenda, Produções, Acervo autorizado, Relatórios, Notificações, Meu perfil |
+| Influencer | Minhas demandas, Agenda de gravações, Meus materiais, Envio de clipes (ação na demanda), Notificações, Meu perfil |
+| Editor | Minhas edições, Materiais recebidos, Correções, Versões enviadas, Notificações, Meu perfil |
+| Secretário | Aguardando análise, Aprovados, Devolvidos, Histórico de análises, Notificações, Meu perfil |
+| Social Media | Vídeos aprovados, Calendário semanal, Publicações, Pendências, Notificações, Meu perfil |
+| Diretor | Visão geral, Demandas, Equipes, Agenda, Indicadores, Relatórios, Notificações, Meu perfil |
+| Suporte | Painel técnico, Usuários, Perfis e permissões, Servidores, Monitoramento, Retenção, Rotinas, Transferências, Backups, Auditoria, Configurações, Meu perfil |
+
+Os 29 módulos existentes da V1.4 são referência de recursos, não menus obrigatórios para todos. Reaproveitar componentes e preservar armazenamento, histórico e área de suporte; reorganizar navegação por perfil. Não eliminar recursos úteis sem mapear seu novo acesso.
+
+## 11. Arquitetura futura (somente após aprovação do protótipo)
+
+- PHP modular, MySQL/MariaDB, migrations versionadas, variáveis de ambiente, segredos fora do repositório e documentação de instalação.
+- Separar controllers, serviços de domínio, regras de transição, persistência, autorização, views, jobs e adaptadores de armazenamento. Centralizar transições em serviço, nunca espalhar mudanças diretas de status em telas.
+- Entidades sugeridas: usuarios, perfis, permissoes, usuarios_perfis, demandas, oficios/anexos, equipes, equipe_integrantes, atribuicoes, agenda, arquivos, arquivos_localizacoes, clipes, versoes_video, analises, comentarios_temporais, publicacoes, eventos_demanda, notificacoes, servidores, transferencias, regras_retencao, exclusoes, backups e auditoria.
+- Arquivos binários fora do banco e do diretório público; metadados, vínculo de demanda, autor, hash SHA-256, duração, estado, localização e prazo no banco. Chaves únicas e relacionamentos evitam duplicação de versões e publicações indevidas.
+- Autenticação, sessões seguras, CSRF, consultas parametrizadas, autorização por recurso, links temporários, validação de uploads, malware, quotas, logs e TLS. Atividades técnicas de acesso a conteúdo devem ser registradas.
+- Workers e filas para upload/transferência, verificação, expiração, notificações e backups; retentativas e idempotência. Operações longas não bloqueiam a interface.
+- Não armazenar dados reais no protótipo nem apresentar localStorage ou seleção de perfis como proteção efetiva.
+
+## 12. Ordem de desenvolvimento e critérios de aceite
+
+| Etapa | Entrega | Critério de aceite |
+|---|---|---|
+| P01 | Perfis e navegação | Cada perfil possui painel e menu próprios; troca demonstrativa de perfil; suporte separado |
+| P02 | Solicitação e planejamento | Pedido com/sem ofício; protocolo; equipe de 4+ pessoas únicas; briefing e prazos; fila do influencer |
+| P03 | Captação | Múltiplos clipes; limite 15s; acompanhamento das entregas; passagem ao editor |
+| P04 | Edição e aprovação | Uma versão por envio; devolução com comentário; novas versões; aprovação da versão vigente |
+| P05 | Social Media e Diretor | Apenas aprovados no calendário/pendências; registro de postagem; indicadores coerentes |
+| P06 | Armazenamento transversal | Nuvem/local/híbrido, expiração simulada, recebimento e proteção de cópia necessária |
+| P07 | Homologação do protótipo | Teste com representantes dos setores; revisão de usabilidade; registrar decisões |
+| D01+ | Implementação PHP | Somente após aprovação; login real, banco, RBAC e máquina de estados antes de operações reais |
+
+Cenário obrigatório de teste integrado: Recepção cria demanda sem ofício -> admin tenta equipe de 3 (bloqueio), adiciona quarto integrante -> influencers enviam clipes válidos de 15s e tentam um de 16s (rejeição) -> concluem entregas -> editor envia V01 -> secretário devolve com observação -> editor envia V02 -> secretário aprova V02 -> Social Media vê apenas V02, agenda/registra publicação -> Diretor acompanha histórico -> transferência preserva cópia local antes da exclusão da nuvem. Repetir cenário com ofício, sem duplicar protocolo. Testar também mudança de semana, servidor indisponível, usuário de outra equipe, clique repetido e tentativa de aprovação de versão antiga.
+
+## 13. Decisões pendentes de validação com a Secretaria
+
+1. Secretário e Diretor são cargos com permissões separadas? O Diretor pode substituir o Secretário formalmente em ausências?
+2. Os quatro integrantes mínimos incluem editor, ou são quatro integrantes exclusivamente de captação? Há funções mínimas por equipe?
+3. Quem confirma o término da captação: cada influencer, líder da equipe ou admin? Quem pode solicitar gravações adicionais?
+4. A Recepção registra somente pedidos externos ou também pautas espontâneas da Comunicação? Quem pode cancelar/reabrir uma demanda?
+5. Quais prazos, prioridades, notificações, canais de publicação e regras de aprovação de legenda são necessários?
+6. Como lidar com urgências e ausência de aprovador sem contornar autorização? Existe substituto formal?
+7. Volume diário de clipes/vídeos, formatos aceitos, tamanho máximo do vídeo editado, velocidade de conexão e capacidade do servidor local.
+8. Regras de guarda dos ofícios, clipes, versões devolvidas, vídeos aprovados; confirmação de recebimento e exceção de preservação ao vencer cinco dias.
+9. Delegação de cadastro de usuários ao admin e necessidade de operação local sem internet.
+
+## 14. Manutenção deste documento
+
+Atualizar AGENTS.md e README.md quando decisões forem validadas e implementadas. Identificar claramente o que é requisito confirmado, proposta, simulação e funcionalidade homologada. Não declarar teste realizado sem executar. Manter lista de mudanças, critérios de aceite e documentação técnica. Não iniciar PHP nesta revisão de planejamento.
+
+## 15. Registro de entrega — protótipo V1.5
+
+- Implementado em front-end demonstrativo: seleção de perfil, escopo de equipe, solicitações, planejamento, captação, edição, revisão, publicação, indicadores, acervo vinculado, retenção e suporte. A entrada principal é `index.html`.
+- Preservados os módulos gerais da V1.4 (`acervo-geral.html`, `pages/`). A matriz técnica foi adequada aos oito perfis. Contas e disponibilidade técnica são lidas ao reabrir a produção quando o localStorage é compartilhado pelo navegador; acervos geral e por demanda ainda são separados.
+- Decisões de protótipo: mínimo de quatro inclui editor; líder consolida após todas as entregas da captação; Secretário separado do Diretor; aprovação única da versão vigente; calendário usa hora local do navegador; manutenção da única cópia protegida em exceção. Validar antes da implementação PHP.
+- Validação de clipe por duração informada ou metadados locais; vídeo real não é armazenado. O player usa prévia local na sessão ou vídeo ilustrativo. Download gera manifesto demonstrativo. Upload retomável, verificação de integridade, autenticação, autorização de servidor, integração real e rotinas de fundo ainda não implementados. Não confundir protótipo com sistema de produção.
+- Teste de ponta a ponta em Chromium com conteúdo inline (ambiente bloqueou localhost): fluxo sem ofício, bloqueio equipe de três, limite 15s, restrição por equipe, devolução V01, aprovação V02, calendário, publicação e finalização, indicadores; viewport 390px. Verificar navegação e persistência em hospedagem estática na homologação P07. As sugestões adicionais do documento são backlog e não constituem funcionalidades homologadas.
