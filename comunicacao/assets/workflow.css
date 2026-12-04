@@ -60,3 +60,23 @@
 @media(min-width:1500px){.m03-board{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1150px){.m03-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:850px){.m03-board{grid-template-columns:1fr;padding:12px 14px;gap:14px}.m03-board-card{min-height:80px;padding:14px}.m03-board-card>b{font-size:15px}.m03-lane{padding:10px}.m03-lane h3{font-size:14px}.m03-optional summary{min-height:44px}.m03-people .wf-person{min-height:68px;align-items:center}.m03-people input[type=checkbox]{width:20px;height:20px}.m03-team-count{line-height:1.5}}
+
+/* M04 — Central de captação, fila e checklist. */
+.m04-capture-head{margin-bottom:14px}.m04-capture-head h2{margin:5px 0 7px;overflow-wrap:anywhere}
+.m04-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.m04-picker-card{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;border:1px solid #cbd9eb;border-radius:12px;min-height:116px;background:#f8fbff;text-align:center;color:#18365f;padding:12px;cursor:pointer;overflow:hidden}
+.m04-picker-card>.ico{width:28px;height:28px}.m04-picker-card small{font-size:11px;color:var(--muted);line-height:1.4}
+.m04-picker-card input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}.m04-picker-card:focus-within{outline:3px solid #60a5fa;outline-offset:2px}
+.m04-queue-item{border:1px solid var(--line);border-radius:12px;background:#fff;padding:13px;margin:10px 0;min-width:0}
+.m04-queue-top{display:flex;gap:12px;align-items:center}.m04-queue-top>div:last-child{min-width:0;flex:1}.m04-queue-top b,.m04-queue-top small{display:block;overflow-wrap:anywhere}.m04-queue-top small{color:var(--muted);font-size:12px;margin:4px 0}
+.m04-thumb{width:66px;height:66px;border-radius:9px;background:#e8eef7;color:#31537d;display:grid;place-items:center;overflow:hidden;flex-shrink:0}.m04-thumb img{width:100%;height:100%;object-fit:cover}.m04-thumb .ico{width:25px;height:25px}.m04-saved-thumb{width:52px;height:52px}
+.m04-state{display:block;font-size:12px;font-weight:650;line-height:1.5}.m04-state.ready{color:#166534}.m04-state.invalid{color:#b91c1c}.m04-state.reading{color:#315da1}
+.m04-queue-item progress{width:100%;height:8px;margin:13px 0;accent-color:#2563eb}.m04-desc-label,.m04-manual-edit label{display:grid;gap:5px;font-size:12px;color:var(--muted);font-weight:650;min-width:0}.m04-desc-label .field,.m04-manual-edit .field{width:100%;min-width:0}.m04-manual-edit{margin-bottom:10px}
+.m04-row-actions{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:7px;margin-top:8px}.wf-file-row>.m04-row-actions{flex:0 1 auto;margin-top:0}
+.m04-checklist,.m04-deliveries{display:grid;gap:7px;margin:10px 0}
+.m04-scene{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;text-align:left;color:var(--ink);min-height:44px;width:100%;overflow-wrap:anywhere}
+.m04-scene>span:first-child{display:grid;place-items:center;flex:0 0 24px;height:24px;border:1px solid #cbd5e1;border-radius:6px;color:#475569;font-weight:700}
+.m04-scene.checked{background:#f0fdf4;border-color:#bbdfc8}.m04-scene.checked>span:first-child{color:#166534;border-color:#86c59b;background:#dcfce7}
+.m04-member{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--line);border-radius:9px;padding:10px;min-width:0}.m04-member>div{min-width:0;overflow-wrap:anywhere}.m04-member small{display:block;color:var(--muted);font-size:11px;margin-top:4px}
+.m04-result:not(:empty){background:#f0fdf4;border:1px solid #bbdfc8;border-radius:9px;padding:12px;color:#166534;font-size:13px;line-height:1.5;margin:12px 0}
+@media(max-width:850px){.m04-picker-card{min-height:110px;padding:10px 5px}.m04-queue-item{padding:11px}.m04-row-actions .btn{min-height:44px;flex:1 1 auto}.wf-file-row>.m04-row-actions{width:100%;flex:1 0 100%;justify-content:stretch}.wf-file-row .m04-row-actions .btn{margin-left:0}.m04-scene{min-height:48px}.m04-member .pill{white-space:normal}.m04-capture .page-form-actions{gap:8px}.m04-manual-edit{gap:8px}.m04-thumb{width:60px;height:60px}}
