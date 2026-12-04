@@ -1,11 +1,11 @@
-# SECOM funcional — D01 (base de desenvolvimento)
+# SECOM funcional — D02 (base de desenvolvimento)
 Prefeitura Municipal de Coari · Secretaria Municipal de Comunicação
 
 Esta pasta é independente do protótipo V1.9. Não substitui a homologação M09 e não está autorizada para operação institucional. O início técnico foi solicitado; a aprovação formal da Secretaria ainda não está registrada.
 
 ## Instalação em ambiente de teste
 1. PHP 8.2+ com PDO e extensão pdo_mysql, MySQL 8.0+, InnoDB e HTTPS. Criar um banco **novo e exclusivo** para SECOM e um usuário MySQL com permissões mínimas. Não executar a migração em bancos de outros sistemas.
-2. Importar `database/001_base.sql` no banco selecionado, usando uma conta de migração autorizada a criar tabelas. A conta da aplicação precisa SELECT/INSERT/UPDATE/DELETE nas tabelas necessárias, sem privilégios administrativos do servidor.
+2. Importar `database/001_base.sql` e depois `database/002_demands.sql` no banco selecionado, usando uma conta de migração autorizada a criar tabelas. A conta da aplicação precisa SELECT/INSERT/UPDATE/DELETE nas tabelas necessárias, sem privilégios administrativos do servidor.
 3. Configurar variáveis de ambiente DB_HOST, DB_PORT, DB_NAME, DB_USER, DB_PASSWORD e APP_ENV=production. Alternativa para hospedagem compartilhada: copiar config/local.example.php para config/local.php **somente no servidor**, com valores reais. Não publicar credenciais no GitHub.
 4. Configurar document root **exclusivamente** para `funcional/public/`, preferencialmente em subdomínio de homologação. As pastas app, config, database, scripts e tests devem ficar fora do acesso HTTP. Arquivos .htaccess são defesa adicional em Apache, não substituem o document root. Não hospedar toda a pasta funcional sob document root público. Não confiar em X-Forwarded-Proto enviado pelo cliente; ajustar HTTPS no servidor/proxy confiável.
 5. Criar o primeiro suporte por CLI (sem senha padrão, sem instalador público). A partir da pasta funcional, em Bash:
@@ -36,3 +36,15 @@ D04: edição, versão, complementação, análise e aprovação transacionais.
 D05: Social Media, agenda, notificações, acervo, retenção e rotinas.
 D06: testes integrados, backups, segurança, desempenho, mobile/PWA revisado e homologação funcional.
 Não importar automaticamente o localStorage do protótipo, nem migrar service worker para páginas autenticadas. Reutilizar padrões visuais sem permitir troca livre de perfil. Aprovação institucional continua pendente.
+
+## D02 — Recepção, demandas e planejamento
+Aplicar 002_demands.sql após 001_base.sql. Em banco já preparado na D01, basta a nova migração. Não há DROP, dados fictícios nem migração automática do protótipo.
+- Recepção registra pedidos com/sem ofício, origem e informações complementares; protocolo DEM-ANO-ID atribuído em transação (ID crescente global, ano no fuso operacional), chave idempotente por conta/formulário evita duplicar a mesma submissão. Complementação de referência de ofício mantém protocolo e histórico. Upload do anexo será D03.
+- Admin inicia planejamento e distribui equipe com quatro ou mais pessoas distintas, incluindo líder de captação e editor responsável, briefing, cenas opcionais, prioridade, local e sequência de prazos. Validação de usuários ativos no servidor. Carga ativa por profissional, indisponibilidades sem motivo pessoal e alertas de conflito por dia; confirmação registrada no histórico. Não atribuir equipe automaticamente.
+- Recepção consulta somente solicitações próprias; Admin e Diretor consultam todas, Diretor sem mutações; Influencer consulta equipe atribuída, Editor somente demanda em que é responsável. Secretário e Social Media aguardam módulos de aprovação/publicação. Suporte não ganha acesso operacional.
+- Transições por ações explícitas, com transações, bloqueio de registros e revisão otimista para formulários desatualizados. Cancelamento com motivo somente antes da captação. Redistribuição após início da captação fica bloqueada até implementação de transferências e entregas seguras na D03/D04. Histórico de eventos separado de auditoria de contas.
+- Listagens paginadas de 25 por vez, filtros, atraso conforme prazo da etapa, detalhe em modal, layout mobile em cartões/coluna. Formulários de pedido e planejamento rejeitados por validação reaparecem com campos recuperados na sessão (não recupera revisão desatualizada). Ainda não é rascunho automático durante digitação. Kanban completo, catálogo oficial de órgãos, agenda detalhada e notificações reais ficam pendentes; não importar dados do navegador.
+### Validação D02
+PHP 8.4 CLI: sintaxe de app/demand_rules.php e tests/demands.php aprovada; 35/35 verificações unitárias executadas, arquivos idênticos aos blobs publicados (ce862b0006dcb5566f2fb03be398c6054ecd50dd e ac7ba0bc0892836f39c3a843cd2c68136891de68). Sintaxe JS verificada. Não foi executado MySQL nem teste integrado/visual, pois o ambiente não tem pdo_mysql. Não considerar homologado.
+Reproduzir: `php tests/demands.php` e `php tests/security.php`. Executar lint de todos os PHP conforme D01.
+Na hospedagem de teste: criar contas fictícias (recepção, admin, 3 influencers, editor, diretor, suporte); registrar dois pedidos, reenviar mesma chave, completar ofício, negar acesso cruzado, triar, tentar 3 e 4 integrantes, verificar prazo e conflito, confirmar distribuição, recarregar, consultar histórico, abrir com cada perfil e testar dois administradores concorrentes. Verificar persistência no MySQL, rollback, duplicidade, bloqueio de revisão antiga, acesso por URL/POST e interface 320–1440px. Não usar informações reais até aprovação institucional.
