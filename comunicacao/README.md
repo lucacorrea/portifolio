@@ -47,3 +47,6 @@ Fluxo principal executado em Chromium com HTML/CSS/JS carregados inline, pois o 
 
 ### Validação da V1.6
 Chromium (HTML/CSS/JS carregados inline): troca de perfil de produção, identificação do ambiente atual, cancelamento e confirmação de saída, validação da alteração fictícia de senha, modal em largura 390px e abertura das 29 páginas legadas (incluindo modais de conta nas páginas autenticadas de demonstração), sem erros JavaScript observados. A política do ambiente de testes bloqueou navegação direta por file:// e pela origem de teste, por isso a troca entre documentos de produção e suporte e o compartilhamento persistente de dados devem ser conferidos em hospedagem estática. Os testes anteriores do fluxo audiovisual não foram repetidos integralmente nesta revisão visual.
+
+## M01 — Mobile First
+Atalhos inferiores por perfil/ambiente, cartões mobile de demandas e arquivos, ações de perfil em lista, modais adaptadas, formulários em uma coluna e agenda em lista no celular. Desktop mantém as tabelas e menu lateral. Não altera regras de produção nem cria autenticação ou uploads reais. Conferir em aparelhos reais e repetir o roteiro integrado de homologação.
