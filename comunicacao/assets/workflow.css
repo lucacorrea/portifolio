@@ -32,3 +32,31 @@
 .wf-history summary{cursor:pointer;padding:10px 0;font-weight:700;color:var(--ink)}
 .wf-history[open] summary{border-bottom:1px solid var(--line);margin-bottom:8px}
 @media(max-width:850px){.secom-demand-card{min-width:0;border:1px solid #dbe4ef;background:white;border-radius:12px;overflow:hidden}.secom-demand-card .secom-mobile-card{border:0;border-radius:0}.secom-card-action{padding:0 13px 12px}.secom-card-action .btn{width:100%;min-height:44px;background:#eff6ff;color:#1e40af;border-color:#dbeafe}.wf-draft .btn{min-height:44px}.wf-history summary{display:list-item;min-height:44px}}
+
+/* M03 — Recepção, equipes e quadro de produção. */
+.m03-intro{margin-bottom:14px}
+.m03-optional{border:1px solid var(--line);border-radius:10px;padding:0 12px;margin:12px 0}
+.m03-optional summary{cursor:pointer;font-weight:650;padding:13px 0;color:var(--ink)}
+.m03-optional[open] summary{margin-bottom:8px;border-bottom:1px solid var(--line)}
+.m03-team-count{padding:12px;border:1px solid #bfdbfe;background:#eff6ff;color:#1e40af;border-radius:9px;font-size:13px;font-weight:700;margin:8px 0}
+.m03-team-count.m03-alert{color:#92400e;background:#fffbeb;border-color:#fde68a}
+.m03-alert{color:#a16207!important;font-weight:650}
+.m03-people{margin-top:12px}
+.m03-people .wf-person{min-width:0;align-items:flex-start;gap:10px}
+.m03-people .wf-person>div{min-width:0;overflow-wrap:anywhere}
+.m03-people .wf-person input{flex-shrink:0;margin-top:3px}
+.m03-people [data-availability]{line-height:1.4}
+.m03-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;gap:12px;padding:14px 18px 18px}
+.m03-lane{background:#f4f7fb;border:1px solid #e2e8f0;border-radius:11px;padding:10px;min-width:0}
+.m03-lane h3{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:13px;color:#334155;margin:2px 0 10px}
+.m03-lane h3 span{background:#e2e8f0;border-radius:7px;min-width:23px;text-align:center;padding:4px;font-size:11px}
+.m03-lane-body{display:grid;gap:8px}
+.m03-board-card{background:#fff;border:1px solid #dbe4ef;border-radius:9px;min-width:0;width:100%;color:var(--ink);text-align:left;padding:12px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;overflow-wrap:anywhere}
+.m03-board-card:hover{border-color:#93b4e6;background:#fafdff}
+.m03-board-card>small{font-size:10px;color:var(--muted)}
+.m03-board-card>b{font-size:13px;line-height:1.4}
+.m03-card-tags{display:flex;gap:5px;flex-wrap:wrap;max-width:100%}
+.m03-card-tags .pill{white-space:normal}
+@media(min-width:1500px){.m03-board{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1150px){.m03-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:850px){.m03-board{grid-template-columns:1fr;padding:12px 14px;gap:14px}.m03-board-card{min-height:80px;padding:14px}.m03-board-card>b{font-size:15px}.m03-lane{padding:10px}.m03-lane h3{font-size:14px}.m03-optional summary{min-height:44px}.m03-people .wf-person{min-height:68px;align-items:center}.m03-people input[type=checkbox]{width:20px;height:20px}.m03-team-count{line-height:1.5}}
