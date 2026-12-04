@@ -1,4 +1,4 @@
-# AGENTS.md — COMUNICA360
+# AGENTS.md — SECOM
 
 **Prefeitura Municipal de Coari | Secretaria Municipal de Comunicação**  
 **Revisão de planejamento:** 03/12/2026 — proposta de fluxo V1.5  
@@ -6,7 +6,7 @@
 
 ## 1. Objetivo e autoridade das regras
 
-O COMUNICA360 deve organizar a produção audiovisual institucional de ponta a ponta: receber pedidos, planejar equipes, captar vídeos, editar, aprovar, publicar e preservar os materiais. Armazenamento em nuvem e servidor local são serviços transversais ao fluxo, não o objetivo exclusivo do produto.
+O SECOM deve organizar a produção audiovisual institucional de ponta a ponta: receber pedidos, planejar equipes, captar vídeos, editar, aprovar, publicar e preservar os materiais. Armazenamento em nuvem e servidor local são serviços transversais ao fluxo, não o objetivo exclusivo do produto.
 
 - Adaptar o sistema à rotina de cada setor, reduzindo digitação repetida, mensagens paralelas, retrabalho e espera desnecessária.
 - Uma demanda possui um identificador e um histórico único; as áreas de trabalho exibem perspectivas do mesmo processo, sem recadastrar a demanda a cada etapa.
@@ -205,3 +205,12 @@ Atualizar AGENTS.md e README.md quando decisões forem validadas e implementadas
 - Decisões de protótipo: mínimo de quatro inclui editor; líder consolida após todas as entregas da captação; Secretário separado do Diretor; aprovação única da versão vigente; calendário usa hora local do navegador; manutenção da única cópia protegida em exceção. Validar antes da implementação PHP.
 - Validação de clipe por duração informada ou metadados locais; vídeo real não é armazenado. O player usa prévia local na sessão ou vídeo ilustrativo. Download gera manifesto demonstrativo. Upload retomável, verificação de integridade, autenticação, autorização de servidor, integração real e rotinas de fundo ainda não implementados. Não confundir protótipo com sistema de produção.
 - Teste de ponta a ponta em Chromium com conteúdo inline (ambiente bloqueou localhost): fluxo sem ofício, bloqueio equipe de três, limite 15s, restrição por equipe, devolução V01, aprovação V02, calendário, publicação e finalização, indicadores; viewport 390px. Verificar navegação e persistência em hospedagem estática na homologação P07. As sugestões adicionais do documento são backlog e não constituem funcionalidades homologadas.
+
+## 16. Registro de entrega — V1.6 (04/12/2026)
+- Nome visível do sistema: **SECOM — Gestão da Comunicação**. Não usar sufixo 360 na identidade visual.
+- Identidade azul-marinho da referência: #0F172A, #1E293B, #F4F7FB, branco e detalhes azuis. Preservar cores de status.
+- Modal compartilhada de troca de ambiente no perfil superior e no menu lateral; ambiente atual identificado. Troca livre apenas em demonstração; produção exige autenticação, RBAC e auditoria.
+- Encerramento de sessão sempre com confirmação, inclusive no menu de conta. Cancelar não altera registros. Na versão PHP, invalidar a sessão no servidor.
+- Alteração de senha demonstrativa sem armazenamento de credenciais; em PHP exigir autenticação e armazenamento seguro de hash.
+- Preservar fluxo, páginas, permissões simuladas e dados anteriores. Manter documentação de limitações atualizada.
+- Validação V1.6: Chromium inline, troca entre perfis de produção, cancelamento/confirmação de saída, senha fictícia, mobile e renderização das 29 páginas legadas. Navegação real entre documentos e persistência permanecem pendentes de conferência na hospedagem; não foi repetido o teste audiovisual ponta a ponta nesta revisão.

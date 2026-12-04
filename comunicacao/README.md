@@ -1,10 +1,10 @@
-# COMUNICA360 — Protótipo completo V1.5
+# SECOM — Gestão da Comunicação | Protótipo V1.6
 Prefeitura Municipal de Coari · Secretaria Municipal de Comunicação
 
 ## Como abrir
 1. Extraia o ZIP inteiro, mantendo as pastas.
 2. Abra `index.html` em Chrome ou Edge. Escolha um perfil demonstrativo.
-3. Para testar o fluxo, use **Trocar perfil** no menu lateral. Em Influencer e Editor, selecione a conta no topo.
+3. Para testar o fluxo, use **Trocar ambiente** no menu lateral ou clique no perfil no canto superior direito. Em Influencer e Editor, selecione a conta no topo.
 4. Preferencialmente, hospede a pasta em um servidor estático (sem PHP) ou execute `python -m http.server 8000` e abra `http://localhost:8000`. O funcionamento de localStorage entre arquivos `file://` diferentes depende do navegador; a hospedagem estática permite compartilhar os registros entre módulos e perfis.
 
 ## O que contém
@@ -15,7 +15,7 @@ Prefeitura Municipal de Coari · Secretaria Municipal de Comunicação
 - Social Media com fila de aprovados, calendário semanal, pendências, legenda, canal, agendamento interno e registro manual da publicação.
 - Diretor com indicadores, equipes e acompanhamento. Admin com acervo vinculado às demandas e simulações de transferência, recebimento, expiração e indisponibilidade.
 - Páginas V1.4 de armazenamento geral e suporte preservadas em `acervo-geral.html` e `pages/`; a matriz técnica e os perfis foram atualizados. O cadastro técnico sincroniza a seleção de usuários ativos e a disponibilidade de servidores ao reabrir o fluxo, quando o navegador compartilha localStorage. Acervo geral legado e acervo vinculado às demandas são conjuntos de dados demonstrativos distintos.
-- Identidade azul-marinho V1.4; listagem primeiro, formulário/modal de ações por linha, layout responsivo.
+- Identidade azul-marinho SECOM V1.6; listagem primeiro, formulário/modal de ações por linha, layout responsivo.
 
 ## Roteiro de demonstração integrado
 1. Recepção: criar solicitação (com ou sem ofício) e anotar protocolo.
@@ -37,3 +37,13 @@ Fluxo principal executado em Chromium com HTML/CSS/JS carregados inline, pois o 
 
 ## Arquivos
 `index.html` — acesso e produção; `assets/workflow.js` — estado e regras simuladas; `assets/workflow.css` — estilos; `assets/icons.js` — ícones; `assets/demo.mp4` — vídeo ilustrativo; `acervo-geral.html`, `pages/`, `assets/app.js` — armazenamento geral e suporte; `AGENTS.md` — regras e requisitos do desenvolvimento futuro.
+
+## Atualização V1.6 — 04/12/2026
+- Novo nome institucional: SECOM — Gestão da Comunicação, escolhido a partir da referência enviada. Marca, títulos, login e rodapés atualizados.
+- Paleta: azul-marinho #0F172A, seleção #1E293B, fundo #F4F7FB, cartões brancos, destaques #60A5FA. Status semânticos continuam coloridos.
+- Clique no perfil superior direito ou em Trocar ambiente para abrir a nova modal. O ambiente atual é sinalizado; escolha outro perfil de produção, acervo geral (na área de acervo/suporte) ou suporte. A troca livre continua sendo exclusiva da demonstração; no PHP será limitada por autorização real.
+- Encerrar sessão no menu lateral ou na modal exige confirmação. Cancelar mantém o painel e os registros; confirmar volta ao acesso principal.
+- Alterar senha é somente uma simulação com validação de confirmação; nenhuma senha é armazenada. As chaves internas antigas de localStorage foram mantidas para preservar os registros do protótipo, quando executado na mesma origem.
+
+### Validação da V1.6
+Chromium (HTML/CSS/JS carregados inline): troca de perfil de produção, identificação do ambiente atual, cancelamento e confirmação de saída, validação da alteração fictícia de senha, modal em largura 390px e abertura das 29 páginas legadas (incluindo modais de conta nas páginas autenticadas de demonstração), sem erros JavaScript observados. A política do ambiente de testes bloqueou navegação direta por file:// e pela origem de teste, por isso a troca entre documentos de produção e suporte e o compartilhamento persistente de dados devem ser conferidos em hospedagem estática. Os testes anteriores do fluxo audiovisual não foram repetidos integralmente nesta revisão visual.
