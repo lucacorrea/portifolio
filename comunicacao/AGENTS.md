@@ -214,3 +214,16 @@ Atualizar AGENTS.md e README.md quando decisões forem validadas e implementadas
 - Alteração de senha demonstrativa sem armazenamento de credenciais; em PHP exigir autenticação e armazenamento seguro de hash.
 - Preservar fluxo, páginas, permissões simuladas e dados anteriores. Manter documentação de limitações atualizada.
 - Validação V1.6: Chromium inline, troca entre perfis de produção, cancelamento/confirmação de saída, senha fictícia, mobile e renderização das 29 páginas legadas. Navegação real entre documentos e persistência permanecem pendentes de conferência na hospedagem; não foi repetido o teste audiovisual ponta a ponta nesta revisão.
+
+## 17. Plano de melhorias — M01 a M09
+Preservar identidade SECOM, etapas obrigatórias, perfis, equipes mínimas e limite de 15 segundos. Manter o protótipo HTML/CSS/JS até homologação.
+- M01: Mobile First — navegação inferior por perfil/ambiente, cartões mobile nas listas de demandas e arquivos, controles de toque maiores, formulários em coluna, modais adaptadas, perfil em lista de ações e agenda mobile. Manter tabela e menu lateral no desktop.
+- M02: preservar sessão demonstrativa, página, filtros e rascunhos; página de detalhes e ações rápidas.
+- M03: recepção rápida, planejamento, quadro por etapa e disponibilidade de equipes.
+- M04: captação mobile, câmera/galeria, fila de clipes e validação individual, checklist.
+- M05: edição e aprovação, comentários por trecho, versões e pedidos de material complementar.
+- M06: publicação, agenda, legendas, reagendamento e pendências.
+- M07: notificações direcionadas, acervo integrado e retenção.
+- M08: PWA, modularização, cache seguro e otimização.
+- M09: homologação em celulares e desktop; somente depois iniciar PHP.
+Critérios M01: testar 320/360/390/430/768/1440px, sem overflow da página, ações principais com área de toque de 44px, acesso aos menus sem perda de funções, modais com rolagem e confirmação de saída, fluxo de produção preservado. Não declarar testes executados sem evidência. Outras tabelas administrativas permanecem com rolagem contida e deverão receber revisão específica.
