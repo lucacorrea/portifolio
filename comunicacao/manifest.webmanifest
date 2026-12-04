@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "SECOM — Gestão da Comunicação",
+  "short_name": "SECOM",
+  "description": "Central demonstrativa de produção da Secretaria Municipal de Comunicação de Coari",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f7fb",
+  "theme_color": "#0f172a",
+  "lang": "pt-BR",
+  "icons": [
+    {
+      "src": "assets/secom-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
