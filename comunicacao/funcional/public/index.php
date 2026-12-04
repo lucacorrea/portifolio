@@ -26,11 +26,11 @@ try {
    elseif((int)$u['must_change_password']){throw new DomainException('Altere a senha temporária antes de continuar.');}
    elseif($action==='create'&&allows($u['role_code'],'accounts')){
     $role=field('role');if(!operationalRole($role))throw new DomainException('Perfil não autorizado.');
-    createAccount(db(),field('name'),field('email'),$role,field('password'),(int)$u['id']);flash('Conta cadastrada. Entregue a senha temporária por um canal seguro.');
+    createAccount(db(),field('name'),field('email'),$role,field('password'),(int)$u['id'],(string)$u['auth_version']);flash('Conta cadastrada. Entregue a senha temporária por um canal seguro.');
    }elseif(in_array($action,['enable','disable','reset'],true)&&allows($u['role_code'],'accounts')){
     $id=filter_var(field('target'),FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);if(!$id)throw new DomainException('Conta inválida.');
     supportChange(db(),$u,$id,$action,field('password'));flash('Conta atualizada. Sessões anteriores foram revogadas.');
-   }else{http_response_code(403);throw new DomainException('Ação não autorizada.');}
+   }else{http_response_code(403);exit('Ação não autorizada.');}
   }catch(DomainException $e){flash($e->getMessage());}
   redirectHome();
  }
