@@ -94,3 +94,12 @@
 .m05-version-info{margin:8px 0}.m05-version-info p{overflow-wrap:anywhere}.m05-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.m05-compare h3{font-size:14px;margin:0 0 8px}
 @media(max-width:850px){.m05-compare{grid-template-columns:1fr}.m05-review-actions{position:sticky;bottom:0;background:#fff;border-top:1px solid var(--line);padding:10px 0;z-index:1}.m05-review-actions .btn{min-height:48px}.m05-materials>.actions .btn{flex:1 1 145px;min-height:44px}.m05-material-row{align-items:flex-start}.m05-material-row>input{margin-top:17px;width:22px;height:22px}.m05-comment .btn{min-height:44px}.m05-time-row>.btn{min-height:44px}.m05-version-card .btn{min-height:44px}}
 @media(max-width:420px){.m05-review-actions .btn{flex:1 1 100%}.m05-materials>.actions .btn{flex:1 1 100%}.m05-material-group{padding:9px}.m05-comment{padding:9px}.m05-comment>.btn{flex-shrink:0}}
+
+/* M06–M07: agenda, publicações e notificações. */
+.m06-tabs{gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.m06-calendar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.m06-calendar.month{grid-template-columns:repeat(3,minmax(0,1fr))}
+.m06-day{border:1px solid var(--line);border-radius:11px;background:#f8fafc;padding:10px;min-width:0}.m06-day h3{font-size:13px;margin:0 0 10px}
+.m06-publication{padding:12px;border:1px solid var(--line);background:#fff;border-radius:10px;margin:8px 0;min-width:0;overflow-wrap:anywhere}.m06-publication .actions{gap:7px;margin-top:10px}.m06-caption{white-space:pre-wrap;font-size:13px;line-height:1.5;margin:8px 0}.m06-publication .wf-bar{flex-wrap:wrap}
+.m07-notices{display:grid;gap:9px}.m07-notice{padding:13px;border:1px solid #c6d9f1;border-left:4px solid #2563eb;background:#f8fbff;border-radius:9px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.m07-notice.read{border-left-color:#94a3b8;background:#fff}.m07-notice p{margin:6px 0;font-size:13px;overflow-wrap:anywhere}.m07-notice>div:first-child{flex:1 1 180px;min-width:0}.m07-notice .actions{gap:7px}
+.m07-dot{position:absolute;right:0;top:0;min-width:17px;height:17px;background:#b91c1c;color:white;border-radius:50%;font-size:10px;display:grid;place-items:center;padding:2px}.top-right .icon-btn{position:relative}
+@media(max-width:850px){.m06-calendar,.m06-calendar.month{grid-template-columns:1fr}.m06-tabs .btn{flex:1;min-height:44px}.m06-publication .actions .btn,.m07-notice .actions .btn{flex:1 1 auto;min-height:44px}.m07-notice .actions{width:100%}.m06-publication .actions{width:100%}}
