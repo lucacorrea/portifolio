@@ -13,6 +13,7 @@ function demandDate(mixed $v,bool $required=true): ?string {
  return $v;
 }
 function demandId(mixed $v): int {
+ if(!is_int($v)&&!is_string($v))throw new DomainException('Registro inválido.');
  $n=filter_var($v,FILTER_VALIDATE_INT,['options'=>['min_range'=>1]]);
  if($n===false)throw new DomainException('Registro inválido.');
  return $n;
