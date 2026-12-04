@@ -1,4 +1,4 @@
-# SECOM — Gestão da Comunicação | Protótipo V1.6
+# SECOM — Gestão da Comunicação | Protótipo V1.9
 Prefeitura Municipal de Coari · Secretaria Municipal de Comunicação
 
 ## Como abrir
@@ -62,3 +62,9 @@ No Influencer, abra uma demanda em captação e selecione Central de captação.
 
 ## M05 — Central de edição e aprovação
 O Editor organiza clipes por integrante, seleciona materiais, gera manifesto demonstrativo e confirma recebimento em lote. Pode solicitar gravação complementar com integrantes e motivo; Admin autoriza ou recusa. Autorização retorna à captação sem perder protocolo e versões; os integrantes selecionados registram novos clipes e o líder consolida a entrega. O Secretário possui player adaptado ao celular, comentários por trecho mm:ss, observação geral, botões separados e confirmação de aprovação ou devolução. O Editor acompanha checklist de correções da versão devolvida e pode comparar versões; as prévias reais existem somente na sessão local. Social Media recebe apenas a versão aprovada. Não há download de vídeos, upload real, armazenamento binário ou autenticação. Fluxo e interface requerem homologação em Android/iOS e desktop.
+
+## M06 a M09 — Protótipo V1.9
+- M06: central do Social Media, calendário diário/semanal/mensal, filtro por canal, legendas, compartilhamento de arquivo local quando suportado, agendamento/reagendamento e registro manual de publicação.
+- M07: alertas de pendências por conta, leitura e filtros; consulta integrada do acervo geral e das demandas sem duplicar registros, com busca e abertura na origem. Não sincroniza dispositivos nem envia notificações externas.
+- M08: PWA por HTTPS/localhost, manifesto, service worker com cache de interface e aviso de conexão, paginação progressiva de demandas e consulta integrada. Vídeos não são cacheados/enviados em segundo plano. O modo offline só é demonstrativo e requer carga inicial; suporte à instalação depende do navegador. Não usar dados reais.
+- M09: regressão técnica preliminar, 128 verificações aprovadas em ambiente simulado (82 combinações de conta/tela), mais consulta integrada, sintaxe e manifesto. Execute `node comunicacao/tests/homologacao.js` na raiz do repositório. Consulte `HOMOLOGACAO.md` para validar a hospedagem e os aparelhos. Homologação institucional e desempenho real pendentes.
