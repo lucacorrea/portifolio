@@ -50,3 +50,6 @@ Chromium (HTML/CSS/JS carregados inline): troca de perfil de produção, identif
 
 ## M01 — Mobile First
 Atalhos inferiores por perfil/ambiente, cartões mobile de demandas e arquivos, ações de perfil em lista, modais adaptadas, formulários em uma coluna e agenda em lista no celular. Desktop mantém as tabelas e menu lateral. Não altera regras de produção nem cria autenticação ou uploads reais. Conferir em aparelhos reais e repetir o roteiro integrado de homologação.
+
+## M02 — Navegação e produtividade
+A produção recupera o contexto demonstrativo na mesma aba ao recarregar, incluindo página, filtros por conta, semana, demanda aberta e formulários compatíveis. O acervo geral mantém filtros por ambiente e página. Rascunhos de solicitação, planejamento, dados textuais de versão e agendamento são recuperáveis na mesma aba; anexos e vídeos precisam ser selecionados de novo. Ações rápidas respeitam os fluxos já existentes e o histórico foi recolhido na modal. Não constitui autenticação real, persistência compartilhada ou recuperação de mídia. Testar na hospedagem, inclusive recarga, troca de perfil, descarte, conclusão e logout.
