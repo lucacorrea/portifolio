@@ -227,3 +227,10 @@ Preservar identidade SECOM, etapas obrigatórias, perfis, equipes mínimas e lim
 - M08: PWA, modularização, cache seguro e otimização.
 - M09: homologação em celulares e desktop; somente depois iniciar PHP.
 Critérios M01: testar 320/360/390/430/768/1440px, sem overflow da página, ações principais com área de toque de 44px, acesso aos menus sem perda de funções, modais com rolagem e confirmação de saída, fluxo de produção preservado. Não declarar testes executados sem evidência. Outras tabelas administrativas permanecem com rolagem contida e deverão receber revisão específica.
+
+## 18. Registro M02 — navegação e produtividade
+- Contexto demonstrativo por aba (sessionStorage): usuário ativo, página autorizada, semana selecionada, demanda aberta e retomada dos formulários compatíveis. Revalidar usuário e permissões ao restaurar. Encerrar sessão limpa o contexto; não é autenticação.
+- Filtros por conta/página na produção; filtros de arquivos por ambiente/página no acervo geral. Limpar filtros explicitamente. Não compartilhar preferências entre perfis operacionais.
+- Rascunhos de solicitação, planejamento, envio de versão (somente campos textuais) e agendamento, separados por conta, tipo e demanda. Restaurar ao reabrir/recarregar na mesma aba, descartar explicitamente ou limpar após persistência bem-sucedida. Invalidar se a demanda mudou. Não armazenar senhas, decisões de aprovação nem binários. Avisar sobre nova seleção de arquivos.
+- Atalhos conforme estado e perfil nas listas, usando as mesmas validações das ações existentes. Histórico recolhível na modal de demanda. Preservar mínimo de quatro pessoas, clipes de até 15s, análise do Secretário e publicação da versão aprovada.
+- A página dedicada de detalhes e rascunhos de outros formulários continuam no backlog; a modal de ações atual permanece. Sessão de demonstração e rascunhos não sincronizam entre dispositivos e podem desaparecer ao fechar a aba. Testes reais de navegador e fluxo completo permanecem necessários.
