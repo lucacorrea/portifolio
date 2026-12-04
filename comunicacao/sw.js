@@ -1,0 +1,10 @@
+'use strict';
+// Protótipo estático exclusivamente: não cachear API, vídeo, uploads ou dados pessoais.
+const CACHE='secom-static-v19-m08-1';
+const ROOT=new URL(self.registration.scope);
+const CORE=['index.html','acervo-geral.html','assets/style.css','assets/workflow.css','assets/icons.js','assets/account.js','assets/workflow.js','assets/app.js','assets/pwa.js','assets/secom-icon.svg','manifest.webmanifest'];
+const allow=new Set(CORE.map(p=>new URL(p,ROOT).pathname));
+function staticRequest(req){if(req.method!=='GET')return false;const u=new URL(req.url);if(u.origin!==ROOT.origin||!u.pathname.startsWith(ROOT.pathname))return false;if(req.mode==='navigate')return u.pathname===ROOT.pathname||u.pathname===new URL('index.html',ROOT).pathname||u.pathname===new URL('acervo-geral.html',ROOT).pathname||/^pages\/[a-z0-9-]+\.html$/i.test(u.pathname.slice(ROOT.pathname.length));return allow.has(u.pathname)&&!u.search}
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(p=>new Request(new URL(p,ROOT),{cache:'reload'}))))));
+self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())if(k.startsWith('secom-static-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})()));
+self.addEventListener('fetch',e=>{if(!staticRequest(e.request))return;e.respondWith((async()=>{const c=await caches.open(CACHE);const u=new URL(e.request.url);const key=e.request.mode==='navigate'?new URL(u.pathname,u.origin).href:e.request;try{let res=await fetch(e.request);if(res.ok&&res.type==='basic')await c.put(key,res.clone());return res}catch{let hit=await c.match(key);if(hit)return hit;if(e.request.mode==='navigate')return new Response('<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SECOM offline</title><h1>Sem conexão</h1><p>Esta página ainda não foi carregada. Conecte-se para acessar.</p><a href="'+new URL('index.html',ROOT).href+'">Voltar ao SECOM</a></html>',{headers:{'Content-Type':'text/html; charset=utf-8'}});return Response.error()}})())});
