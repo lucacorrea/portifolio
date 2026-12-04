@@ -3,7 +3,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-dialog],[d
 
 document.addEventListener('DOMContentLoaded',()=>{
  for(const f of document.querySelectorAll('form[data-restore]')){
-  try{const v=JSON.parse(f.dataset.restore);for(const el of f.elements){const key=el.name==='team[]'?'team':el.name;if(!Object.hasOwn(v,key))continue;if(el.type==='checkbox')el.checked=Array.isArray(v[key])&&v[key].map(String).includes(el.value);else if(typeof v[key]==='string')el.value=v[key]}}catch{}
+  try{const v=JSON.parse(f.dataset.restore);for(const el of f.elements){const key=el.name==='team[]'?'team':el.name;if(!Object.hasOwn(v,key))continue;if(el.type==='checkbox')el.checked=Array.isArray(v[key])&&v[key].map(String).includes(el.value);else if(typeof v[key]==='string'){el.value=v[key];if(v[key]&&el.closest('details'))el.closest('details').open=true}}}catch{}
  }
  const syncOffice=()=>{for(const el of document.querySelectorAll('[data-office]')){const box=el.form.querySelector('[data-office-fields]');if(box)box.hidden=el.value!=='1'}};
  const syncTeam=()=>{for(const f of document.querySelectorAll('[data-plan]')){const count=f.querySelectorAll('input[name="team[]"]:checked').length;f.querySelector('[data-team-count]').textContent=count+' integrante(s) selecionado(s) · '+(count>=4?'mínimo atendido':'faltam '+(4-count));}};
