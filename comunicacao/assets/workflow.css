@@ -26,3 +26,9 @@
  .wf-banner{min-height:auto}.wf-banner .btn{min-height:44px}
 }
 @media(max-width:360px){.wf-role-select{max-width:88px}.top-right .profile .avatar{width:32px;height:32px}.topbar .icon-btn{width:44px}}
+
+/* M02 — rascunhos, ações diretas e histórico recolhível. */
+.wf-draft{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px;margin-bottom:16px;background:#eff6ff;border:1px solid #dbeafe;border-radius:10px;color:#31537d;font-size:12px;line-height:1.5}
+.wf-history summary{cursor:pointer;padding:10px 0;font-weight:700;color:var(--ink)}
+.wf-history[open] summary{border-bottom:1px solid var(--line);margin-bottom:8px}
+@media(max-width:850px){.secom-demand-card{min-width:0;border:1px solid #dbe4ef;background:white;border-radius:12px;overflow:hidden}.secom-demand-card .secom-mobile-card{border:0;border-radius:0}.secom-card-action{padding:0 13px 12px}.secom-card-action .btn{width:100%;min-height:44px;background:#eff6ff;color:#1e40af;border-color:#dbeafe}.wf-draft .btn{min-height:44px}.wf-history summary{display:list-item;min-height:44px}}
