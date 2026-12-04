@@ -27,11 +27,16 @@ function loginAccount(PDO $db,string $email,string $password,string $ip): ?array
   audit($db,'login',(int)$u['id'],(int)$u['id']);$q=$db->prepare('DELETE FROM login_limits WHERE bucket=?');$q->execute([$pair]);$db->commit();return $fresh;
  }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
 }
-function createAccount(PDO $db,string $name,string $email,string $role,string $password,?int $actor): int {
+function assertSupport(PDO $db,int $id,?string $version=null): void {
+ $q=$db->prepare('SELECT role_code,active,must_change_password,auth_version FROM users WHERE id=? FOR UPDATE');$q->execute([$id]);$u=$q->fetch();
+ if(!$u||$u['role_code']!=='suporte'||!(int)$u['active']||(int)$u['must_change_password']||($version!==null&&!hash_equals((string)$u['auth_version'],$version)))throw new DomainException('Ação não autorizada ou sessão desatualizada.');
+}
+function createAccount(PDO $db,string $name,string $email,string $role,string $password,?int $actor,?string $version=null): int {
  $name=trim($name);$email=normalizedEmail($email);
- if($name===''||strlen($name)>150||!validEmail($email)||!validPassword($password)||!isset(ROLE_LABELS[$role])||($role==='suporte'&&$actor!==null))throw new DomainException('Confira nome, e-mail, perfil e senha temporária (12 a 72 bytes).');
+ if($name===''||strlen($name)>150||!validEmail($email)||!validPassword($password)||!isset(ROLE_LABELS[$role])||($actor===null?$role!=='suporte':($role==='suporte'||$version===null)))throw new DomainException('Confira nome, e-mail, perfil e senha temporária (12 a 72 bytes).');
  $db->beginTransaction();
  try{
+  if($actor!==null)assertSupport($db,$actor,$version);
   $q=$db->prepare('INSERT INTO users(name,email,role_code,password_hash) VALUES(?,?,?,?)');
   $q->execute([$name,$email,$role,password_hash($password,PASSWORD_DEFAULT)]);$id=(int)$db->lastInsertId();
   audit($db,'account_created',$actor,$id);$db->commit();return $id;
@@ -43,6 +48,7 @@ function supportChange(PDO $db,array $actor,int $target,string $action,string $p
  if($action==='reset'&&!validPassword($password))throw new DomainException('Use senha temporária de 12 a 72 bytes.');
  $db->beginTransaction();
  try{
+  assertSupport($db,(int)$actor['id'],(string)$actor['auth_version']);
   $q=$db->prepare('SELECT id,role_code,active FROM users WHERE id=? FOR UPDATE');$q->execute([$target]);$u=$q->fetch();
   if(!$u||!operationalRole($u['role_code']))throw new DomainException('Conta operacional não encontrada.');
   if($action==='reset'){$q=$db->prepare('UPDATE users SET password_hash=?,must_change_password=1,auth_version=auth_version+1 WHERE id=?');$q->execute([password_hash($password,PASSWORD_DEFAULT),$target]);}
