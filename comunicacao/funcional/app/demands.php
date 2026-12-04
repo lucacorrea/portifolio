@@ -57,7 +57,10 @@ function demandMutate(PDO $db,array $u,string $action,array $p): int {
    $q=$db->query("SELECT id,role_code FROM users WHERE active=1 AND role_code IN ('influencer','editor_video') ORDER BY id FOR UPDATE");
    $eligible=[];foreach($q->fetchAll() as $row)$eligible[(int)$row['id']]=$row['role_code'];
    $v=planValues($p,$eligible);$conflicts=teamConflicts($db,$v['team'],$v['shoot'],$id);
-   if($conflicts&&($p['confirm_conflicts']??'')!=='1')throw new DomainException('Existem alertas de agenda para os integrantes '.implode(', ',$conflicts).'. Revise a equipe e confirme explicitamente se necessário.');
+   if($conflicts&&($p['confirm_conflicts']??'')!=='1'){
+    $in=implode(',',array_fill(0,count($conflicts),'?'));$q=$db->prepare("SELECT name FROM users WHERE id IN ($in) ORDER BY name");$q->execute($conflicts);
+    throw new DomainException('Alertas de agenda: '.implode(', ',$q->fetchAll(PDO::FETCH_COLUMN)).'. Revise a equipe e confirme explicitamente se necessário.');
+   }
    $q=$db->prepare('INSERT INTO demand_team(demand_id,user_id) VALUES(?,?)');foreach($v['team'] as $person)$q->execute([$id,$person]);
    $q=$db->prepare("UPDATE demands SET state='capture',planner_id=?,lead_id=?,editor_id=?,brief=?,scenes=?,priority=?,shoot=?,edit_due=?,review_due=?,deadline=?,place=?,revision=revision+1 WHERE id=?");
    $q->execute([$actor,$v['lead'],$v['editor'],$v['brief'],$v['scenes'],$v['priority'],$v['shoot'],$v['edit_due'],$v['review_due'],$v['deadline'],$v['place'],$id]);
