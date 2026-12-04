@@ -1,0 +1,46 @@
+<?php
+declare(strict_types=1);
+require dirname(__DIR__).'/app/demand_rules.php';
+$checks=[];
+function check(string $name,bool $ok): void {global $checks;$checks[$name]=$ok;if(!$ok)throw new RuntimeException('Falha: '.$name);}
+function rejects(callable $fn): bool {try{$fn();return false;}catch(DomainException){return true;}}
+$p=['request_key'=>str_repeat('a',32),'title'=>'Teste','org'=>'SECOM','requester'=>'Teste','description'=>'Descrição','origin'=>'Telefone','has_office'=>'0','office_ref'=>'Não utilizar'];
+$v=requestValues($p);
+check('pedido sem ofício',$v['has_office']===0&&$v['office_ref']===''&&$v['desired_date']===null);
+check('ofício sem referência permitido',requestValues(array_replace($p,['has_office'=>'1','office_ref'=>'']))['has_office']===1);
+check('referência preservada',requestValues(array_replace($p,['has_office'=>'1','office_ref'=>'OF-1']))['office_ref']==='OF-1');
+check('tema obrigatório',rejects(fn()=>requestValues(array_replace($p,['title'=>' ']))));
+check('origem válida',rejects(fn()=>requestValues(array_replace($p,['origin'=>'invalida']))));
+check('chave válida',rejects(fn()=>requestValues(array_replace($p,['request_key'=>'1']))));
+check('data impossível',rejects(fn()=>demandDate('2026-02-30')));
+check('data bissexta',demandDate('2028-02-29')==='2028-02-29');
+check('ID não escalar',rejects(fn()=>demandId(['1'])));
+check('ID booleano',rejects(fn()=>demandId(true)));
+$eligible=[1=>'influencer',2=>'influencer',3=>'influencer',4=>'editor_video',5=>'editor_video'];
+$plan=['team'=>['1','2','3','4'],'lead'=>'1','editor'=>'4','shoot'=>'2026-12-05','edit_due'=>'2026-12-06','review_due'=>'2026-12-07','deadline'=>'2026-12-08','brief'=>'Briefing','priority'=>'Normal'];
+check('quatro integrantes',planValues($plan,$eligible)['team']===[1,2,3,4]);
+check('equipe maior',count(planValues(array_replace($plan,['team'=>['1','2','3','4','5']]),$eligible)['team'])===5);
+check('duplicados não contam',rejects(fn()=>planValues(array_replace($plan,['team'=>['1','1','2','4']]),$eligible)));
+check('três bloqueados',rejects(fn()=>planValues(array_replace($plan,['team'=>['1','2','4']]),$eligible)));
+check('inativo ou ausente bloqueado',rejects(fn()=>planValues(array_replace($plan,['team'=>['1','2','3','9']]),$eligible)));
+check('líder correto',rejects(fn()=>planValues(array_replace($plan,['lead'=>'4']),$eligible)));
+check('editor correto',rejects(fn()=>planValues(array_replace($plan,['editor'=>'2']),$eligible)));
+check('prazo fora da ordem',rejects(fn()=>planValues(array_replace($plan,['deadline'=>'2026-12-04']),$eligible)));
+check('briefing obrigatório',rejects(fn()=>planValues(array_replace($plan,['brief'=>'']),$eligible)));
+check('recepção registra',demandActionAllowed('recepcao','request'));
+check('admin não registra',!demandActionAllowed('admin','request'));
+check('triagem antes de planejar',demandActionAllowed('admin','triage','received')&&!demandActionAllowed('admin','plan','received'));
+check('admin distribui em planejamento',demandActionAllowed('admin','plan','planning'));
+check('sem redistribuição após captação',!demandActionAllowed('admin','plan','capture'));
+check('diretor somente leitura',demandReader('diretor')&&!demandActionAllowed('diretor','plan','planning'));
+check('suporte separado',!demandReader('suporte')&&demandScope(['role_code'=>'suporte','id'=>7])===['1=0',[]]);
+check('social sem acesso precoce',!demandReader('social_media'));
+check('recepção própria',demandScope(['role_code'=>'recepcao','id'=>8])===['d.creator_id=?',[8]]);
+check('influencer por equipe',str_contains(demandScope(['role_code'=>'influencer','id'=>8])[0],'demand_team'));
+check('editor atribuído',str_contains(demandScope(['role_code'=>'editor_video','id'=>8])[0],'d.editor_id=?'));
+check('ofício encerrado bloqueado',!demandActionAllowed('recepcao','office','finished'));
+check('cancelamento após captação bloqueado',!demandActionAllowed('admin','cancel','capture'));
+check('indisponibilidade admin',demandActionAllowed('admin','availability')&&!demandActionAllowed('diretor','availability'));
+check('prazo captação',demandDeadline(['state'=>'capture','shoot'=>'2026-12-05'])==='2026-12-05');
+check('prazo encerrado',demandDeadline(['state'=>'finished'])===null);
+echo count($checks)." verificações D02 aprovadas.\n";
