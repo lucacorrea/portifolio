@@ -1,0 +1,14 @@
+{
+  "id": "/gpsemas/",
+  "name": "GPS Rota SEMAS",
+  "short_name": "GPS SEMAS",
+  "description": "Rastreamento e histórico de rotas da SEMAS",
+  "lang": "pt-BR",
+  "dir": "ltr",
+  "start_url": "/gpsemas/index.php",
+  "scope": "/gpsemas/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f6f8fc",
+  "theme_color": "#3a57e8"
+}
