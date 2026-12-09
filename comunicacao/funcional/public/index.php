@@ -13,7 +13,7 @@ try {
   $id=isset($_SESSION['uid'])?(int)$_SESSION['uid']:null;
   endIdentity();
   if($id!==null){try{audit(db(),'logout',$id,$id);}catch(Throwable){error_log('SECOM: falha no registro de logout.');}}
-  flash('Sessão encerrada.');redirectHome();
+  flash('Sessão encerrada.');header('Location: login.php',true,303);exit;
  }
  $u=isset($_SESSION['uid'])?currentUser(db()):null;
  if($method==='POST'){
@@ -55,8 +55,12 @@ try {
     supportChange(db(),$u,$id,$action,field('password'));flash('Conta atualizada. Sessões anteriores foram revogadas.');
    }else{http_response_code(403);exit('Ação não autorizada.');}
   }catch(DomainException $e){flash($e->getMessage());}
+  if(!isset($_SESSION['uid'])){header('Location: login.php',true,303);exit;}
   redirectHome();
  }
+ // Login dedicado; nenhum painel é renderizado sem sessão válida.
+ if(!$u&&!defined('SECOM_LOGIN_ENTRY')){header('Location: login.php',true,302);exit;}
+ if($u&&defined('SECOM_LOGIN_ENTRY')){redirectHome();}
  $forced=$u&&(int)$u['must_change_password'];
  $section=is_string($_GET['sec']??null)?$_GET['sec']:'home';
  if(!in_array($section,['home','accounts','audit','password','demands','teams'],true))$section='home';
@@ -95,9 +99,9 @@ function pagination(string $section,int $offset,int $count): void {
  if($offset+50<$count)echo '<a class="btn" href="?sec='.h($section).'&amp;offset='.($offset+50).'">Próxima</a>';
 }
 ?>
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f172a"><title>SECOM • Gestão da Comunicação</title><link rel="stylesheet" href="assets/style.css"><script defer src="assets/ui.js"></script></head><body>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0f172a"><title><?=$u?'SECOM • Gestão da Comunicação':'Entrar no SECOM • Prefeitura Municipal de Coari'?></title><link rel="stylesheet" href="assets/style.css"><script defer src="assets/ui.js"></script></head><body>
 <?php if(!$u): ?>
-<main class="login"><section class="intro"><strong class="brand">SECOM</strong><small>Prefeitura Municipal de Coari</small><h1>Da solicitação<br>à publicação.</h1><p>Secretaria Municipal de Comunicação</p><p>Ambiente funcional em desenvolvimento · D02</p></section><section class="login-side"><div class="login-box"><p class="eyebrow">ACESSO INSTITUCIONAL</p><h1>Acesse seu ambiente</h1><p>Use as credenciais fornecidas pelo Suporte.</p><?php if($message): ?><div class="notice" role="status"><?=h($message)?></div><?php endif; ?><form method="post"><?php actionInput('login'); ?><label>E-mail<input type="email" name="email" autocomplete="username" maxlength="254" required></label><label>Senha<input type="password" name="password" autocomplete="current-password" required></label><button class="btn primary" type="submit">Entrar</button></form><small>Não utilize dados institucionais até a homologação funcional.</small></div></section></main>
+<?php require dirname(__DIR__).'/app/login_view.php'; ?>
 <?php else: ?>
 <div class="shell"><aside class="sidebar"><div><strong class="brand">SECOM</strong><small>Prefeitura Municipal de Coari</small></div><div class="workspace"><?=h(ROLE_LABELS[$u['role_code']])?></div><nav aria-label="Menu principal">
 <?php if(!$forced): ?><a href="index.php" class="<?=$section==='home'?'active':''?>">Visão geral</a><?php if(allows($u['role_code'],'accounts')): ?><a href="?sec=accounts" class="<?=$section==='accounts'?'active':''?>">Usuários</a><a href="?sec=audit" class="<?=$section==='audit'?'active':''?>">Auditoria</a><?php endif; ?><?php if(demandReader($u['role_code'])): ?><a href="?sec=demands" class="<?=$section==='demands'?'active':''?>"><?=$u['role_code']==='recepcao'?'Minhas solicitações':'Demandas'?></a><?php endif; ?><?php if(in_array($u['role_code'],['admin','diretor'],true)): ?><a href="?sec=teams" class="<?=$section==='teams'?'active':''?>">Equipes</a><?php endif; ?><?php endif; ?>
