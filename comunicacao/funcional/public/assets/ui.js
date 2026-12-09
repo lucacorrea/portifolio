@@ -12,3 +12,12 @@ document.addEventListener('DOMContentLoaded',()=>{
 });
 document.addEventListener('submit',e=>{if(e.target.dataset.confirm&&!confirm(e.target.dataset.confirm))e.preventDefault()});
 document.addEventListener('click',e=>{if(e.target.closest('a,button,input,select,label'))return;const row=e.target.closest('tr[data-href]');if(row)location.href=row.dataset.href});
+
+document.addEventListener('DOMContentLoaded',()=>{
+ for(const b of document.querySelectorAll('[data-password-toggle]')){
+  const input=document.getElementById(b.dataset.passwordToggle);
+  if(!input||input.type!=='password')continue;
+  b.hidden=false;
+  b.addEventListener('click',()=>{const show=input.type==='password';input.type=show?'text':'password';b.textContent=show?'Ocultar':'Mostrar';b.setAttribute('aria-pressed',String(show));});
+ }
+});
