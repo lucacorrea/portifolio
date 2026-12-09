@@ -7,3 +7,34 @@
 textarea{font:inherit;width:100%;padding:10px 12px;border:1px solid #cbd5e1;border-radius:9px;resize:vertical;font-size:16px;color:#0f172a}
 .demand-filters{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto auto;align-items:end;gap:10px}.demand-table tr[data-href]{cursor:pointer}.demand-table tr[data-href]:hover{background:#f1f5f9}.state-pill{display:inline-block;font-size:12px;font-weight:650;padding:5px 9px;border-radius:8px;background:#e5eefc;color:#1e40af}.late{color:#b91c1c;font-weight:650}.demand-dialog{width:min(820px,calc(100% - 24px))}.demand-info,.team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0}.demand-info>div,.team-person{border:1px solid #dbe4ef;border-radius:9px;padding:12px;overflow-wrap:anywhere;min-width:0}.team-person small{margin-top:4px}.team-choice{display:flex;align-items:center;gap:10px}.team-choice input{width:20px;height:20px;min-height:20px;flex:none}.preserve{white-space:pre-wrap;overflow-wrap:anywhere}details{margin:14px 0;border:1px solid #dbe4ef;border-radius:9px;padding:12px}summary{cursor:pointer;font-weight:650;min-height:44px;padding:9px 0}details form{margin-top:10px}.plan-section{margin:18px 0}.team-person form{margin-top:8px}
 @media(max-width:850px){.demand-filters,.team-grid,.demand-info{grid-template-columns:1fr}.demand-dialog{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0}.team-choice{min-height:48px}.demand-dialog .btn{min-height:44px}.demand-table td a{display:block}.demand-filters .btn{width:100%}}
+
+/* Login institucional independente dos painéis. */
+.secom-login{grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100vh;min-height:100dvh}
+.secom-login .login-intro{padding:clamp(28px,5.5vw,84px);justify-content:space-between;gap:48px;background:radial-gradient(ellipse at 90% 75%,#203653 0%,#0f172a 65%);min-width:0}
+.login-brand{display:flex;align-items:center;gap:14px}
+.login-mark{display:grid;place-items:center;width:52px;height:52px;flex:none;border:1px solid #526680;border-radius:14px;color:#fff;background:#ffffff0d}
+.login-brand .brand{font-size:27px;line-height:1.2}
+.login-brand small{font-size:13px}
+.login-intro-copy{max-width:520px}
+.secom-login .login-kicker{font-size:11px;letter-spacing:1.8px;font-weight:700;color:#a9bdd9}
+.secom-login .intro h1{margin:18px 0 20px;line-height:1.08}
+.login-intro-copy>p:last-of-type{font-size:16px;max-width:390px;line-height:1.65}
+.login-stages{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:30px}
+.login-stages span{padding:12px 10px;font-size:13px;color:#e2e8f0;border-top:1px solid #475569}
+.secom-login .login-side{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:24px;background:#f8fafc;padding:48px 24px}
+.secom-login .login-box{background:#fff;width:min(460px,100%);padding:clamp(22px,4vw,40px);border:1px solid #dbe4ef;border-radius:18px;box-shadow:0 18px 50px #0f172a0b}
+.secom-login .login-box h1{font-size:30px;letter-spacing:-.7px;margin-bottom:8px}
+.secom-login .login-box form{gap:16px;margin:26px 0 22px}
+.secom-login .login-box form>label[for="login-password"]{margin-bottom:-10px}
+.login-password-wrap{position:relative}
+.login-password-wrap:has(.login-toggle:not([hidden])) input{padding-right:92px}
+.login-toggle{position:absolute;right:4px;top:2px;bottom:2px;padding:0 12px;border:0;border-radius:8px;background:#fff;color:#315da1;font-size:13px;font-weight:700}
+.login-toggle[hidden]{display:none}
+.login-submit{justify-content:space-between;min-height:50px}
+.login-submit:hover{background:#263b56}
+.login-help{border-top:1px solid #e2e8f0;padding-top:17px;font-size:13px}
+.login-help small{line-height:1.6;margin-top:5px}
+.login-warning{margin-top:18px;font-size:12px}
+.secom-login .login-footer{border:0;text-align:center;padding:0;font-size:12px}
+@media(max-width:850px){.secom-login{grid-template-columns:1fr;grid-template-rows:auto 1fr}.secom-login .login-intro{gap:22px;padding:24px}.secom-login .intro h1{font-size:34px;margin:12px 0}.secom-login .intro h1 br{display:none}.login-intro-copy>p:last-of-type{font-size:14px}.login-stages,.login-version{display:none}.secom-login .login-side{padding:24px 16px}.secom-login .login-box{padding:24px}.login-toggle{min-width:72px}.secom-login .login-box h1{font-size:26px}}
+@media(max-width:360px){.secom-login .login-box{padding:18px}.secom-login .login-intro{padding:20px}}
