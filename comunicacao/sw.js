@@ -1,6 +1,6 @@
 'use strict';
 // Protótipo estático exclusivamente: não cachear API, vídeo, uploads ou dados pessoais.
-const CACHE='secom-static-v19-m08-1';
+const CACHE='secom-static-v19-login-2';
 const ROOT=new URL(self.registration.scope);
 const CORE=['index.html','acervo-geral.html','assets/style.css','assets/workflow.css','assets/icons.js','assets/account.js','assets/workflow.js','assets/app.js','assets/pwa.js','assets/secom-icon.svg','manifest.webmanifest'];
 const allow=new Set(CORE.map(p=>new URL(p,ROOT).pathname));
