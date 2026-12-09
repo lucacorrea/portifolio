@@ -1,7 +1,10 @@
 # SECOM — Gestão da Comunicação | Protótipo V1.9
 Prefeitura Municipal de Coari · Secretaria Municipal de Comunicação
 
-## Como abrir
+## Acesso institucional (PHP)
+A tela de login real está em [funcional/public/login.php](funcional/public/login.php). Para utilizá-la, configure o document root do domínio de teste exclusivamente para `comunicacao/funcional/public/`, conforme [manual funcional](funcional/README.md). Abra a raiz desse domínio: o controlador encaminha visitantes sem sessão para `login.php`. Não publique a pasta completa do repositório sob a raiz HTTP; o HTML abaixo é um protótipo, sem credenciais reais.
+
+## Como abrir o protótipo
 1. Extraia o ZIP inteiro, mantendo as pastas.
 2. Abra `index.html` em Chrome ou Edge. Escolha um perfil demonstrativo.
 3. Para testar o fluxo, use **Trocar ambiente** no menu lateral ou clique no perfil no canto superior direito. Em Influencer e Editor, selecione a conta no topo.
