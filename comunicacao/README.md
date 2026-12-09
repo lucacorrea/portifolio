@@ -1,7 +1,10 @@
-# SECOM — Gestão da Comunicação | Protótipo V1.6
+# SECOM — Gestão da Comunicação | Protótipo V1.9
 Prefeitura Municipal de Coari · Secretaria Municipal de Comunicação
 
-## Como abrir
+## Acesso institucional (PHP)
+A tela de login real está em [funcional/public/login.php](funcional/public/login.php). Para utilizá-la, configure o document root do domínio de teste exclusivamente para `comunicacao/funcional/public/`, conforme [manual funcional](funcional/README.md). Abra a raiz desse domínio: o controlador encaminha visitantes sem sessão para `login.php`. Não publique a pasta completa do repositório sob a raiz HTTP; o HTML abaixo é um protótipo, sem credenciais reais.
+
+## Como abrir o protótipo
 1. Extraia o ZIP inteiro, mantendo as pastas.
 2. Abra `index.html` em Chrome ou Edge. Escolha um perfil demonstrativo.
 3. Para testar o fluxo, use **Trocar ambiente** no menu lateral ou clique no perfil no canto superior direito. Em Influencer e Editor, selecione a conta no topo.
@@ -47,3 +50,24 @@ Fluxo principal executado em Chromium com HTML/CSS/JS carregados inline, pois o 
 
 ### Validação da V1.6
 Chromium (HTML/CSS/JS carregados inline): troca de perfil de produção, identificação do ambiente atual, cancelamento e confirmação de saída, validação da alteração fictícia de senha, modal em largura 390px e abertura das 29 páginas legadas (incluindo modais de conta nas páginas autenticadas de demonstração), sem erros JavaScript observados. A política do ambiente de testes bloqueou navegação direta por file:// e pela origem de teste, por isso a troca entre documentos de produção e suporte e o compartilhamento persistente de dados devem ser conferidos em hospedagem estática. Os testes anteriores do fluxo audiovisual não foram repetidos integralmente nesta revisão visual.
+
+## M01 — Mobile First
+Atalhos inferiores por perfil/ambiente, cartões mobile de demandas e arquivos, ações de perfil em lista, modais adaptadas, formulários em uma coluna e agenda em lista no celular. Desktop mantém as tabelas e menu lateral. Não altera regras de produção nem cria autenticação ou uploads reais. Conferir em aparelhos reais e repetir o roteiro integrado de homologação.
+
+## M02 — Navegação e produtividade
+A produção recupera o contexto demonstrativo na mesma aba ao recarregar, incluindo página, filtros por conta, semana, demanda aberta e formulários compatíveis. O acervo geral mantém filtros por ambiente e página. Rascunhos de solicitação, planejamento, dados textuais de versão e agendamento são recuperáveis na mesma aba; anexos e vídeos precisam ser selecionados de novo. Ações rápidas respeitam os fluxos já existentes e o histórico foi recolhido na modal. Não constitui autenticação real, persistência compartilhada ou recuperação de mídia. Testar na hospedagem, inclusive recarga, troca de perfil, descarte, conclusão e logout.
+
+## M03 — Recepção e planejamento
+Cadastro rápido com sugestões de órgãos e solicitantes, informações opcionais recolhíveis e complementação de ofício na demanda existente. Admin e Diretor possuem Quadro de produção por etapas, filtros e indicadores de atraso. Admin registra indisponibilidades por período; a montagem da equipe mostra contagem, carga ativa e alertas de agenda no dia da gravação. Alertas exigem confirmação para prosseguir, sem substituir as regras de negócio. A lista de órgãos é ilustrativa, não oficial; o conflito por dia é apenas indicativo, sem comparação de horários. O quadro não permite arrastar cartões para mudar estado. Testar em celular e desktop, incluindo rascunhos, quatro integrantes, perfis e histórico. Continua sendo protótipo.
+
+## M04 — Central de captação mobile
+No Influencer, abra uma demanda em captação e selecione Central de captação. A câmera e a galeria são solicitadas pelo seletor nativo; disponibilidade varia por navegador. A fila lê duração real, exibe miniaturas quando possível, permite prévia, descrição, reordenação e registro separado dos clipes válidos. Inválidos permanecem na fila. Use Adicionar clipe fictício para testar sem arquivos. A barra indica validação local, não upload. No planejamento Admin, informe cenas opcionais uma por linha; cada influencer marca suas cenas e a demanda exibe entregas por integrante. A conclusão exige ao menos um clipe disponível e fila resolvida. A fila e prévias não sobrevivem a recarga; somente metadados registrados persistem. Não há transferência real. Homologar câmera e player em celulares reais e repetir o fluxo completo.
+
+## M05 — Central de edição e aprovação
+O Editor organiza clipes por integrante, seleciona materiais, gera manifesto demonstrativo e confirma recebimento em lote. Pode solicitar gravação complementar com integrantes e motivo; Admin autoriza ou recusa. Autorização retorna à captação sem perder protocolo e versões; os integrantes selecionados registram novos clipes e o líder consolida a entrega. O Secretário possui player adaptado ao celular, comentários por trecho mm:ss, observação geral, botões separados e confirmação de aprovação ou devolução. O Editor acompanha checklist de correções da versão devolvida e pode comparar versões; as prévias reais existem somente na sessão local. Social Media recebe apenas a versão aprovada. Não há download de vídeos, upload real, armazenamento binário ou autenticação. Fluxo e interface requerem homologação em Android/iOS e desktop.
+
+## M06 a M09 — Protótipo V1.9
+- M06: central do Social Media, calendário diário/semanal/mensal, filtro por canal, legendas, compartilhamento de arquivo local quando suportado, agendamento/reagendamento e registro manual de publicação.
+- M07: alertas de pendências por conta, leitura e filtros; consulta integrada do acervo geral e das demandas sem duplicar registros, com busca e abertura na origem. Não sincroniza dispositivos nem envia notificações externas.
+- M08: PWA por HTTPS/localhost, manifesto, service worker com cache de interface e aviso de conexão, paginação progressiva de demandas e consulta integrada. Vídeos não são cacheados/enviados em segundo plano. O modo offline só é demonstrativo e requer carga inicial; suporte à instalação depende do navegador. Não usar dados reais.
+- M09: regressão técnica preliminar, 128 verificações aprovadas em ambiente simulado (82 combinações de conta/tela), mais consulta integrada, sintaxe e manifesto. Execute `node comunicacao/tests/homologacao.js` na raiz do repositório. Consulte `HOMOLOGACAO.md` para validar a hospedagem e os aparelhos. Homologação institucional e desempenho real pendentes.
