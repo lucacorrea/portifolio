@@ -156,3 +156,9 @@ function gpsApiRequireCsrf(array $payload = array())
         ));
     }
 }
+
+/* Identifica a conta local sem persistir CPF ou nome no navegador. */
+function gpsPwaOwner(array $user): string
+{
+    return hash('sha256', (string) $_SESSION['user_id'] . ':' . (string) $user['cpf']);
+}

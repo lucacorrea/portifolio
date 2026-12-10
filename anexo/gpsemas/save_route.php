@@ -201,6 +201,22 @@ if (
     ));
 }
 
+// PWA: a chave de envio é estável durante tentativas e vinculada à conta.
+$clientRouteId = isset($payload['client_route_id']) ? strtolower(trim((string) $payload['client_route_id'])) : null;
+if ($clientRouteId !== null) {
+    if (!preg_match('/^(?:[a-f0-9]{32}|[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12})$/D', $clientRouteId)) {
+        gpsSaveResponse(422, ['status'=>'error','message'=>'Identificador da rota inválido.']);
+    }
+    if (!hash_equals(gpsPwaOwner($user), (string) ($payload['owner'] ?? ''))) {
+        gpsSaveResponse(403, ['status'=>'error','message'=>'Entre com a conta que iniciou a rota.']);
+    }
+}
+$finishedAt = date('Y-m-d H:i:s');
+if ($clientRouteId !== null && isset($payload['finished_at']) && is_numeric($payload['finished_at'])) {
+    $timestamp = (int) floor((float) $payload['finished_at'] / 1000);
+    if ($timestamp >= 946684800 && $timestamp <= time() + 300) $finishedAt = date('Y-m-d H:i:s', $timestamp);
+}
+
 /* ============================================================
  * 5. CONEXÃO
  * Usa exatamente a mesma conexão do sistema SEMAS.
@@ -217,6 +233,21 @@ if (!isset($pdo) || !($pdo instanceof PDO)) {
 $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
 $pdo->setAttribute(PDO::ATTR_EMULATE_PREPARES, false);
+
+function gpsFindPwaRoute(PDO $pdo, string $id, string $cpf) {
+    $stmt = $pdo->prepare('SELECT id FROM rotas_gps WHERE client_route_id = :key AND cpf_responsavel = :cpf LIMIT 1');
+    $stmt->execute([':key'=>$id, ':cpf'=>$cpf]);
+    return $stmt->fetchColumn();
+}
+if ($clientRouteId !== null) {
+    try {
+        $existingId = gpsFindPwaRoute($pdo, $clientRouteId, $cpfResponsavel);
+        if ($existingId) gpsSaveResponse(200, ['status'=>'success','ok'=>true,'id'=>(int)$existingId,'replayed'=>true]);
+    } catch (PDOException $e) {
+        error_log('[GPS PWA schema] ' . $e->getMessage());
+        gpsSaveResponse(503, ['status'=>'error','message'=>'Banco indisponível ou migração PWA pendente. A rota ficará armazenada no dispositivo.']);
+    }
+}
 
 /* ============================================================
  * 6. VALIDAÇÃO DOS DADOS DA ROTA
@@ -273,6 +304,12 @@ $sessionSolicitacaoId = isset($_SESSION['gps_rota_solicitacao_id'])
         ? (int) $_SESSION['gps_rota_solicitacao_id']
         : 0;
 
+// A seleção original da fila permanece válida após expirar a sessão.
+// A política de acesso é a mesma de selecionar_solicitacao_rota.php;
+// a solicitação é consultada no banco novamente, sem confiar nos dados pessoais do cliente.
+if ($clientRouteId !== null) {
+    $sessionSolicitacaoId = $payloadSolicitacaoId;
+}
 if ($sessionSolicitacaoId < 1) {
     gpsSaveResponse(422, array(
         'status' => 'error',
@@ -302,10 +339,14 @@ try {
             s.ajuda_tipo_id,
             s.status AS solicitacao_status,
             sol.nome AS solicitante_nome,
-            sol.cpf AS solicitante_cpf
+            sol.cpf AS solicitante_cpf,
+            sol.endereco, sol.numero, sol.complemento, sol.referencia,
+            b.nome AS bairro_nome, at.nome AS ajuda_tipo_nome
          FROM solicitacoes s
          INNER JOIN solicitantes sol
             ON sol.id = s.solicitante_id
+         LEFT JOIN bairros b ON b.id = sol.bairro_id
+         LEFT JOIN ajudas_tipos at ON at.id = s.ajuda_tipo_id
          WHERE s.id = :solicitacao_id
          LIMIT 1'
     );
@@ -337,19 +378,18 @@ try {
         ? (int) $request['ajuda_tipo_id']
         : null;
 
-    $ajudaTipoNome = gpsSaveLimitText(
-        isset($_SESSION['gps_rota_ajuda_tipo_nome'])
-            ? $_SESSION['gps_rota_ajuda_tipo_nome']
-            : '',
-        255
-    );
-
-    $enderecoDestino = gpsSaveLimitText(
-        isset($_SESSION['gps_rota_endereco_destino'])
-            ? $_SESSION['gps_rota_endereco_destino']
-            : '',
-        500
-    );
+    $ajudaNome = trim((string) $request['ajuda_tipo_nome']);
+    if ($ajudaNome === '') $ajudaNome = $ajudaTipoId ? 'Tipo de ajuda #' . $ajudaTipoId : 'Não informado';
+    $ajudaTipoNome = gpsSaveLimitText($ajudaNome, 255);
+    $enderecoPartes = [];
+    $logradouro = trim((string) $request['endereco']);
+    $numero = trim((string) $request['numero']);
+    if ($logradouro !== '') $enderecoPartes[] = $logradouro . ($numero !== '' ? ', ' . $numero : '');
+    foreach (['bairro_nome','complemento'] as $campo) {
+        if (trim((string) $request[$campo]) !== '') $enderecoPartes[] = trim((string) $request[$campo]);
+    }
+    if (trim((string) $request['referencia']) !== '') $enderecoPartes[] = 'Ref.: ' . trim((string) $request['referencia']);
+    $enderecoDestino = gpsSaveLimitText(implode(' - ', $enderecoPartes), 500);
 
     $solicitacaoStatus = gpsSaveLimitText(
         $request['solicitacao_status'],
@@ -365,6 +405,8 @@ try {
      * ======================================================== */
     $pdo->beginTransaction();
 
+    $clientColumn = $clientRouteId !== null ? ', client_route_id' : '';
+    $clientValue = $clientRouteId !== null ? ', :client_route_id' : '';
     $insert = $pdo->prepare(
         'INSERT INTO rotas_gps (
             cpf_responsavel,
@@ -384,7 +426,7 @@ try {
             endereco_destino,
             solicitacao_status,
             endereco_solicitante,
-            status_solicitacao
+            status_solicitacao' . $clientColumn . '
         ) VALUES (
             :cpf_responsavel,
             :nome_responsavel,
@@ -403,14 +445,14 @@ try {
             :endereco_destino,
             :solicitacao_status,
             :endereco_solicitante,
-            :status_solicitacao
+            :status_solicitacao' . $clientValue . '
         )'
     );
 
-    $insert->execute(array(
+    $insertParams = array(
         ':cpf_responsavel' => $cpfResponsavel,
         ':nome_responsavel' => $nomeResponsavel,
-        ':data_hora' => date('Y-m-d H:i:s'),
+        ':data_hora' => $finishedAt,
         ':distancia' => $distance,
         ':duracao' => $duration,
         ':rota_json' => $routeJson,
@@ -426,7 +468,9 @@ try {
         ':solicitacao_status' => $solicitacaoStatus,
         ':endereco_solicitante' => $enderecoDestino,
         ':status_solicitacao' => $solicitacaoStatus
-    ));
+    );
+    if ($clientRouteId !== null) $insertParams[':client_route_id'] = $clientRouteId;
+    $insert->execute($insertParams);
 
     $routeId = (int) $pdo->lastInsertId();
 
@@ -442,7 +486,7 @@ try {
      * A rota atual terminou. Limpa somente o vínculo da rota da sessão,
      * permitindo que o index.php selecione e salve outra rota sem recarregar.
      */
-    unset(
+    if ((int) ($_SESSION['gps_rota_solicitacao_id'] ?? 0) === $sessionSolicitacaoId) unset(
         $_SESSION['gps_rota_solicitacao_id'],
         $_SESSION['gps_rota_solicitante_id'],
         $_SESSION['gps_rota_solicitante_nome'],
@@ -475,6 +519,12 @@ try {
         $pdo->rollBack();
     }
 
+    if ($clientRouteId !== null && (string) $exception->getCode() === '23000') {
+        try {
+            $existingId = gpsFindPwaRoute($pdo, $clientRouteId, $cpfResponsavel);
+            if ($existingId) gpsSaveResponse(200, ['status'=>'success','ok'=>true,'id'=>(int)$existingId,'replayed'=>true]);
+        } catch (Throwable $ignored) { /* retain original failure */ }
+    }
     $errorInfo = $exception->errorInfo;
     $sqlState = isset($errorInfo[0])
         ? (string) $errorInfo[0]

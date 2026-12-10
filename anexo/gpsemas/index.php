@@ -76,7 +76,9 @@ if (is_file(__DIR__ . '/script.js')) {
     >
     <title>GPS Rota ANEXO</title>
 
-    <link rel="manifest" href="/anexo/gpsemas/manifest.json?v=13">
+    <link rel="manifest" href="/anexo/gpsemas/manifest.json?v=14">
+    <link rel="apple-touch-icon" href="/anexo/gpsemas/icons/icon-192.png">
+    <link rel="stylesheet" href="/anexo/gpsemas/pwa.css">
     <meta name="theme-color" content="#3a57e8">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1892,6 +1894,11 @@ if (is_file(__DIR__ . '/script.js')) {
                 </div>
             </div>
 
+            <div class="gps-pwa-panel">
+                <div class="gps-pwa-status"><span id="pwa-network">Verificando conexão</span><span id="pwa-queue">Verificando rota</span><span id="pwa-wake" hidden>Tela ativa</span></div>
+                <div id="pwa-note" class="gps-pwa-note" role="status"></div>
+                <div class="gps-pwa-actions"><button id="pwa-install" type="button" hidden>Instalar aplicativo</button><button id="pwa-sync" type="button" hidden>Sincronizar agora</button></div>
+            </div>
             <div class="controls">
                 <button id="start-btn" class="btn btn-primary" disabled>
                     <i class="fa-solid fa-play"></i>
@@ -2116,6 +2123,7 @@ if (is_file(__DIR__ . '/script.js')) {
 <div id="request-toast" class="request-toast" role="status" aria-live="polite"></div>
 
 <script>
+    window.GPS_PWA_OWNER = <?= json_encode(hash('sha256', (string) $_SESSION['user_id'] . ':' . $cpfResponsavel)) ?>;
     window.USER_CPF = <?= json_encode($cpfResponsavel, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
     window.USER_NOME = <?= json_encode($nomeResponsavel, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
     window.GPS_ROTA_CSRF = <?= json_encode($gpsRotaCsrf, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
@@ -2144,6 +2152,8 @@ if (is_file(__DIR__ . '/script.js')) {
     crossorigin=""
 ></script>
 
+<script src="/anexo/gpsemas/pwa-store.js"></script>
+<script src="/anexo/gpsemas/pwa-ui.js"></script>
 <script src="/anexo/gpsemas/script.js?v=<?= htmlspecialchars($scriptVersion, ENT_QUOTES, 'UTF-8') ?>"></script>
 
 <script>
@@ -2649,6 +2659,8 @@ if (is_file(__DIR__ . '/script.js')) {
     }
 
     function openModal() {
+        if (window.GPS_ROUTE_BUSY) { showToast('Finalize ou sincronize a rota atual primeiro.'); return; }
+        if (!navigator.onLine) { showToast('Conecte-se para selecionar uma nova solicitação.'); return; }
         modal.classList.add('is-open');
         modal.classList.remove('is-detail-step');
         modal.setAttribute('aria-hidden', 'false');
@@ -2783,7 +2795,7 @@ if (is_file(__DIR__ . '/script.js')) {
     }
 
     startButton.addEventListener('click', function (event) {
-        if (window.ROTA_SOLICITACAO_ID) {
+        if (window.ROTA_SOLICITACAO_ID || window.GPS_ROUTE_BUSY) {
             return;
         }
 

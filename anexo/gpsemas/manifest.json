@@ -1,14 +1,16 @@
 {
   "id": "/anexo/gpsemas/",
-  "name": "GPS Rota SEMAS",
-  "short_name": "GPS SEMAS",
-  "description": "Rastreamento e histórico de rotas da SEMAS",
-  "lang": "pt-BR",
-  "dir": "ltr",
+  "name": "GPS Rota ANEXO",
+  "short_name": "GPS ANEXO",
+  "description": "Rastreamento e histórico de rotas do ANEXO",
+  "lang": "pt-BR", "dir": "ltr",
   "start_url": "/anexo/gpsemas/index.php",
   "scope": "/anexo/gpsemas/",
-  "display": "standalone",
-  "orientation": "any",
-  "background_color": "#f6f8fc",
-  "theme_color": "#3a57e8"
+  "display": "standalone", "orientation": "any",
+  "background_color": "#f6f8fc", "theme_color": "#3a57e8",
+  "icons": [
+    {"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+    {"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+    {"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+  ]
 }
