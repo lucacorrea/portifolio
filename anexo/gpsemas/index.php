@@ -9,7 +9,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 $_SESSION['auth_return_url'] = '/gpsemas/index.php';
 $_SESSION['redirect_after_login'] = '/gpsemas/index.php';
 
-require_once __DIR__ . '/../semas/dist/auth/authGuard.php';
+require_once __DIR__ . '/../anexo/dist/auth/authGuard.php';
 auth_guard();
 
 $cpfResponsavel = isset($_SESSION['cpf'])
@@ -1830,7 +1830,7 @@ if (is_file(__DIR__ . '/script.js')) {
             </span>
         </a>
 
-        <a class="mobile-menu-drawer__item" href="/semas/dist/dashboard.php">
+        <a class="mobile-menu-drawer__item" href="/anexo/dist/dashboard.php">
             <span class="mobile-menu-drawer__icon">
                 <i class="fa-solid fa-arrow-right-from-bracket"></i>
             </span>
@@ -1991,7 +1991,7 @@ if (is_file(__DIR__ . '/script.js')) {
     <button
         type="button"
         class="nav-item"
-        onclick="window.location.href='/semas/dist/dashboard.php'"
+        onclick="window.location.href='/anexo/dist/dashboard.php'"
     >
         <i class="fa-solid fa-reply"></i>
         <span>Sair</span>
@@ -2284,7 +2284,7 @@ if (is_file(__DIR__ . '/script.js')) {
             value = value.substring(2);
         }
 
-        return '/semas/dist/' + value.replace(/^\/+/, '');
+        return '/anexo/dist/' + value.replace(/^\/+/, '');
     }
 
     function statusClass(status) {

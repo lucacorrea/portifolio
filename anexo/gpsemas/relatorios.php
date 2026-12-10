@@ -6,7 +6,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
-require_once __DIR__ . '/../semas/dist/auth/authGuard.php';
+require_once __DIR__ . '/../anexo/dist/auth/authGuard.php';
 auth_guard();
 
 if (empty($_SESSION['csrf_token'])) {

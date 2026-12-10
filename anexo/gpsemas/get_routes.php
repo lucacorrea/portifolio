@@ -6,7 +6,7 @@ require_once __DIR__ . '/api_auth.php';
 gpsApiRequireLogin();
 gpsApiRequireMethod('GET');
 
-require_once __DIR__ . '/../semas/dist/assets/conexao.php';
+require_once __DIR__ . '/../anexo/dist/assets/conexao.php';
 
 if (!isset($pdo) || !($pdo instanceof PDO)) {
     gpsApiResponse(500, array(
