@@ -9,7 +9,7 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
 $_SESSION['auth_return_url'] = '/gpsemas/index.php';
 $_SESSION['redirect_after_login'] = '/gpsemas/index.php';
 
-require_once __DIR__ . '/../dist/assets/conexao.php';
+require_once __DIR__ . '/../dist/auth/authGuard.php';
 auth_guard();
 
 $cpfResponsavel = isset($_SESSION['cpf'])
