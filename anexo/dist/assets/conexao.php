@@ -10,6 +10,10 @@ try {
     // Configura o PDO para lançar exceções em caso de erro
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 } catch (PDOException $e) {
+    if (function_exists('gpsApiResponse')) {
+        error_log('[GPS ANEXO] ' . $e->getMessage());
+        gpsApiResponse(500, ['status' => 'error', 'message' => 'Conexão com o banco indisponível.']);
+    }
     die("Erro na conexão: " . $e->getMessage());
 }
 ?>

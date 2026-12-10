@@ -1,7 +1,7 @@
 (function () {
     'use strict';
 
-    var SAVE_URL = '/gpsemas/save_route.php';
+    var SAVE_URL = '/anexo/gpsemas/save_route.php';
 
     /*
      * Configuração de precisão.

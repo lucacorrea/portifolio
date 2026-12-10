@@ -1,32 +1,13 @@
 <?php
-session_start();
-header('Content-Type: application/json');
+require_once __DIR__ . '/api_auth.php';
+$user = gpsApiRequireLogin();
+gpsApiRequireMethod('POST');
+$data = gpsApiReadJson();
+gpsApiRequireCsrf($data);
+require_once __DIR__ . '/conexao.php';
 
-require_once 'conexao.php';
-
-// Endpoint para "Ping" e atualização de rota em tempo real
-// Recebe um array de novos pontos para serem adicionados a uma rota existente,
-// ou cria uma nova se não existir ID.
-
-// Para simplificar, vamos assumir que o frontend envia os dados no mesmo formato do save_route.php
-// Isso atua como um "Auto-Save" incremental.
-
-if (empty($_SESSION['cpf'])) {
-    http_response_code(401);
-    echo json_encode(['status' => 'error', 'message' => 'Sessão expirada.']);
-    exit;
-}
-
-$input = file_get_contents('php://input');
-$data = json_decode($input, true);
-
-if (!$data) {
-    echo json_encode(['status' => 'error', 'message' => 'Sem dados.']);
-    exit;
-}
-
-$cpf = $_SESSION['cpf'];
-$nome = $_SESSION['user_nome'] ?? '—';
+$cpf = $user['cpf'];
+$nome = $user['nome'];
 $dataHora = date('Y-m-d H:i:s');
 
 // Parâmetros obrigatórios
@@ -73,6 +54,7 @@ try {
     }
 
 } catch (PDOException $e) {
-    echo json_encode(['status' => 'error', 'message' => 'Erro DB: ' . $e->getMessage()]);
+    error_log('[GPS update_location] ' . $e->getMessage());
+    gpsApiResponse(500, ['status' => 'error', 'message' => 'Não foi possível atualizar a localização.']);
 }
 ?>

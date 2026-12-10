@@ -437,7 +437,7 @@ $showAdminMenu = ($userRole === 'prefeito' || $userRole === 'secretario');
                                     <li class="submenu-item"><a href="usuariosPermitidos.php">Permitidos</a></li>
                                     <li class="submenu-item"><a href="usuariosNaoPermitidos.php">Não Permitidos</a></li>
                                 </ul>
-                            </li><?php endif; ?><li class="sidebar-item"><a href="../../gpsemas/index.php" class="sidebar-link"><i class="bi bi-map-fill"></i><span>Rastreamento</span></a></li>
+                            </li><?php endif; ?><li class="sidebar-item"><a href="/anexo/gpsemas/index.php" class="sidebar-link"><i class="bi bi-map-fill"></i><span>Rastreamento</span></a></li>
                         <li class="sidebar-item"><a href="./auth/logout.php" class="sidebar-link"><i class="bi bi-box-arrow-right"></i><span>Sair</span></a></li>
                     </ul>
                 </div>

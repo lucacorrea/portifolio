@@ -6,8 +6,9 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
-require_once __DIR__ . '/../anexo/dist/auth/authGuard.php';
+require_once __DIR__ . '/../dist/auth/authGuard.php';
 auth_guard();
+header('Cache-Control: no-store, private');
 
 if (empty($_SESSION['csrf_token'])) {
     $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
@@ -19,7 +20,7 @@ $csrfToken = (string) $_SESSION['csrf_token'];
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <base href="/gpsemas/">
+    <base href="/anexo/gpsemas/">
     <meta
         name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover"
@@ -762,7 +763,7 @@ $csrfToken = (string) $_SESSION['csrf_token'];
             </p>
         </div>
 
-        <a href="/gpsemas/index.php" class="back-button">
+        <a href="/anexo/gpsemas/index.php" class="back-button">
             <i class="fa-solid fa-plus"></i>
             Registrar nova rota
         </a>
@@ -1350,7 +1351,7 @@ $csrfToken = (string) $_SESSION['csrf_token'];
 
         try {
             var response = await fetch(
-                '/gpsemas/get_route.php?id=' + encodeURIComponent(routeId),
+                '/anexo/gpsemas/get_route.php?id=' + encodeURIComponent(routeId),
                 {
                     method: 'GET',
                     credentials: 'same-origin',
@@ -1415,7 +1416,7 @@ $csrfToken = (string) $_SESSION['csrf_token'];
 
         try {
             var response = await fetch(
-                '/gpsemas/get_routes.php',
+                '/anexo/gpsemas/get_routes.php',
                 {
                     method: 'GET',
                     credentials: 'same-origin',
@@ -1479,7 +1480,7 @@ $csrfToken = (string) $_SESSION['csrf_token'];
 
         try {
             var response = await fetch(
-                '/gpsemas/delete_route.php',
+                '/anexo/gpsemas/delete_route.php',
                 {
                     method: 'POST',
                     credentials: 'same-origin',

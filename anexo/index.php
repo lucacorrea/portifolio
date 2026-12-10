@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="./dist/assets/css/custom.min.css?v=4.0.0">
 
     <!-- Dark Css -->
-    <link rel="stylesheet" href="./dist/assets/css/css/dark.min.css">
+    <link rel="stylesheet" href="./dist/assets/css/dark.min.css">
 
     <link rel="stylesheet" href="./dist/assets/css/hope-ui.css">
 

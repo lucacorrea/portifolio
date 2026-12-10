@@ -44,6 +44,8 @@ function gpsApiResponse($statusCode, array $payload)
 
 function gpsApiRequireLogin()
 {
+    $role = strtolower(trim((string) ($_SESSION['user_role'] ?? '')));
+    $autorizado = strtolower(trim((string) ($_SESSION['autorizado'] ?? '')));
     $cpf = isset($_SESSION['cpf'])
         ? trim((string) $_SESSION['cpf'])
         : '';
@@ -52,15 +54,21 @@ function gpsApiRequireLogin()
         ? trim((string) $_SESSION['user_nome'])
         : '';
 
-    if ($cpf === '' || $cpf === '000.000.000-00') {
+    if (empty($_SESSION['user_id']) || $role === '' || $cpf === '' || $cpf === '000.000.000-00') {
         gpsApiResponse(401, array(
             'status' => 'error',
             'ok' => false,
             'code' => 'SESSION_EXPIRED',
             'message' => 'Sua sessão expirou. Entre novamente no sistema.',
-            'login_url' => '/semas/dist/index.php',
-            'return_url' => '/gpsemas/index.php'
+            'login_url' => '/anexo/index.php',
+            'return_url' => '/anexo/gpsemas/index.php'
         ));
+    }
+
+    // Mesma política do authGuard.php para páginas do GPS.
+    if (!in_array($role, ['prefeito', 'secretario', 'admin'], true)
+        || ($role === 'admin' && $autorizado !== 'sim')) {
+        gpsApiResponse(403, ['status' => 'error', 'ok' => false, 'message' => 'Seu perfil não tem acesso ao GPS.']);
     }
 
     return array(

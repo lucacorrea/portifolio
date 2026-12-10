@@ -359,7 +359,7 @@ if (
                         <?php endif; ?>
 
                         <li class="sidebar-item">
-                            <a href="../../gpsemas/index.php" class="sidebar-link"><i
+                            <a href="/anexo/gpsemas/index.php" class="sidebar-link"><i
                                     class="bi bi-map-fill"></i><span>Rastreamento</span></a>
                         </li>
 

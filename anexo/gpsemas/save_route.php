@@ -143,24 +143,11 @@ if ($requestMethod !== 'POST') {
 
 /* ============================================================
  * 2. AUTENTICAÇÃO DA API
- * Não usa auth_guard(), pois ele pode redirecionar o fetch.
  * ============================================================ */
-$cpfResponsavel = isset($_SESSION['cpf'])
-    ? trim((string) $_SESSION['cpf'])
-    : '';
-
-$nomeResponsavel = isset($_SESSION['user_nome'])
-    ? trim((string) $_SESSION['user_nome'])
-    : '';
-
-if ($cpfResponsavel === '' || $cpfResponsavel === '000.000.000-00') {
-    gpsSaveResponse(401, array(
-        'status' => 'error',
-        'message' => 'Sua sessão expirou. Entre novamente no sistema.',
-        'login_url' => '/semas/dist/index.php',
-        'return_url' => '/gpsemas/index.php'
-    ));
-}
+require_once __DIR__ . '/api_auth.php';
+$user = gpsApiRequireLogin();
+$cpfResponsavel = $user['cpf'];
+$nomeResponsavel = $user['nome'];
 
 /* ============================================================
  * 3. JSON
@@ -218,7 +205,7 @@ if (
  * 5. CONEXÃO
  * Usa exatamente a mesma conexão do sistema SEMAS.
  * ============================================================ */
-require_once __DIR__ . '/../semas/dist/assets/conexao.php';
+require_once __DIR__ . '/conexao.php';
 
 if (!isset($pdo) || !($pdo instanceof PDO)) {
     gpsSaveResponse(500, array(

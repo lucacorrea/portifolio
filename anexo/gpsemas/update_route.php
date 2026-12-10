@@ -9,7 +9,7 @@ gpsApiRequireMethod('POST');
 $payload = gpsApiReadJsonBody();
 gpsApiRequireCsrf($payload);
 
-require_once __DIR__ . '/../semas/dist/assets/conexao.php';
+require_once __DIR__ . '/conexao.php';
 require_once __DIR__ . '/rota_schema.php';
 require_once __DIR__ . '/rota_service.php';
 

@@ -9,7 +9,7 @@ gpsApiRequireMethod('POST');
 $payload = gpsApiReadJson();
 gpsApiRequireCsrf($payload);
 
-require_once __DIR__ . '/../semas/dist/assets/conexao.php';
+require_once __DIR__ . '/conexao.php';
 
 date_default_timezone_set('America/Manaus');
 

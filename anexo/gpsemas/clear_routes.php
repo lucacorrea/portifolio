@@ -2,15 +2,8 @@
 
 declare(strict_types=1);
 
-if (session_status() !== PHP_SESSION_ACTIVE) {
-    session_start();
-}
-
-require_once __DIR__ . '/../semas/dist/auth/authGuard.php';
-auth_guard();
-
-require_once __DIR__ . '/conexao.php';
-require_once __DIR__ . '/rota_schema.php';
+require_once __DIR__ . '/api_auth.php';
+gpsApiRequireLogin();
 
 header('Content-Type: application/json; charset=UTF-8');
 header('Cache-Control: no-store, no-cache, must-revalidate, max-age=0');
@@ -28,13 +21,6 @@ function clearRoutesJson(int $statusCode, array $payload): never
     );
     exit;
 }
-
-if (!isset($pdo) || !($pdo instanceof PDO)) {
-    clearRoutesJson(500, ['status' => 'error', 'message' => 'Conexão indisponível.']);
-}
-
-$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-gpsEnsureRouteSchema($pdo);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     clearRoutesJson(405, ['status' => 'error', 'message' => 'Método não permitido.']);
@@ -64,6 +50,8 @@ if (!in_array($userRole, ['admin', 'superadmin', 'super_admin'], true)) {
         'message' => 'Somente administradores podem limpar todo o histórico.',
     ]);
 }
+
+require_once __DIR__ . '/conexao.php';
 
 try {
     $deleted = $pdo->exec('DELETE FROM rotas_gps');

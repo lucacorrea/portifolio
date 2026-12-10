@@ -6,11 +6,9 @@ if (session_status() !== PHP_SESSION_ACTIVE) {
     session_start();
 }
 
-$_SESSION['auth_return_url'] = '/gpsemas/index.php';
-$_SESSION['redirect_after_login'] = '/gpsemas/index.php';
-
 require_once __DIR__ . '/../dist/auth/authGuard.php';
 auth_guard();
+header('Cache-Control: no-store, private');
 
 $cpfResponsavel = isset($_SESSION['cpf'])
     ? (string) $_SESSION['cpf']
@@ -71,14 +69,14 @@ if (is_file(__DIR__ . '/script.js')) {
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <base href="/gpsemas/">
+    <base href="/anexo/gpsemas/">
     <meta
         name="viewport"
         content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     >
     <title>GPS Rota ANEXO</title>
 
-    <link rel="manifest" href="/gpsemas/manifest.json?v=12">
+    <link rel="manifest" href="/anexo/gpsemas/manifest.json?v=13">
     <meta name="theme-color" content="#3a57e8">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -101,7 +99,7 @@ if (is_file(__DIR__ . '/script.js')) {
     >
     <link
         rel="stylesheet"
-        href="/gpsemas/style.css?v=<?= htmlspecialchars($assetVersion, ENT_QUOTES, 'UTF-8') ?>"
+        href="/anexo/gpsemas/style.css?v=<?= htmlspecialchars($assetVersion, ENT_QUOTES, 'UTF-8') ?>"
     >
 
     <style>
@@ -1810,7 +1808,7 @@ if (is_file(__DIR__ . '/script.js')) {
     </header>
 
     <nav class="mobile-menu-drawer__nav" aria-label="Navegação principal">
-        <a class="mobile-menu-drawer__item is-active" href="/gpsemas/index.php">
+        <a class="mobile-menu-drawer__item is-active" href="/anexo/gpsemas/index.php">
             <span class="mobile-menu-drawer__icon">
                 <i class="fa-solid fa-location-crosshairs"></i>
             </span>
@@ -1820,7 +1818,7 @@ if (is_file(__DIR__ . '/script.js')) {
             </span>
         </a>
 
-        <a class="mobile-menu-drawer__item" href="/gpsemas/relatorios.php">
+        <a class="mobile-menu-drawer__item" href="/anexo/gpsemas/relatorios.php">
             <span class="mobile-menu-drawer__icon">
                 <i class="fa-solid fa-map-location-dot"></i>
             </span>
@@ -1973,7 +1971,7 @@ if (is_file(__DIR__ . '/script.js')) {
     <button
         type="button"
         class="nav-item active"
-        onclick="window.location.href='/gpsemas/index.php'"
+        onclick="window.location.href='/anexo/gpsemas/index.php'"
     >
         <i class="fa-solid fa-location-crosshairs"></i>
         <span>Rastreio</span>
@@ -1982,7 +1980,7 @@ if (is_file(__DIR__ . '/script.js')) {
     <button
         type="button"
         class="nav-item"
-        onclick="window.location.href='/gpsemas/relatorios.php'"
+        onclick="window.location.href='/anexo/gpsemas/relatorios.php'"
     >
         <i class="fa-solid fa-list-check"></i>
         <span>Relatórios</span>
@@ -2146,14 +2144,14 @@ if (is_file(__DIR__ . '/script.js')) {
     crossorigin=""
 ></script>
 
-<script src="/gpsemas/script.js?v=<?= htmlspecialchars($scriptVersion, ENT_QUOTES, 'UTF-8') ?>"></script>
+<script src="/anexo/gpsemas/script.js?v=<?= htmlspecialchars($scriptVersion, ENT_QUOTES, 'UTF-8') ?>"></script>
 
 <script>
 (function () {
     'use strict';
 
-    var API_URL = '/gpsemas/buscar_solicitacoes.php';
-    var SELECT_URL = '/gpsemas/selecionar_solicitacao_rota.php';
+    var API_URL = '/anexo/gpsemas/buscar_solicitacoes.php';
+    var SELECT_URL = '/anexo/gpsemas/selecionar_solicitacao_rota.php';
 
     var startButton = document.getElementById('start-btn');
     var modal = document.getElementById('request-modal');
