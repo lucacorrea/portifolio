@@ -1,6 +1,5 @@
-DirectoryIndex index.php index.html
-
+DirectoryIndex index.php
 Options -Indexes
-<FilesMatch "^(conexao\.php|.*\.md|.*\.sql)$">
+<FilesMatch "^(conexao\.php|.*\.sql|.*\.md|.*\.log|\.gitignore)$">
     Require all denied
 </FilesMatch>

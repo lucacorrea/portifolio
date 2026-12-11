@@ -1,0 +1,72 @@
+"""Smoke tests using a temporary PDO double and mocked browser responses. Never uses live MySQL."""
+import tempfile, pathlib, shutil, subprocess, re, time, socket, urllib.request, urllib.error, json, os, requests
+from playwright.sync_api import sync_playwright
+SRC=pathlib.Path(__file__).resolve().parent.parent
+HASH=re.search(r"'(\$argon2id[^']+)'",(SRC/'database/primebar.sql').read_text()).group(1)
+FIXTURE='''<?php
+class DemoStatement extends PDOStatement {
+ private array $data=[]; public function __construct(private string $sql){}
+ public function execute(?array $p=null):bool {
+ $p??=[];$s=$this->sql;$u=['id'=>1,'name'=>'Suporte PrimeGest','email'=>'suporte@primegest.local','role'=>'SUPORTE','station_id'=>null,'active'=>1,'must_change'=>0,'password_hash'=>'HASHVAL'];
+ if(str_starts_with($s,'SELECT * FROM pb_login_limits'))$this->data=[['started'=>time(),'attempts'=>0]];
+ elseif(str_starts_with($s,'SELECT * FROM pb_users WHERE email='))$this->data=$p[0]===$u['email']?[$u]:[];
+ elseif(str_starts_with($s,'SELECT id,name,email,role,station_id,must_change FROM pb_users WHERE id='))$this->data=[array_diff_key($u,['password_hash'=>1,'active'=>1])];
+ elseif(preg_match('/^(INSERT|UPDATE|DELETE)/',$s))$this->data=[];
+ else throw new RuntimeException('SQL not mocked: '.$s);return true;}
+ public function fetchAll(int $mode=PDO::FETCH_DEFAULT,mixed ...$args):array{return $this->data;}
+}
+class DemoConnection extends PDO {private bool $tx=false;public function __construct(){}public function prepare(string $q,array $options=[]):PDOStatement|false{return new DemoStatement($q);}public function beginTransaction():bool{return $this->tx=true;}public function commit():bool{$this->tx=false;return true;}public function rollBack():bool{$this->tx=false;return true;}public function inTransaction():bool{return $this->tx;}}
+$pdo=new DemoConnection;
+'''.replace('HASHVAL',HASH)
+checks=0
+def ok(x,label):
+ global checks
+ assert x,label
+ checks+=1;print('OK:',label,flush=True)
+with tempfile.TemporaryDirectory() as td:
+ root=pathlib.Path(td);p=root/'primebar';shutil.copytree(SRC,p)
+ (p/'conexao.php').unlink()
+ with socket.socket() as sock:sock.bind(('127.0.0.1',0));port=sock.getsockname()[1]
+ base=f'http://127.0.0.1:{port}/primebar/'
+ proc=subprocess.Popen(['php','-d','opcache.enable_cli=0','-S',f'127.0.0.1:{port}','-t',td],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+ try:
+  time.sleep(.35)
+  try:urllib.request.urlopen(base)
+  except urllib.error.HTTPError as exc:ok(exc.code==503 and 'não está na pasta primebar' in exc.read().decode(),'diagnóstico de conexao.php ausente')
+  (p/'conexao.php').write_text("<?php throw new PDOException('could not find driver');")
+  try:urllib.request.urlopen(base)
+  except urllib.error.HTTPError as exc:ok(exc.code==503 and 'pdo_mysql' in exc.read().decode(),'diagnóstico de extensão MySQL ausente')
+  (p/'conexao.php').write_text(FIXTURE)
+  session=requests.Session()
+  response=session.get(base+'public/index.php');ok(response.url.endswith('/primebar/index.php'),'URL anterior redirecionada para a nova raiz')
+  html=response.text;ok(response.status_code==200 and 'Bem-vindo ao Prime Bar' in html,'formulário de login PHP')
+  csrf=re.search(r'name="csrf" value="([^"]+)"',html).group(1)
+  response=session.post(base+'index.php',data={'csrf':csrf,'op':'login','email':'suporte@primegest.local','password':'incorreta'});ok('inválidos' in response.text,'rejeição de senha errada pelo PHP')
+  response=session.post(base+'index.php',data={'csrf':csrf,'op':'login','email':'suporte@primegest.local','password':'PG!ciApPBPUUrUQXCzwMlvFxkNZ#9'});ok(response.status_code==200 and 'id="boot"' in response.text,'login PHP e sessão com PDO simulado e hash SQL')
+  authenticated=response.text
+  with sync_playwright() as pw:
+   browser=pw.chromium.launch(executable_path=os.getenv('CHROMIUM','/usr/bin/chromium'),headless=True,args=['--no-sandbox','--disable-dev-shm-usage']);page=browser.new_page(viewport={'width':1440,'height':900});page.set_default_timeout(5000);errors=[];page.on('pageerror',lambda error:errors.append(str(error)))
+   state={'ok':True,'user':{'id':1,'name':'Suporte PrimeGest','email':'suporte@primegest.local','role':'SUPORTE','station_id':None,'must_change':0},'revision':1,'time':'21:00:00','products':[{'id':1,'name':'Cerveja teste','category':'Bebidas','barcode':'123','price_cents':1200,'cost_cents':500,'stock':20,'min_stock':3,'active':1}],'shifts':{'1':{'id':1,'station_id':1,'total':0,'expected':10000,'opening_cents':10000,'count':0},'2':{'id':2,'station_id':2,'total':0,'expected':0,'opening_cents':0,'count':0}},'sales':[],'users':[{'id':1,'name':'Suporte PrimeGest','email':'suporte@primegest.local','role':'SUPORTE','active':1,'has_cpf':0}],'pending':0,'features':{'tables_enabled':0,'menu_enabled':0},'tables':[],'tableOrders':[]}
+   sale={'id':5,'token':'AABBCCDDEEFF1122','station':'Bar','station_id':1,'operator':'Suporte PrimeGest','status':'PAGA','method':'PIX','total_cents':1200,'received_cents':1200,'created_at':'2026-12-10 21:00:00','items':[{'id':1,'product_id':1,'product_name':'Cerveja teste','qty':1,'unit_cents':1200,'delivered':0}], 'table':None}
+   mock="""window.__state=STATE; window.__sale=SALE; window.__requests=[];
+window.fetch=async(url,opt)=>{let j={ok:true};if(url.includes('api=state'))j=window.__state;
+else if(url.includes('api=report'))j={ok:true,stock:[],moves:[],sales:[],salesTotals:[],shifts:[],limited:false};
+else if(url.includes('api=lookup')||url.includes('api=sale'))j.sale=window.__sale;
+else if(url.includes('api=action')){const d=JSON.parse(opt.body);window.__requests.push(d);if(d.op==='sell'){window.__state.products[0].stock--;window.__state.revision++;window.__state.pending=1;j.sale=window.__sale;}else if(d.op==='deliver'){window.__sale.items[0].delivered=1;window.__state.pending=0;window.__state.revision++;j.sale=window.__sale;}else if(d.op==='features'){window.__state.features={tables_enabled:+d.tables,menu_enabled:+d.menu};window.__state.revision++;window.__state.tables=[{id:1,name:'Mesa 01',station_id:1,active:1,token:'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'}];}else throw Error('Unexpected mock action '+d.op);}else throw Error('Unexpected mock endpoint '+url);return new Response(JSON.stringify(j),{status:200,headers:{'Content-Type':'application/json'}});};
+""".replace('STATE',json.dumps(state)).replace('SALE',json.dumps(sale))
+   # Network navigation in Chromium is blocked by this environment. Render the actual authenticated HTML locally, inline its own assets, and simulate API responses.
+   offline=authenticated.replace('<head>','<head><base href="https://primebar.example/primebar/">')
+   offline=re.sub(r'<link rel="stylesheet" href="assets/style.css[^"]*">',lambda m:'<style>'+(p/'assets/style.css').read_text()+'</style>',offline)
+   offline=offline.replace('<script src="assets/qr.js" defer></script>','<script>'+mock+'</script><script>'+(p/'assets/qr.js').read_text()+'</script>')
+   offline=offline.replace('<script src="assets/system.js?v=18" defer></script>','<script>'+(p/'assets/system.js').read_text()+'</script>')
+   page.set_content(offline);page.get_by_role('heading',name='Visão geral').wait_for();page.wait_for_function("document.querySelector('#connection').textContent.startsWith('Online')");ok(True,'interface autenticada renderizada em Chromium com API simulada')
+   ok(page.locator('#nav').get_by_role('button',name='Mesas e pedidos').count()==0,'módulo desativado não aparece')
+   page.locator('#nav').get_by_role('button',name='Caixa Bar').click();page.get_by_role('button',name='Cerveja teste',exact=False).click();ok('R$' in page.locator('#cart').inner_text(),'carrinho registra produto');
+   page.locator('#search').fill('Cerveja');page.evaluate('window.__state.products[0].stock=19;window.__state.revision++');page.wait_for_timeout(2400);ok(page.locator('#search').input_value()=='Cerveja' and 'Cerveja teste' in page.locator('#cart').inner_text(),'polling preserva carrinho e pesquisa');ok('19 disponíveis' in page.locator('#products').inner_text(),'estoque atualizado sem recarregar')
+   page.evaluate('()=>{window.__printed=0;window.print=()=>{window.__printed++;};}');page.on('dialog',lambda d:d.accept());page.get_by_role('button',name='Confirmar venda e imprimir').click();page.get_by_role('heading',name='Venda #5').wait_for();ok(page.evaluate("window.__requests.at(-1).op==='sell' && window.__requests.at(-1).items[0].price===1200"),'venda envia payload correto');page.wait_for_function('window.__printed===1');ok(page.evaluate('window.__printed')==1,'impressão acionada após venda simulada');ok('AABBCCDDEEFF1122' in page.locator('#print').text_content(),'comprovante contém token')
+   page.locator('#dialog').get_by_role('button',name='Fechar',exact=True).first.click();page.locator('#nav').get_by_role('button',name='Retirada de bebidas').click();page.locator('#lookup-token').fill(sale['token']);page.get_by_role('button',name='Consultar comprovante').click();page.get_by_role('button',name='Registrar retirada').click();page.locator('#dialog-form').get_by_role('button',name='Confirmar').click();page.wait_for_function("document.querySelector('#lookup-result').textContent.includes('Totalmente retirada')");ok(page.evaluate("window.__requests.at(-1).op==='deliver'"),'registro de retirada com resposta simulada')
+   page.locator('#nav').get_by_role('button',name='Configurações').click();page.get_by_role('button',name='Configurar recursos').click();page.locator('select[name=tables]').select_option('1');page.locator('select[name=menu]').select_option('1');page.locator('#dialog-form').get_by_role('button',name='Confirmar').click();page.locator('#nav').get_by_role('button',name='Mesas e pedidos').wait_for();ok(True,'ativação dos módulos pela interface')
+   page.locator('#nav').get_by_role('button',name='Mesas e pedidos').click();page.get_by_role('button',name='Mesa 01',exact=False).click();page.get_by_role('button',name='Link e QR Code').click();ok(page.locator('#dialog svg[aria-label="QR Code"]').count()==1,'QR Code gerado localmente');page.locator('#dialog').get_by_role('button',name='Fechar',exact=True).first.click();
+   page.set_viewport_size({'width':390,'height':844});page.locator('#open-nav').click();page.locator('#nav').get_by_role('button',name='Produtos e estoque').click();ok(page.get_by_role('heading',name='Produtos e estoque').is_visible(),'navegação mobile');page.wait_for_timeout(300);ok(page.evaluate('document.documentElement.scrollWidth<=innerWidth'),'sem rolagem horizontal da página em 390 px');ok(not errors,'sem erros JS no fluxo exercitado: '+str(errors));browser.close()
+ finally:proc.terminate();proc.wait()
+print(f'{checks} verificações HTTP/Chromium (PDO e operações comerciais simulados).')

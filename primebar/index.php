@@ -1,3 +1,65 @@
 <?php
-header('Location: public/index.php', true, 302);
-exit;
+declare(strict_types=1);
+require __DIR__.'/app/bootstrap.php';
+$api=is_string($_GET['api']??null)?$_GET['api']:'';
+$method=$_SERVER['REQUEST_METHOD']??'GET';
+$error='';$user=null;$pdo=null;
+try{
+    // A única configuração de banco está neste arquivo. Não há instalador nem .env.
+    if(!is_file(__DIR__.'/conexao.php'))throw new RuntimeException('CONFIG_MISSING');
+    require __DIR__.'/conexao.php';
+    if(!$pdo instanceof PDO)throw new RuntimeException('CONFIG_INVALID');
+    $user=current_user($pdo);
+    if($api===''){
+        if($method==='POST'){
+            csrf_check($csrf,$_POST['csrf']??null);
+            if(($_POST['op']??'')==='logout'){
+                $_SESSION=[];session_destroy();header('Location: index.php');exit;
+            }
+            if(($_POST['op']??'')==='login'){
+                $found=login($pdo,txt($_POST['email']??'',190),is_string($_POST['password']??null)&&strlen($_POST['password'])<=1024?$_POST['password']:'');
+                if(!$found)fail('E-mail, CPF ou senha inválidos. Após várias tentativas, aguarde 15 minutos.');
+                session_regenerate_id(true);$_SESSION['uid']=$found['id'];$_SESSION['csrf']=bin2hex(random_bytes(32));
+                header('Location: index.php');exit;
+            }
+        }
+    }else{
+        if(!$user)json_response(['ok'=>false,'error'=>'Sessão encerrada. Entre novamente.'],401);
+        if($user['must_change']&&$api!=='action')fail('Altere a senha inicial.');
+        session_write_close();
+        if($api==='state'&&$method==='GET')json_response(['ok'=>true]+snapshot($pdo,$user));
+        if($api==='report'&&$method==='GET')json_response(['ok'=>true]+report($pdo,$user,$_GET));
+        if($api==='sale'&&$method==='GET'){
+            $s=sale($pdo,num($_GET['id']??0,1));can_sale($user,$s);json_response(['ok'=>true,'sale'=>$s]);
+        }
+        if($api==='lookup'&&$method==='GET'){
+            allow($user,['ENTREGA']);$token=strtoupper(preg_replace('/[^a-fA-F0-9]/','',(string)($_GET['token']??'')));
+            if(strlen($token)!==16)fail('Informe o código completo do comprovante.');
+            $s=one($pdo,'SELECT id FROM pb_sales WHERE token=?',[$token]);if(!$s)fail('Comprovante não encontrado.');
+            json_response(['ok'=>true,'sale'=>sale($pdo,(int)$s['id'])]);
+        }
+        if($api==='order'&&$method==='GET'){
+            tables_on($pdo);$o=table_order($pdo,num($_GET['id']??0,1));table_access($user,$o);unset($o['payment_key'],$o['request_id']);
+            json_response(['ok'=>true,'order'=>$o]);
+        }
+        if($api==='action'&&$method==='POST'){
+            csrf_check($csrf,$_SERVER['HTTP_X_CSRF_TOKEN']??null);$d=json_body();
+            json_response(['ok'=>true]+action($pdo,$user,(string)($d['op']??''),$d));
+        }
+        json_response(['ok'=>false,'error'=>'Operação não encontrada.'],404);
+    }
+}catch(Throwable $ex){
+    $error=friendly_error($ex);
+    if($api!=='')json_response(['ok'=>false,'error'=>$error],$ex instanceof Rule?422:503);
+    if(!($ex instanceof Rule))http_response_code(503);
+}
+$boot=['user'=>$user,'csrf'=>$csrf];
+?><!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>PrimeGest | Prime Bar</title><link rel="stylesheet" href="assets/style.css?v=18"></head><body>
+<?php if(!$user): ?>
+<main class="login-shell"><section class="login-info"><div class="mark">P</div><span class="overline">PRIME BAR / GESTÃO COMERCIAL</span><h1>Prime<span>Gest</span></h1><p>Uma operação organizada. Do caixa ao estoque.</p><div class="login-features"><div>01 <strong>Caixas Bar e Boate</strong></div><div>02 <strong>Vendas e retirada de bebidas</strong></div><div>03 <strong>Controle integrado de estoque</strong></div></div><small>V1.8 · Nova estrutura</small></section><section class="login-form"><span class="overline">ACESSO RESTRITO</span><h2>Bem-vindo ao Prime Bar</h2><p class="muted">Entre com suas credenciais de funcionário.</p><?php if($error):?><p class="notice danger" role="alert"><?=h($error)?></p><?php endif;?><form method="post" action="index.php"><input type="hidden" name="csrf" value="<?=h($csrf)?>"><input type="hidden" name="op" value="login"><label>E-mail ou CPF<input name="email" autocomplete="username" required></label><label>Senha<input name="password" type="password" autocomplete="current-password" required id="login-password"></label><label class="check"><input type="checkbox" id="show-password"> Mostrar senha</label><button class="primary full">Entrar no sistema</button></form></section></main><script src="assets/login.js" defer></script>
+<?php else: ?>
+<script id="boot" type="application/json"><?=json_encode($boot,JSON_HEX_TAG|JSON_HEX_AMP|JSON_HEX_APOS|JSON_HEX_QUOT|JSON_INVALID_UTF8_SUBSTITUTE)?></script>
+<aside id="sidebar"><div class="brand"><div class="mark">P</div><div><strong>PrimeGest</strong><small>PRIME BAR</small></div><button id="close-nav" class="quiet mobile-only" aria-label="Fechar menu">×</button></div><nav id="nav"></nav><div class="side-footer">Prime Bar · V1.8</div></aside><button id="overlay" hidden aria-label="Fechar menu"></button>
+<div class="workspace"><header class="topbar"><div class="top-left"><button class="quiet mobile-only" id="open-nav" aria-label="Abrir menu">☰</button><div><strong>Prime Bar</strong><small id="location">Painel de gestão</small></div></div><div class="top-right"><span id="connection" class="status">Conectando</span><details class="profile"><summary><?=h($user['name'])?></summary><div class="profile-items"><button class="quiet" data-do="password">Alterar senha</button><button class="quiet" data-do="identity">Meu CPF</button><form method="post"><input type="hidden" name="csrf" value="<?=h($csrf)?>"><input type="hidden" name="op" value="logout"><button class="quiet">Encerrar sessão</button></form></div></details></div></header><main id="main" class="main"><p>Carregando painel…</p></main><footer>PrimeGest · Prime Bar</footer></div><nav class="bottom-nav" id="bottom-nav"></nav><dialog id="dialog"><div id="dialog-content"></div></dialog><div id="toast" role="status" hidden></div><div id="print"></div><script src="assets/qr.js" defer></script><script src="assets/system.js?v=18" defer></script>
+<?php endif;?></body></html>
