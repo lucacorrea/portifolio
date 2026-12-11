@@ -16,6 +16,7 @@ require_once __DIR__.'/core.php';
 require_once __DIR__.'/read.php';
 function h(mixed $v):string{return htmlspecialchars((string)$v,ENT_QUOTES|ENT_SUBSTITUTE,'UTF-8');}
 function json_response(array $data,int $status=200):never{
+    if(($data['ok']??true)===false){$data['error']=reference_error((string)($data['error']??'Falha na operação.'));if(preg_match('/\(Ref\. ([^)]+)\)/',$data['error'],$m))$data['reference']=$m[1];}
     http_response_code($status);header('Content-Type: application/json; charset=utf-8');
     echo json_encode($data,JSON_UNESCAPED_UNICODE|JSON_INVALID_UTF8_SUBSTITUTE|JSON_THROW_ON_ERROR);exit;
 }
@@ -28,9 +29,15 @@ function json_body():array{
 function csrf_check(string $csrf,mixed $candidate):void{
     if(!is_string($candidate)||!hash_equals($csrf,$candidate))fail('Sessão expirada. Entre novamente.');
 }
+function reference_error(string $message,string $code='PB-HTTP',?Throwable $e=null):string{
+    if(preg_match('/\(Ref\. [^)]+\)/',$message))return $message;
+    $ref=$code.'-'.strtoupper(bin2hex(random_bytes(4)));
+    error_log('PrimeGest '.$ref.($e?' '.get_class($e).' '.basename($e->getFile()).':'.$e->getLine():''));
+    return $message.' (Ref. '.$ref.')';
+}
 function friendly_error(Throwable $e):string{
-    if($e instanceof Rule)return $e->getMessage();
-    $ref=bin2hex(random_bytes(4));
+    if($e instanceof Rule)return reference_error($e->getMessage(),$e->reference,$e);
+    $ref='PB-SRV-'.strtoupper(bin2hex(random_bytes(4)));
     $driver=$e instanceof PDOException?(int)($e->errorInfo[1]??0):0;
     $state=$e instanceof PDOException?(string)($e->errorInfo[0]??$e->getCode()):'';
     error_log('PrimeGest '.$ref.' '.get_class($e).' '.basename($e->getFile()).':'.$e->getLine().' SQLSTATE='.$state.' driver='.$driver);

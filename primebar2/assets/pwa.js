@@ -1,7 +1,10 @@
-/* PrimeGest V1.27 — instalação PWA. Sem acesso a dados comerciais. */
+/* PrimeGest V1.30 — instalação PWA. Sem acesso a dados comerciais. */
 (() => {
   'use strict';
   let promptEvent = null;
+  // Logout invalidates the offline catalog; drafts remain isolated per operator.
+  document.addEventListener('submit',ev=>{if(ev.target.querySelector('input[name=op][value=logout]'))try{PGOffline.disable();}catch{}});
+  if(!document.getElementById('boot'))try{PGOffline.disable();}catch{};
   const standalone = matchMedia('(display-mode: standalone)');
   const installed = () => standalone.matches || navigator.standalone === true;
   const sections = () => [...document.querySelectorAll('[data-pwa-install]')];
