@@ -1,10 +1,14 @@
-# PrimeGest V1.16 — Prime Bar
+# PrimeGest V1.17 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, CPF simplificado e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
 
+## Atualização V1.17 — tela cheia e retirada nos caixas
+
+No PDV Bar ou Boate, F11 alterna o modo tela cheia e oculta o menu lateral. Há também o botão Tela cheia / Sair da tela cheia. O navegador pode reservar F11: nesse caso, a interface acompanha a alteração de tamanho quando detectada; o botão usa Fullscreen API (ou expansão local se indisponível). Em modo nativo do navegador, F11 é necessário para sair do fullscreen do próprio navegador. O menu retorna ao sair do PDV, sem recarregar nem limpar o carrinho. Operadores CAIXA passam a pesquisar e registrar retiradas do próprio caixa; contagem de pendências, pesquisa, consulta por código e registro usam o mesmo escopo no PHP. Suporte, proprietário e perfil Entrega mantêm acesso aos dois caixas. Corrigido também o campo de vendas em dinheiro do resumo do turno para usar `dinheiro`, retornado pelo PHP. Não altera SQL nem conexão.
+
 ## Atualização V1.16 — pesquisa de comprovantes e ícones do PDV
 
-Retirada de bebidas pesquisa no banco por prefixo do número da venda ou trecho do código de retirada, com sugestões após 280 ms e até 15 resultados por consulta. Use `#` para pesquisar exclusivamente por número; selecione um comprovante para consultar os itens. O código completo de 16 caracteres continua funcionando diretamente. Resultados exibem caixa, data, total e situação. A consulta é somente leitura, restrita a suporte, administrador e entrega; o registro da retirada continua usando as validações e transações anteriores. Não há alteração no SQL. Os dois PDVs possuem ícones locais SVG para dinheiro, PIX, débito e crédito, sem dependências externas. A gestão do turno em largura completa da V1.15.3 permanece.
+Retirada de bebidas pesquisa no banco por prefixo do número da venda ou trecho do código de retirada, com sugestões após 280 ms e até 15 resultados por consulta. Use `#` para pesquisar exclusivamente por número; selecione um comprovante para consultar os itens. O código completo de 16 caracteres continua funcionando diretamente. Resultados exibem caixa, data, total e situação. A consulta é somente leitura, restrita a suporte, administrador e entrega (na V1.16; V1.17 inclui operadores com escopo do próprio caixa); o registro da retirada continua usando as validações e transações anteriores. Não há alteração no SQL. Os dois PDVs possuem ícones locais SVG para dinheiro, PIX, débito e crédito, sem dependências externas. A gestão do turno em largura completa da V1.15.3 permanece.
 
 ## Atualização V1.15 — PDV dedicado
 

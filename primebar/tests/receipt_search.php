@@ -27,8 +27,17 @@ receipt_search($db,['role'=>'SUPORTE'],'22');
 check($db->queries[2][1]===['22%','%22%','22','22'],'número parcial em venda ou token');
 receipt_search($db,['role'=>'ADMIN'],'aa-bb cc');
 check($db->queries[3][1]===['%AABBCC%','AABBCC',''],'token com espaços e traços');
-foreach([['role'=>'CAIXA'],['role'=>'ESTOQUE']] as $denied){try{receipt_search($db,$denied,'22');throw new RuntimeException('permissão não validada');}catch(Rule $e){check($e->getMessage()==='Acesso não autorizado.','perfil '.$denied['role'].' bloqueado');}}
+foreach([['role'=>'ESTOQUE'],['role'=>'CAIXA','station_id'=>null]] as $denied){try{receipt_search($db,$denied,'22');throw new RuntimeException('permissão não validada');}catch(Rule $e){check(true,'perfil sem autorização ou caixa inválido bloqueado');}}
 foreach(['%','a\' OR 1=1','#ABC',str_repeat('A',41),['22']] as $bad){try{receipt_search($db,$u,$bad);throw new RuntimeException('entrada aceita');}catch(Rule $e){check(true,'entrada inválida rejeitada');}}
 $previous=count($db->queries);check(receipt_search($db,$u,'')['matches']===[]&&count($db->queries)===$previous,'consulta vazia não acessa banco');
 check(count($db->queries)===4,'entradas rejeitadas não executaram SQL');
+foreach([1,2] as $st){
+ $operator=['role'=>'CAIXA','station_id'=>$st];receipt_search($db,$operator,'22');[$sql,$args]=end($db->queries);
+ check(str_contains($sql,'WHERE (CAST(s.id AS CHAR) LIKE ? OR s.token LIKE ?) AND s.station_id=?')&&$args===['22%','%22%',$st,'22','22'],'pesquisa restrita ao caixa '.$st);
+ can_deliver($operator,['station_id'=>$st]);check(true,'retirada própria autorizada');
+ try{can_deliver($operator,['station_id'=>3-$st]);throw new RuntimeException('escopo ignorado');}catch(Rule $e){check($e->getMessage()==='Comprovante de outro caixa.','retirada de outro caixa bloqueada');}
+ $db->result=[];try{receipt_lookup($db,$operator,'AABBCCDDEEFF1122');throw new RuntimeException('consulta deveria falhar');}catch(Rule $e){[$sql,$args]=end($db->queries);check(str_contains($sql,'WHERE token=? AND station_id=?')&&$args===['AABBCCDDEEFF1122',$st],'consulta direta restrita ao caixa '.$st);}
+}
+foreach(['SUPORTE','ADMIN','ENTREGA'] as $role){check(delivery_station(['role'=>$role])===null,'acesso a ambos os caixas: '.$role);}
+
 echo "$count verificações de consulta (PDO simulado).\n";
