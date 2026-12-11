@@ -2,7 +2,7 @@
 
 - Versão V1.15: vendas antecipadas nos caixas Bar e Boate, estoque compartilhado, comprovante térmico e retirada; módulos opcionais de mesas e cardápio por QR Code.
 - Manter o esquema `pb_*` existente. Não criar migrations desnecessárias, não apagar dados nem redefinir usuários. Qualquer futura alteração de banco exige SQL não destrutivo e documentação.
-- A única fonte de conexão é `conexao.php` na raiz do projeto, carregada com caminho absoluto. Não duplicar credenciais nem exigir `.env` nesta fase. Não publicar esse arquivo em repositório; enviar manualmente ao instalar. Não incluir credenciais no ZIP de entrega; fornecer somente conexao.php.example e orientar a preservar o arquivo privado existente.
+- A única fonte de conexão é `conexao.php` na raiz do projeto, carregada com caminho absoluto. Não duplicar credenciais nem exigir `.env` nesta fase. Não publicar esse arquivo em repositório; enviar manualmente ao instalar. Conferir sua presença no ZIP de entrega.
 - Suporte tem acesso a tudo que o proprietário vê e opera. Restringir outros perfis aos módulos e caixas autorizados no backend. Preservar hash Argon2id das senhas. CPF não exige Sodium, chave nem validação de verificadores; manter leitura de índices antigos quando a chave já existe.
 - Manter transações, validação de valores no backend, proteção CSRF, idempotência, serialização pelo registro `pb_guard` e auditoria. Nenhuma baixa dupla de estoque na retirada.
 - Listagem antes de cadastro; ações via linha/modal; design limpo, responsivo, menu claro. Consultas AJAX de dois segundos, preservar formulário/carrinho e evitar recarga total durante operação.
@@ -30,4 +30,17 @@
 
 - V1.19: pesquisa e consulta direta de retirada devem filtrar no servidor por venda PAGA e existência de item com qty > delivered, mantendo o escopo do caixa e o histórico intactos.
 
-- V1.23: impressão exclusivamente via navegador (window.print), sem conector, Python ou PowerShell no caixa. Não prometer enumeração, seleção persistida pelo site ou impressão silenciosa de dispositivos locais. Preferência de bobina por navegador. Preservar comprovantes, reimpressão e validações da venda. Atalhos F2/F4/F6/F7/F8/Enter/F11 nos dois PDVs, sem interferir com leitura de código de barras, modais ou confirmação do pagamento.
+## V1.20 — Impressão local
+- Manter o modo navegador como padrão e opção explícita de reimpressão. Não enviar automaticamente duas vezes quando a confirmação do driver falhar.
+- Conector executado no Windows, apenas loopback, origem exata e chave gerada localmente; não publicar chave, abrir porta na rede ou permitir execução arbitrária de comandos. Preferências da fila e bobina no navegador, sem mudanças de banco.
+- Homologar driver, bobina, corte, permissões de rede local e saída física no computador de cada caixa. Testes simulados não comprovam a impressão física.
+
+## V1.21 — descoberta de impressoras
+
+- Listar automaticamente as filas instaladas no Windows na tela de Configurações. Selecionar e sincronizar sem chave manual; exigir autorização local na primeira conexão. A descoberta não devolve chave, a impressão exige chave e origem autorizada. Não salvar configurações de impressão no banco compartilhado. Preservar modo navegador e não executar impressão alternativa automaticamente em caso de falha.
+
+## V1.22 — adicionar impressora
+
+- Adicionar impressora abre uma lista clicável das filas reconhecidas pelo Windows. Classificar pela porta, sem afirmar Wi-Fi versus Ethernet ou disponibilidade física quando o Windows não fornece essa informação.
+- Para instalar um dispositivo novo, permitir somente a abertura do assistente fixo do Windows pelo conector local, sem parâmetros arbitrários ou instalação silenciosa. Revalidar a lista de filas após a instalação e manter a autorização de impressão.
+- Manter o conector restrito ao loopback e origem autorizada, as preferências locais, e a alternativa pelo navegador. Homologar USB, Wi-Fi e o driver em Windows real. Nenhuma alteração no SQL.
