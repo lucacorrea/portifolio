@@ -1,0 +1,14 @@
+DirectoryIndex index.php
+Options -Indexes
+<FilesMatch "^(conexao\.php(?:\.example)?|.*\.sql|.*\.md|.*\.log|\.gitignore)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_mime.c>
+    AddType application/manifest+json .webmanifest
+</IfModule>
+<IfModule mod_headers.c>
+    <Files "sw.js">
+        Header set Cache-Control "no-cache, must-revalidate"
+    </Files>
+</IfModule>
