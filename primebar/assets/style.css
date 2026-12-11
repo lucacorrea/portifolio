@@ -75,7 +75,7 @@
 .pdv-payment-label{display:block;font-size:13px;font-weight:650;margin:0 0 8px}.pdv-payment-options button{min-height:44px}.pdv-workbench #cart{min-height:70px}@media(max-width:600px){.pdv-workbench>.panel,.pdv-workbench .cart-panel{height:500px}}
 
 /* V1.15.2 — gestão do turno com visual mais limpo. */
-.cash-management{max-width:1120px;display:grid;gap:16px}
+.cash-management{width:100%;max-width:none;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
 .cash-management .panel{margin-bottom:0}
 .shift-board{padding:22px;background:linear-gradient(180deg,#fff 0%,#fcfbf8 100%)}
 .shift-board-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:18px}
