@@ -13,3 +13,5 @@
 - Minha conta deve abrir em modal acessível, com perfil, senha, CPF e atalho de usuários conforme permissões. Encerrar sessão também fica no rodapé separado do menu lateral, sempre via POST com CSRF.
 
 - Relatórios devem compartilhar o modelo do servidor entre tela, PDF e XLSX, aplicar permissões e filtros no backend, sinalizar limites de registros e preservar valores numéricos. Manter cabeçalho Prime Bar / PrimeGest, bordas, cores da identidade, filtros e cabeçalho congelado no Excel. Não modificar SQL por ajustes visuais.
+
+- Usar máscara progressiva de CPF nos campos exclusivos e no login misto, preservar e-mails e enviar somente dígitos quando for CPF. A validação dos dígitos verificadores e a criptografia no backend permanecem obrigatórias. Não alterar banco por máscaras visuais.

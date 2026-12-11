@@ -1,8 +1,8 @@
-# PrimeGest V1.10 — Prime Bar
+# PrimeGest V1.11 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, criptografia de CPF e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
 
-## Atualização V1.10 — relatórios
+## Atualização V1.11 — relatórios
 
 Tela de relatórios redesenhada, com filtros por tipo, período e caixa, indicadores, cabeçalho Prime Bar / PrimeGest e tabelas responsivas. As seções usam o mesmo modelo gerado no PHP para a tela, download real PDF (A4 paisagem) e Excel (.xlsx OOXML). Os arquivos têm identificação, data, responsável, filtros, fonte e detalhes. No Excel: abas Indicadores, Estoque, Movimentações, Vendas, Pagamentos e Fechamentos conforme o tipo de relatório e as permissões do usuário, bordas, valores numéricos, filtros e cabeçalho congelado. Sem dependência de Composer, ZipArchive, serviços externos ou novas extensões; iconv melhora a representação de acentos no PDF. O PDF tem cabeçalho repetido e páginas numeradas. Imprimir continua disponível. Os downloads consultam novamente o servidor para obter os dados mais recentes com os filtros aplicados; alterações ocorridas depois da última atualização da tela podem aparecer no arquivo.
 
@@ -57,3 +57,11 @@ Use o suporte existente e a senha atual do banco. Em instalação nova com o SQL
 - A impressão física e os testes simultâneos entre os dois caixas precisam de homologação no estabelecimento. O usuário já relatou e mostrou o acesso ao painel V1.8 na Hostinger; a V1.9 ainda não foi implantada lá.
 
 Caso o `conexao.php` esteja ausente, o sistema informa especificamente esse problema. A presença dele no computador não garante que tenha sido enviado ao servidor. Confira no hPanel. Se houver outra falha, consulte o log PHP pela referência exibida (não publique credenciais ou chaves).
+
+## V1.11 — Máscara automática de CPF
+
+- Login (e-mail ou CPF), Meu CPF e cadastro/edição de usuários: formatação progressiva `000.000.000-00`. E-mails permanecem livres de máscara.
+- Campos exclusivos de CPF usam teclado numérico e limitam a entrada a 11 dígitos. A pontuação é apenas visual; FormData envia os dígitos, inclusive nas modais AJAX.
+- PHP continua normalizando e validando os dígitos verificadores antes de calcular o índice HMAC e criptografar o CPF. Não há armazenamento em texto puro ou alteração de esquema. `12345678900` é um exemplo de formato, mas não é um CPF válido.
+- Testes: `python tests/cpf_mask.py` (25 verificações Chromium); `python tests/http_browser.py` (45 verificações HTTP/Chromium com banco e operações simulados); `php tests/unit.php` (20) e `php tests/auth_compat.php` (9). MySQL real não testado nesta atualização.
+- Atualização pelo Git: manter o `conexao.php` e a chave privada na hospedagem. O `.gitignore` não deve ser alterado para enviar credenciais.
