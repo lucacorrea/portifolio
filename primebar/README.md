@@ -69,3 +69,15 @@ Substitua o código completo, preserve `storage/identity.key.php` se existir e m
 - Diagnóstico somente leitura via terminal: `php bin/diagnostico.php`. A execução não mostra credenciais nem modifica registros. Se a conexão falhar, use o código exibido para verificar PHP, host, usuário, senha ou importação do SQL.
 - Testes: `php tests/connection.php`, `php tests/auth_compat.php`, `php tests/key.php`, `php tests/unit.php` (somente cópia de desenvolvimento). `python3 tests/http_smoke.py` testa o fluxo HTTP com um PDO simulado em uma cópia descartável, sem acesso ao banco real. `tests/integration.php` continua reservado a um banco real descartável.
 - Nesta revisão, 53 verificações isoladas passaram (18 conexão, 11 autenticação, 4 chave, 20 regras), além de 5 verificações HTTP com conexão simulada, incluindo senha incorreta, login inicial, sessão e bloqueio de API antes da troca da senha. O ambiente não possui pdo_mysql nem servidor MySQL e não conseguiu acessar o repositório de pacotes; a causa exata da falha na hospedagem não foi confirmada. A homologação de vendas, estoque, impressão e concorrência em MySQL permanece necessária.
+
+## V1.6 — instalação na subpasta primebar
+
+- Extraia o ZIP **diretamente dentro de `public_html/primebar/`**. A raiz do ZIP contém `conexao.php`, `index.php`, `app/`, `public/` e as demais pastas, sem uma segunda pasta envolvente. Confirme pelo gerenciador de arquivos da hospedagem, não somente pelo Windows.
+- O caminho da conexão agora é absoluto, calculado com `dirname(__DIR__)` dentro de `app/database.php`. O PHP tenta carregar o arquivo diretamente, sem depender de `is_file` ou `is_readable` antes da inclusão. O caminho não depende da URL, do diretório de trabalho nem de `DOCUMENT_ROOT`.
+- DB-07: arquivo não pôde ser aberto; DB-10: open_basedir; DB-11: acesso negado; DB-08: arquivo não retornou PDO; DB-09: falha interna no arquivo.
+- Pastas 755, arquivos 644; `storage/` gravável pelo PHP, sem tornar públicas as chaves. Preserve `storage/identity.key.php` se existir. Não use 777.
+- O `conexao.php` permanece na raiz privada do projeto, protegido pelo `.htaccess`. Não mover para `public/`.
+- Acesse `/primebar/` ou `/primebar/public/index.php`. A tela deverá indicar V1.6.
+- Diagnóstico por SSH, dentro da pasta primebar: `php bin/diagnostico.php`. Somente leitura, não imprime credenciais.
+- Nenhuma alteração SQL em relação à V1.5. Não reimporte o SQL se o banco já estiver atualizado.
+- Os testes de conexão real e de funcionamento na Hostinger continuam dependentes do ambiente de hospedagem.

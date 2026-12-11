@@ -29,7 +29,9 @@ function db_diagnostic(Throwable $e,string $stage='',string $ref=''):string {
     $code=$e instanceof PrimeDbError?$e->diagnostic:'';
     if($e->getMessage()==='AUTH_ARGON2_UNAVAILABLE')return 'A hospedagem não oferece Argon2id nem Libsodium. Ative sodium ou PHP com Argon2id. (AUTH-01'.$suffix.')';
     if($code==='DB-01'||$e->getMessage()==='PDO_MYSQL_MISSING') return 'PHP sem o driver pdo_mysql. Ative a extensão MySQL/PDO no painel da hospedagem. (DB-01'.$suffix.')';
-    if($code==='DB-07')return 'Arquivo conexao.php ausente ou sem permissão de leitura. Reenvie o arquivo na pasta principal do PrimeGest. (DB-07'.$suffix.')';
+    if($code==='DB-07')return 'O PHP não conseguiu abrir primebar/conexao.php. Confira se o arquivo está na hospedagem (ao lado das pastas app e public), com nome exato e permissão 644. (DB-07'.$suffix.')';
+    if($code==='DB-10')return 'A configuração open_basedir do PHP impede o acesso ao conexao.php. Solicite à hospedagem a liberação da pasta primebar inteira. (DB-10'.$suffix.')';
+    if($code==='DB-11')return 'O PHP recebeu acesso negado ao conexao.php. Confira proprietário e permissões do arquivo (644) e da pasta primebar (755). (DB-11'.$suffix.')';
     if($code==='DB-08')return 'Configuração do conexao.php inválida ou o arquivo não criou a conexão PDO. Reenvie o conexao.php desta versão e confira os dados. (DB-08'.$suffix.')';
     if($code==='DB-09')return 'Falha ao executar conexao.php. Confira a versão PHP (8.2+) e o log com esta referência. (DB-09'.$suffix.')';
     if($e instanceof PDOException){
@@ -46,10 +48,23 @@ function db_diagnostic(Throwable $e,string $stage='',string $ref=''):string {
     if($stage==='conexão')return 'Falha ao iniciar a conexão PHP. Confira o conexao.php e o log com esta referência. (DB-09'.$suffix.')';
     return 'Falha interna na etapa '.($stage?:'operação').'. Consulte o log PHP da hospedagem. (PG-01'.$suffix.')';
 }
-// Valida a presença do arquivo antes de incluir e mantém um único objeto PDO.
+// Caminho absoluto do projeto, independente do diretório de execução, URL e DOCUMENT_ROOT.
+function prime_root():string { return dirname(__DIR__); }
+function prime_config_path():string { return prime_root().DIRECTORY_SEPARATOR.'conexao.php'; }
+// A tentativa real de inclusão é a autoridade: não rejeitar uma configuração
+// válida por causa de is_file/is_readable, cache de stat ou caminhos com /../.
 function prime_database(?string $file=null):PDO {
-    $file??=__DIR__.'/../conexao.php';
-    if(!is_file($file)||!is_readable($file))throw new PrimeDbError('DB-07');
+    $file??=prime_config_path();
+    $loadWarning=null;
+    set_error_handler(static function(int $severity,string $message,string $source,int $line)use(&$loadWarning):bool {
+        if($severity===E_WARNING && $source===__FILE__ && str_contains($message,'require(')) {
+            if(stripos($message,'open_basedir')!==false)$loadWarning='DB-10';
+            elseif($loadWarning!=='DB-10' && stripos($message,'permission denied')!==false)$loadWarning='DB-11';
+            elseif($loadWarning===null)$loadWarning='DB-07';
+            return true;
+        }
+        return false;
+    });
     try {
         $pdo=null;
         $result=require $file;
@@ -57,7 +72,8 @@ function prime_database(?string $file=null):PDO {
         if(!$pdo instanceof PDO)throw new PrimeDbError('DB-08');
         return $pdo;
     } catch(PrimeDbError|PDOException $e){throw $e;}
-    catch(Throwable $e){throw new PrimeDbError('DB-09',$e);}
+    catch(Throwable $e){throw new PrimeDbError($loadWarning??'DB-09',$e);}
+    finally { restore_error_handler(); }
 }
 function check_installation(PDO $db):void {
     $required=['pb_guard','pb_stations','pb_users','pb_login_limits','pb_products','pb_shifts','pb_sales','pb_sale_items','pb_stock_moves','pb_deliveries','pb_cash_moves','pb_audit','pb_features','pb_tables','pb_table_orders','pb_table_order_items','pb_user_identity'];

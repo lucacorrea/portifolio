@@ -17,3 +17,5 @@
 - V1.4: DirectoryIndex explícito na raiz e public; redirecionamentos para index.php; manter diretórios internos protegidos, preservar SQL e chave privada.
 
 - V1.5: conexão validada com retorno PDO explícito, diagnóstico DB-07 a DB-09, classificação de códigos do construtor PDO, verificação da instalação antes de renderizar a área autenticada e CLI somente leitura. Testes HTTP simulados não substituem homologação MySQL. Sem alteração SQL; preservar credenciais e chave de CPF.
+
+- V1.6: instalação em subpasta primebar; resolver conexao.php por dirname(__DIR__), tentar inclusão diretamente, distinguir arquivo inacessível, open_basedir e permissão. Nunca procurar credenciais em diretórios externos ou aceitar caminhos da requisição. Preservar conexão PDO, esquema e chave CPF.

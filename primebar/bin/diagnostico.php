@@ -4,6 +4,10 @@ declare(strict_types=1);
 if(PHP_SAPI!=='cli'){http_response_code(404);exit;}
 require_once __DIR__.'/../app/database.php';
 require_once __DIR__.'/../app/core.php';
+echo 'Projeto: '.prime_root().PHP_EOL;
+echo 'Configuração esperada: '.prime_config_path().PHP_EOL;
+echo 'Arquivo encontrado: '.(is_file(prime_config_path())?'SIM':'NÃO').PHP_EOL;
+echo 'Leitura: '.(is_readable(prime_config_path())?'SIM':'NÃO').PHP_EOL;
 echo 'PHP '.PHP_VERSION.PHP_EOL;
 echo 'pdo_mysql: '.(class_exists('PDO')&&in_array('mysql',PDO::getAvailableDrivers(),true)?'OK':'AUSENTE').PHP_EOL;
 echo 'Argon2id: '.(native_argon2id()||sodium_argon2id()?'OK':'AUSENTE').PHP_EOL;

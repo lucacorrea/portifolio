@@ -1,7 +1,7 @@
 import tempfile, pathlib, shutil, subprocess, urllib.request, urllib.parse, urllib.error, http.cookiejar, re, time, os
 src=pathlib.Path(__file__).resolve().parent.parent
 with tempfile.TemporaryDirectory() as td:
- p=pathlib.Path(td)/'app'; shutil.copytree(src,p)
+ p=pathlib.Path(td)/'primebar'; shutil.copytree(src,p)
  fixture='''<?php
 class FakeStatement extends PDOStatement {
  private array $data=[]; public function __construct(private string $sql){}
@@ -23,13 +23,14 @@ return new FakeConnection;
  hash=re.search(r"'(\$argon2id[^']+)'",(p/'database/primebar.sql').read_text()).group(1)
  # Never connect to the configured database. Simulate a missing driver, then use a test double.
  (p/'conexao.php').write_text("<?php throw new PrimeDbError('DB-01');")
- proc=subprocess.Popen(['php','-d','opcache.enable_cli=0','-S','127.0.0.1:18853','-t',str(p/'public')],stdout=subprocess.DEVNULL,stderr=None)
+ proc=subprocess.Popen(['php','-d','opcache.enable_cli=0','-S','127.0.0.1:18853','-t',td],stdout=subprocess.DEVNULL,stderr=None)
  try:
-  time.sleep(.4); base='http://127.0.0.1:18853/index.php';op=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+  time.sleep(.4); base='http://127.0.0.1:18853/primebar/public/index.php';op=urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
   try:op.open(base)
   except urllib.error.HTTPError as e: assert e.code==503 and 'DB-01' in e.read().decode(); print('OK HTTP: driver ausente, diagnóstico e status 503')
   else:raise AssertionError('expected 503')
-  proc.terminate();proc.wait();(p/'conexao.php').write_text(fixture.replace('$HASH',hash));proc=subprocess.Popen(['php','-d','opcache.enable_cli=0','-S','127.0.0.1:18853','-t',str(p/'public')],cwd=p,stdout=subprocess.DEVNULL,stderr=None);time.sleep(.4)
+  proc.terminate();proc.wait();(p/'conexao.php').write_text(fixture.replace('$HASH',hash));proc=subprocess.Popen(['php','-d','opcache.enable_cli=0','-S','127.0.0.1:18853','-t',td],cwd=p,stdout=subprocess.DEVNULL,stderr=None);time.sleep(.4)
+  root=op.open('http://127.0.0.1:18853/primebar/'); assert root.geturl().endswith('/primebar/public/index.php'); print('OK HTTP: redirecionamento da raiz primebar')
   def get():return op.open(base).read().decode()
   html=get(); assert 'Bem-vindo' in html and 'flash error' not in html; print('OK HTTP: formulário de login com conexão simulada')
   def post(password):
