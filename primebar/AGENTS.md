@@ -9,3 +9,5 @@
 - Suporte é desenvolvedor e tem acesso a todos os módulos e configurações do proprietário; somente suporte gerencia outros suportes.
 - Hash Argon2id, CPF cifrado com sodium e índice HMAC; nunca armazenar senhas em texto puro ou publicar chave/credenciais.
 - Pedido de mesa pendente não baixa nem reserva estoque; baixa somente na venda paga, com revalidação transacional.
+
+- V1.2: chave CPF aleatória criada automaticamente em storage/identity.key.php, sem chave manual em conexao.php. Preservar storage e backup da chave; migração de CPF antigo via CLI em manutenção. Não publicar ZIP com senha real. Navegação responsiva agrupada, atalhos móveis e diagnóstico de conexão sem revelar credenciais.

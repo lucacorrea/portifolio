@@ -1,11 +1,11 @@
-# PrimeGest — Prime Bar V1.1 (venda antecipada e módulos opcionais)
+# PrimeGest — Prime Bar V1.2 (venda antecipada e módulos opcionais)
 
 Venda paga no caixa Bar ou Boate, comprovante térmico único, retirada de bebidas e estoque compartilhado. Mesas e cardápio online por QR Code são opcionais e iniciam desativados. Não há PWA, delivery ou comanda pós-paga.
 
 ## Instalação
 1. Crie um banco MySQL 8.0+ ou MariaDB 10.6+ (InnoDB), com usuário próprio e senha. Use PHP 8.2+ com PDO, pdo_mysql, sodium e suporte a Argon2id. Use HTTPS em produção.
 2. Selecione o banco no phpMyAdmin e importe `database/primebar.sql` (também distribuído separadamente). O SQL cria tabelas com prefixo `pb_`, sem apagar as tabelas do protótipo anterior. Não migra dados antigos automaticamente. Para começar limpo, prefira banco separado. Não reimporte como forma de restauração.
-3. Preencha `$host`, `$banco`, `$usuario`, `$senha`, `$porta` em `conexao.php`. Não envie este arquivo com credenciais ao GitHub. O PHP usa PDO com consultas parametrizadas.
+3. O `conexao.php` já está preenchido com o banco, usuário, senha e porta informados para o Prime Bar. O host foi definido como `localhost`; se o painel indicar outro host, altere-o. Não envie este arquivo com credenciais ao GitHub. O PHP usa PDO com consultas parametrizadas.
 4. Envie a estrutura completa e configure o document root do domínio para `public/`. Se não puder, Apache 2.4 com AllowOverride ativo permite acessar a pasta raiz e o index redireciona para `public/`; as regras .htaccess bloqueiam diretórios internos. Em Nginx ou outro servidor, configure explicitamente document root em `public/`, nunca exponha os arquivos internos. O serviço PHP precisa ter acesso de leitura ao conexao.php.
 5. Acesse o domínio. Login inicial: `suporte@primegest.local`, senha inicial entregue separadamente na conversa. A troca de senha é obrigatória. Não use credenciais iniciais em ambiente exposto sem trocar imediatamente.
 6. Cadastre usuários: um Caixa vinculado ao Bar, outro à Boate, um Entrega para o balcão de retirada, e, se necessário, Estoque e Admin. Suporte e Admin acessam ambos os caixas e todos os módulos administrativos; somente Suporte administra contas de suporte. O operador do caixa acessa apenas seu caixa.
@@ -26,7 +26,7 @@ Venda paga no caixa Bar ou Boate, comprovante térmico único, retirada de bebid
 `php tests/unit.php` testa validação e regras puras. `PRIMEGEST_TEST=1 PRIMEGEST_INITIAL_PASSWORD="senha inicial do banco de testes" php tests/integration.php` usa o banco configurado; exige banco de teste dedicado e vazio (apenas seed de suporte e estações); não execute em produção. Veja `docs/HOMOLOGACAO.md` para testar duas estações e a impressora real. O teste de integração foi incluído, mas não executado neste ambiente, pois não há pdo_mysql nem servidor MySQL. Sintaxe PHP e JS e integridade do pacote verificadas.
 
 ## Atualização V1.0 operacional → V1.1
-Faça backup e interrompa operações durante a atualização. Se já usa o SQL operacional com tabelas pb_, importe apenas `database/migration_mesas.sql` no banco existente. Preserve as credenciais e senhas existentes. Instale o novo código e preencha host/banco/usuário/senha no novo conexao.php; não simplesmente substitua pelo arquivo antigo, pois agora há `$chave_dados`. Se já cadastrou CPF nesta versão, mantenha a mesma chave. Banco novo: use o SQL completo, não a migration isolada.
+Faça backup e interrompa operações durante a atualização. Se já usa o SQL operacional com tabelas pb_, importe apenas `database/migration_mesas.sql` no banco existente. Preserve as credenciais e senhas existentes. Instale o novo código e confirme a configuração do banco em conexao.php. Se já cadastrou CPF, consulte a migração da chave da V1.2 abaixo. Banco novo: use o SQL completo, não a migration isolada.
 
 ## Mesas e cardápio online
 1. Entre como proprietário (ADMIN) ou SUPORTE. Em Preferências → Recursos do estabelecimento, ative Pedidos por mesa. Se quiser o cardápio público, ative também Cardápio online. Cada módulo nasce desligado.
@@ -37,4 +37,13 @@ Faça backup e interrompa operações durante a atualização. Se já usa o SQL 
 
 ## Credenciais e proteção dos dados
 Usuário inicial: suporte@primegest.local, senha inicial informada na entrega (somente banco novo). CPF real não foi fornecido; cadastre o seu em menu de perfil → Cadastrar meu CPF, após trocar a senha. No cadastro de usuários, CPF é opcional, validado e armazenado cifrado; o e-mail continua obrigatório. Não há CPF fictício pré-cadastrado.
-A chave de 256 bits em conexao.php deve permanecer fora do diretório público e do Git. Antes de cadastrar CPFs em uma instalação nova, gere sua própria chave com `php -r 'echo bin2hex(random_bytes(32)), PHP_EOL;'` e substitua `$chave_dados`. Faça backup seguro dessa chave separado do banco e não a altere depois de cadastrar CPFs sem um procedimento de migração. A criptografia protege o CPF no banco, não cifra todas as tabelas. Configure HTTPS, controle de acesso à hospedagem e backups protegidos. Senhas nunca são recuperadas; podem ser redefinidas. Senhas antigas são migradas para Argon2id no próximo login bem-sucedido.
+A chave de 256 bits é gerada automaticamente na primeira operação de CPF, no arquivo privado `storage/identity.key.php` (a pasta `storage/` precisa ser gravável pelo PHP). Não é preciso configurar uma chave no conexao.php. Preserve esse arquivo em todas as atualizações e faça backup separado do banco. Não o publique nem o compartilhe. O CPF continua cifrado e as senhas continuam com Argon2id. Configure HTTPS e mantenha a raiz pública em `public/`.
+
+## V1.2 — Atualização e diagnóstico
+- Não há mudança de esquema para quem já instalou V1.1. Não reimporte SQL nem apague dados. Se estiver na V1.0, use a migration de mesas; para banco vazio, use `database/primebar.sql`.
+- Se não cadastrou CPFs, a geração da chave é automática. Se já cadastrou CPFs na V1.1 e ainda não possui `storage/identity.key.php`, faça backup, interrompa operações, execute `php bin/migrate-cpf-key.php` pelo terminal da hospedagem e informe a chave antiga quando solicitado (entrada padrão). A ferramenta valida os registros, gera uma nova chave e atualiza a criptografia em transação. Não copie a chave antiga para o código. Até a migração, entre por e-mail; não recadastre CPFs. Se houver falha, mantenha backup da nova chave e repita em manutenção. A ferramenta de migração ainda não foi testada em MySQL neste ambiente.
+- DB-01: driver pdo_mysql ausente; DB-02: credenciais ou permissões; DB-03: banco inexistente; DB-04: host/porta indisponíveis; DB-05: SQL incompleto/desatualizado; DB-06: outra falha SQL; PG-01: falha interna. Detalhes técnicos ficam no log do PHP.
+- O ZIP é privado e contém credenciais reais fornecidas para a hospedagem. Não envie ao GitHub; altere a senha do banco após a instalação e atualize conexao.php. Não sobrescreva `storage/` existente.
+- Navegação agrupada, ícones, página ativa, menu móvel com fundo e botão fechar, atalhos inferiores, carrinho acessível e login com mostrar/ocultar senha. Atualizações AJAX e permissões existentes preservadas.
+- Testes unitários de chave: execute `php tests/key.php`; os testes unitários gerais geram uma chave se ela não existir, então rode apenas em uma cópia de desenvolvimento. Não use o teste de integração com o banco real: configure banco descartável em conexao.php de uma cópia separada.
+
