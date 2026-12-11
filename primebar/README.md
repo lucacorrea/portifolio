@@ -1,8 +1,16 @@
-# PrimeGest V1.9 — Prime Bar
+# PrimeGest V1.10 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, criptografia de CPF e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
 
-## Atualização V1.9
+## Atualização V1.10 — relatórios
+
+Tela de relatórios redesenhada, com filtros por tipo, período e caixa, indicadores, cabeçalho Prime Bar / PrimeGest e tabelas responsivas. As seções usam o mesmo modelo gerado no PHP para a tela, download real PDF (A4 paisagem) e Excel (.xlsx OOXML). Os arquivos têm identificação, data, responsável, filtros, fonte e detalhes. No Excel: abas Indicadores, Estoque, Movimentações, Vendas, Pagamentos e Fechamentos conforme o tipo de relatório e as permissões do usuário, bordas, valores numéricos, filtros e cabeçalho congelado. Sem dependência de Composer, ZipArchive, serviços externos ou novas extensões; iconv melhora a representação de acentos no PDF. O PDF tem cabeçalho repetido e páginas numeradas. Imprimir continua disponível. Os downloads consultam novamente o servidor para obter os dados mais recentes com os filtros aplicados; alterações ocorridas depois da última atualização da tela podem aparecer no arquivo.
+
+A consulta mantém o limite original de 1.000 registros por seção de detalhes, com aviso explícito na tela e nos arquivos quando o limite é atingido. Reduza o período para conferir todos os registros. O estoque continua compartilhado entre os caixas; os saldos são atuais, não históricos. O filtro de caixa se aplica a vendas, pagamentos e turnos. O PDF e o XLSX respeitam a mesma autorização do relatório HTTP. Nenhum SQL ou configuração de conexão foi alterado.
+
+Teste adicional: `php tests/report_exports.php` (gera os arquivos de teste em uma pasta indicada como argumento, se desejado). O teste HTTP/Chromium utiliza PDO e APIs simulados; falta homologar a exportação com o banco real da Hostinger. Não publique a conexão no GitHub.
+
+## Histórico — Atualização V1.9
 
 Modal Minha conta inspirada no Obras360 e adaptada às cores do PrimeGest, com nome, e-mail, perfil, alteração de senha, CPF, atalho de usuários para suporte/administrador e saída. O rodapé do menu lateral também oferece Encerrar sessão, separado dos links operacionais. Ambos usam o logout existente via POST e CSRF. Nenhuma mudança de banco ou credenciais.
 
@@ -31,7 +39,7 @@ Use o suporte existente e a senha atual do banco. Em instalação nova com o SQL
 - Caixas Bar e Boate: abertura e fechamento, suprimento, sangria, venda antecipada, pagamento registrado em dinheiro/PIX/cartão, troco, histórico, cancelamento autorizado antes da retirada.
 - Estoque compartilhado: produtos, custo, preço, entrada, perda, ajuste, alerta de mínimo, histórico, baixa na venda e estorno no cancelamento. Retirada não baixa o estoque novamente.
 - Retirada: código do comprovante, quantidades parciais ou totais; idempotência e validação no servidor.
-- Relatórios: posição do estoque, movimentações, vendas, formas de pagamento e fechamento por período; impressão pelo navegador.
+- Relatórios: posição do estoque, movimentações, vendas, formas de pagamento e fechamento por período; impressão, PDF e Excel com layout profissional.
 - Mesas/cardápio: recursos opcionais controlados pelo proprietário ou suporte, preservando as preferências já existentes em `pb_features`. QR Code local por mesa, pedidos internos/online, pagamento no caixa, recusa, rotação do link. Não cobra online.
 - Atualizações AJAX a cada dois segundos, sem reload das telas comerciais. Carrinhos, busca e formulários são preservados. Alterações de perfil ou encerramento de sessão exigem nova autenticação.
 - Impressão térmica: bobinas 58/80 mm via driver do sistema operacional e diálogo de impressão do navegador. Documento sem valor fiscal. Impressão silenciosa e NFC-e não fazem parte desta versão.
