@@ -1,4 +1,4 @@
-# PrimeGest V1.12 — Prime Bar
+# PrimeGest V1.13 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, CPF simplificado e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
 
@@ -71,3 +71,10 @@ Caso o `conexao.php` esteja ausente, o sistema informa especificamente esse prob
 O cadastro e login por CPF não exigem Sodium nem arquivo de chave. A senha continua obrigatória e protegida por hash Argon2id. CPFs novos são armazenados em texto puro (dado pessoal: restrinja acesso ao banco e aos backups). Não há validação perante a Receita Federal. Duplicidades continuam bloqueadas para evitar ambiguidade no login. Se a chave antiga existir, o sistema também consulta o índice HMAC anterior, sem Sodium. CPFs antigos não são modificados automaticamente; se a chave antiga foi perdida, entre por e-mail e recadastre os CPFs antes de usar esse identificador para login. Sem a chave antiga, não é possível detectar se um CPF antigo criptografado corresponde a um novo.
 
 Teste: `php -d disable_functions=sodium_crypto_secretbox,sodium_crypto_secretbox_open,sodium_crypto_pwhash_str,sodium_crypto_pwhash_str_verify,sodium_crypto_pwhash_str_needs_rehash tests/cpf_simple.php` com Argon2id nativo. Banco simulado.
+
+## V1.13 — Caixas e tabelas
+
+- Painéis de produtos e venda atual com altura fixa igual, duas colunas de produtos e rolagem interna. Total e pagamento permanecem fora da lista de itens.
+- Todas as tabelas de consulta têm pesquisa sem distinção de maiúsculas/acentos, seleção de 10/20/50/100 registros, contagem e navegação de páginas. Pesquisa e página são mantidas durante a atualização automática; a página é corrigida caso o número de resultados diminua.
+- A paginação é local sobre os registros entregues pela API e não altera os filtros dos downloads PDF/XLSX. Limites já existentes de registros recentes e relatórios continuam valendo.
+- Sem mudanças de SQL, credenciais ou permissões. Preserve `conexao.php` na hospedagem (arquivo ignorado pelo Git).

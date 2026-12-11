@@ -1,6 +1,6 @@
 # Diretrizes PrimeGest / Prime Bar
 
-- Versão V1.12: vendas antecipadas nos caixas Bar e Boate, estoque compartilhado, comprovante térmico e retirada; módulos opcionais de mesas e cardápio por QR Code.
+- Versão V1.13: vendas antecipadas nos caixas Bar e Boate, estoque compartilhado, comprovante térmico e retirada; módulos opcionais de mesas e cardápio por QR Code.
 - Manter o esquema `pb_*` existente. Não criar migrations desnecessárias, não apagar dados nem redefinir usuários. Qualquer futura alteração de banco exige SQL não destrutivo e documentação.
 - A única fonte de conexão é `conexao.php` na raiz do projeto, carregada com caminho absoluto. Não duplicar credenciais nem exigir `.env` nesta fase. Não publicar esse arquivo em repositório; enviar manualmente ao instalar. Conferir sua presença no ZIP de entrega.
 - Suporte tem acesso a tudo que o proprietário vê e opera. Restringir outros perfis aos módulos e caixas autorizados no backend. Preservar hash Argon2id das senhas. CPF não exige Sodium, chave nem validação de verificadores; manter leitura de índices antigos quando a chave já existe.
@@ -15,3 +15,5 @@
 - Relatórios devem compartilhar o modelo do servidor entre tela, PDF e XLSX, aplicar permissões e filtros no backend, sinalizar limites de registros e preservar valores numéricos. Manter cabeçalho Prime Bar / PrimeGest, bordas, cores da identidade, filtros e cabeçalho congelado no Excel. Não modificar SQL por ajustes visuais. Tela de relatórios deve usar categorias separadas, indicadores principais, uma tabela de detalhe por vez e apenas Baixar PDF / Exportar Excel (sem impressão gerencial direta).
 
 - Usar máscara progressiva de CPF nos campos exclusivos e no login misto, preservar e-mails e enviar somente dígitos quando for CPF. Aceitar qualquer sequência de 11 dígitos, inclusive repetidos, mantendo índice único. Armazenar CPF novo sem pontuação em texto puro na coluna existente; não expor CPF nos relatórios nem APIs de listagem. Não alterar banco por máscaras visuais.
+
+- Caixas Bar e Boate: produtos em duas colunas, painéis de mesma altura com rolagem interna independente, total e pagamento sempre fora da lista rolável. Todas as tabelas da interface devem ter pesquisa e paginação local (10, 20, 50, 100), mantendo busca e página durante polling e preservando as ações de linha. Exportações não são limitadas pela paginação visual.
