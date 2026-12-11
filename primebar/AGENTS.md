@@ -1,0 +1,11 @@
+# Diretrizes PrimeGest / Prime Bar
+- V1 venda antecipada, dois caixas, retirada e estoque; V1.1 inclui mesas e cardápio QR opcionais, desligados por padrão, sem comanda pós-paga. V2 usa Consumer como referência.
+- PHP organizado, PDO MySQL, conexão pelo conexao.php por decisão do responsável. Credenciais nunca versionadas. Raiz pública public/.
+- Dados reais, sem mocks nas páginas. Operações críticas transacionais, autorização no servidor, auditoria e idempotência. Não apagar vendas, estoque ou retiradas: estornos rastreáveis.
+- Listagem primeiro; cadastro/edição/ações em modais acionados por clique na linha. Layout grafite/dourado/branco, responsivo. Suporte com acesso completo, perfis operacionais restritos.
+- Atualizar via AJAX sem recarregar, preservar carrinho e filtros. Estoque único e dois caixas independentes. Baixa na compra, retirada não baixa de novo. Nunca imprimir como documento fiscal.
+- Sempre fornecer SQL para mudanças, preferencialmente migrations não destrutivas, e atualizar README e testes. Validar banco, concorrência e impressora real antes de declarar produção.
+
+- Suporte é desenvolvedor e tem acesso a todos os módulos e configurações do proprietário; somente suporte gerencia outros suportes.
+- Hash Argon2id, CPF cifrado com sodium e índice HMAC; nunca armazenar senhas em texto puro ou publicar chave/credenciais.
+- Pedido de mesa pendente não baixa nem reserva estoque; baixa somente na venda paga, com revalidação transacional.

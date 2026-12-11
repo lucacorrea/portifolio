@@ -1,0 +1,4 @@
+Options -Indexes
+<FilesMatch "^(conexao\.php|.*\.md|.*\.sql)$">
+    Require all denied
+</FilesMatch>

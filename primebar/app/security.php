@@ -1,0 +1,10 @@
+<?php
+declare(strict_types=1);
+function strong_hash(string $password):string{if(!defined('PASSWORD_ARGON2ID'))fail('PHP sem suporte a Argon2id. Consulte o suporte.');return password_hash($password,PASSWORD_ARGON2ID,['memory_cost'=>65536,'time_cost'=>3,'threads'=>1]);}
+function cpf_digits(string $v):string{return preg_replace('/[^0-9]/','',$v);}
+function cpf_valid(string $v):bool{if(!preg_match('/^[0-9]{11}$/D',$v)||preg_match('/^(\d)\1{10}$/D',$v))return false;for($i=9;$i<11;$i++){$s=0;for($j=0;$j<$i;$j++)$s+=(int)$v[$j]*($i+1-$j);if((int)$v[$i]!==((10*$s)%11)%10)return false;}return true;}
+function identity_key(string $purpose):string{global $chave_dados;if(!function_exists('sodium_crypto_secretbox')||!is_string($chave_dados??null)||!preg_match('/^[0-9a-f]{64}$/D',$chave_dados))fail('Configure a chave de dados e a extensão sodium no servidor.');return hash_hkdf('sha256',hex2bin($chave_dados),32,$purpose);}
+function cpf_index(string $cpf):string{return hash_hmac('sha256',$cpf,identity_key('primegest-cpf-index'));}
+function cpf_encrypt(string $cpf):string{$nonce=random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);return base64_encode($nonce.sodium_crypto_secretbox($cpf,$nonce,identity_key('primegest-cpf-encryption')));}
+function cpf_decrypt(string $encoded):string{$raw=base64_decode($encoded,true);if($raw===false||strlen($raw)<40)fail('CPF protegido inválido.');$v=sodium_crypto_secretbox_open(substr($raw,24),substr($raw,0,24),identity_key('primegest-cpf-encryption'));if($v===false)fail('Chave de dados incorreta.');return $v;}
+function save_cpf(PDO $db,int $id,mixed $raw):void{if(!is_string($raw))fail('CPF inválido.');if(trim($raw)==='')return;$cpf=cpf_digits($raw);if(!cpf_valid($cpf))fail('CPF inválido.');$idx=cpf_index($cpf);$old=one($db,'SELECT user_id FROM pb_user_identity WHERE cpf_index=?',[$idx]);if($old&&(int)$old['user_id']!==$id)fail('CPF já cadastrado.');run($db,'DELETE FROM pb_user_identity WHERE user_id=?',[$id]);run($db,'INSERT INTO pb_user_identity(user_id,cpf_index,cpf_encrypted) VALUES(?,?,?)',[$id,$idx,cpf_encrypt($cpf)]);}
