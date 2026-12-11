@@ -1,7 +1,7 @@
-/* V1.30 — cache apenas de arquivos públicos do modo de contingência. */
+/* V1.32 — cache apenas de arquivos públicos do modo de contingência. */
 'use strict';
-const scope=new URL(self.registration.scope),cacheName='primegest-offline-v130:'+scope.pathname;
-const files=['offline.html','assets/offline.css?v=130','assets/offline-store.js?v=130','assets/offline-page.js?v=130','assets/pwa/icon-192.png','assets/pwa/icon-512.png','assets/pwa/icon-maskable-512.png','assets/pwa/apple-touch-icon.png','manifest.webmanifest'];
+const scope=new URL(self.registration.scope),cacheName='primegest-offline-v132:'+scope.pathname;
+const files=['offline.html','assets/offline.css?v=132','assets/offline-store.js?v=132','assets/offline-page.js?v=132','assets/pwa/icon-192.png','assets/pwa/icon-512.png','assets/pwa/icon-maskable-512.png','assets/pwa/apple-touch-icon.png','manifest.webmanifest'];
 const urls=files.map(f=>new URL(f,scope).href);
 self.addEventListener('install',event=>event.waitUntil((async()=>{const c=await caches.open(cacheName);await c.addAll(urls);await self.skipWaiting();})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const key of await caches.keys())if(key.startsWith('primegest-offline-')&&key.endsWith(':'+scope.pathname)&&key!==cacheName)await caches.delete(key);await self.clients.claim();})()));

@@ -1,4 +1,8 @@
-# PrimeGest V1.30 — Prime Bar
+# PrimeGest V1.32 — Prime Bar
+
+## V1.32 — operação local contínua e sincronização automática
+
+Leia **[local/HIBRIDO.md](local/HIBRIDO.md)** antes de configurar. Banco local único gravável, réplica de consulta na Hostinger, status automático de conectividade, worker de sincronização com controle de integridade e tarefa de inicialização ao entrar no Windows. Sem XAMPP/Docker e sem alteração de esquema. A preparação inicial é obrigatória; depois, quedas da WAN não exigem ação dos funcionários. Não há failover entre duas bases graváveis, nem sincronização bidirecional. As seções V1.30/V1.31 abaixo descrevem versões anteriores; o manual V1.32 prevalece.
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, CPF simplificado e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
 
@@ -155,3 +159,7 @@ Teste: `php -d disable_functions=sodium_crypto_secretbox,sodium_crypto_secretbox
 - Estorno transacional de estoque, invalidação do comprovante, histórico e auditoria continuam ativos. O resultado da operação atualiza a modal e o caixa sem recarregar.
 - Comprovante centralizado na modal; impressão continua alinhada à esquerda e com largura térmica configurada (58/80 mm).
 - Nenhuma alteração de SQL ou conexão; preserve o `conexao.php` da hospedagem.
+
+## V1.31 — servidor local portátil (sem XAMPP/Docker)
+
+Consulte [local/LEIA-ME.md](local/LEIA-ME.md). `INICIAR-PRIMEGEST.cmd` prepara e inicia PHP FastCGI, MariaDB e Caddy HTTPS portáteis no Windows. Requer três ZIPs oficiais obtidos uma vez; os binários não são distribuídos nesta entrega. O banco único local permite vendas em dinheiro, comprovantes, retiradas e relatórios sem internet WAN, enquanto os dispositivos estiverem conectados à rede interna. Pagamentos eletrônicos exigem autorização externa. A instalação de hospedagem permanece compatível e não sofre mudança de schema. Não há mesclagem ou sincronização automática com a hospedagem. Não opere simultaneamente nos dois bancos. Backups pelo script `BACKUP-PRIMEGEST.cmd`. A contingência V1.30 continua disponível somente quando o servidor não pode ser alcançado. O Windows e o banco real precisam de homologação.

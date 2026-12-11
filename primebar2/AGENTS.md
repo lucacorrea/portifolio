@@ -43,3 +43,15 @@
 - V1.29: duas vias separadas do mesmo comprovante, Cliente e Caixa, com um Enter por chamada de window.print e foco explícito na próxima ação. Não duplicar venda ou estoque. Comprovante compacto sem reduzir dimensões ópticas do Code 128-C. Nunca afirmar impressão física confirmada pelo navegador. Sem alteração SQL.
 
 - V1.30 substitui a restrição offline da V1.27 por contingência local explícita: catálogo mínimo temporário, pedidos não pagos e revisão online pelo mesmo operador, sem cache de sessão, APIs ou dados pessoais; sem comprovante/retirada offline. Validar turno original e chave idempotente. Toda mensagem de erro deve trazer referência; registrar ocorrências servidor sem credenciais. Bloquear abertura de ambos os caixas sem pelo menos um produto ativo no backend transacional e na UI. Sem migração SQL. Não declarar operação financeira offline integral.
+
+### V1.31 — modo local portátil
+- Não exigir XAMPP ou Docker. Usar PHP FastCGI, MariaDB e Caddy portáteis, com dados privados fora da pasta do código e HTTPS na LAN.
+- Banco local é autoridade única quando em operação local; não habilitar escrita simultânea em hospedagem, não mesclar dumps ou prometer sincronização inexistente.
+- Confirmar vendas e retiradas apenas com transação no banco autoritativo; conservar idempotência, bloqueio de caixa sem produto ativo e referências dos erros.
+- Dinheiro pode ser registrado sem WAN; PIX/cartão requerem confirmação externa (PB-PG-001). PWA de contingência não emite comprovantes definitivos se a LAN cair.
+- Não distribuir credenciais fixas no modo local; gerar no primeiro início; proteger dados, certificados e backups. Não modificar banco existente em nova inicialização. Preservar conexão da hospedagem.
+
+### V1.32 — operação local contínua e réplica
+- Uma única autoridade gravável (local); jamais promover automaticamente a réplica hospedada ou aceitar vendas/retiradas remotas concorrentes. Bloqueio de escrita no PHP inclusive cardápio, com referência PB-SYNC-004.
+- Sincronizar somente snapshots transacionais validados, com TLS, segredo privado, hash de base, revisão monotônica, confirmação idempotente, estado persistido e bloqueio de divergência. Não alterar esquema nem perder dados; limite explícito de tamanho; `pb_login_limits` independente. Proteger informações pessoais, hashes e backups.
+- Início automático após preparação e login Windows, sem XAMPP/Docker. Informar sempre que LAN e PC devem permanecer ligados, autorização externa de PIX/cartão e que homologação real de Windows/MariaDB/Hostinger ainda é necessária. Manual principal: local/HIBRIDO.md.

@@ -1,4 +1,4 @@
-/* PrimeGest V1.30 — instalação PWA. Sem acesso a dados comerciais. */
+/* PrimeGest V1.31 — instalação PWA. Sem acesso a dados comerciais. */
 (() => {
   'use strict';
   let promptEvent = null;
