@@ -1,2 +1,0 @@
-Coloque os tres ZIPs oficiais aqui, com os nomes php.zip, mariadb.zip e caddy.zip.
-Consulte ../LEIA-ME.md. Nao coloque outros arquivos ou dados do banco nesta pasta.

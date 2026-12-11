@@ -1,4 +1,0 @@
-<?php
-// Copie para hybrid.php SOMENTE na hospedagem que será réplica.
-// Gere uma chave aleatória de 64 caracteres hexadecimais; não publique a chave.
-return ['key'=>'SUBSTITUA_POR_CHAVE_HEXADECIMAL_ALEATORIA'];
