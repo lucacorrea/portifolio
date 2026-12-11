@@ -34,3 +34,7 @@
 - Manter o modo navegador como padrão e opção explícita de reimpressão. Não enviar automaticamente duas vezes quando a confirmação do driver falhar.
 - Conector executado no Windows, apenas loopback, origem exata e chave gerada localmente; não publicar chave, abrir porta na rede ou permitir execução arbitrária de comandos. Preferências da fila e bobina no navegador, sem mudanças de banco.
 - Homologar driver, bobina, corte, permissões de rede local e saída física no computador de cada caixa. Testes simulados não comprovam a impressão física.
+
+## V1.21 — descoberta de impressoras
+
+- Listar automaticamente as filas instaladas no Windows na tela de Configurações. Selecionar e sincronizar sem chave manual; exigir autorização local na primeira conexão. A descoberta não devolve chave, a impressão exige chave e origem autorizada. Não salvar configurações de impressão no banco compartilhado. Preservar modo navegador e não executar impressão alternativa automaticamente em caso de falha.

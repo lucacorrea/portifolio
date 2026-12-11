@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][ValidateSet('list','print')][string]$Action)
+﻿param([Parameter(Mandatory=$true)][ValidateSet('list','print','pair')][string]$Action)
 $ErrorActionPreference = 'Stop'
 [Console]::InputEncoding = [System.Text.UTF8Encoding]::new($false)
 [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new($false)
@@ -10,6 +10,14 @@ if ($Action -eq 'list') {
     exit 0
 }
 $job = [Console]::In.ReadToEnd() | ConvertFrom-Json
+if ($Action -eq 'pair') {
+    # Local interactive consent; no token is disclosed before the user accepts.
+    $shell = New-Object -ComObject WScript.Shell
+    $message = "Autorizar o PrimeGest a imprimir neste computador?`n`nSite: $($job.origin)`nImpressora: $($job.printer)`n`nConfirme somente se voce solicitou a sincronizacao no PrimeGest."
+    $answer = $shell.Popup($message, 25, 'PrimeGest - Autorizar impressora', 4 + 32 + 256 + 4096)
+    [Console]::WriteLine((@{approved=($answer -eq 6)} | ConvertTo-Json -Compress))
+    exit 0
+}
 $doc = [System.Drawing.Printing.PrintDocument]::new()
 $font = [System.Drawing.Font]::new('Consolas', 9, [System.Drawing.FontStyle]::Regular)
 try {

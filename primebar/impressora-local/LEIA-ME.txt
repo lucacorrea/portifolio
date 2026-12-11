@@ -6,16 +6,18 @@ PRIMEGEST | CONECTOR LOCAL DE IMPRESSAO (Windows)
 2. Instale Python 3 para Windows (https://www.python.org/downloads/windows/).
 3. Extraia esta pasta no computador do caixa e abra Iniciar-Conector.bat.
    Nao execute os arquivos do conector na Hostinger. Nao precisa abrir portas na rede.
-4. Copie a chave exibida no console. No PrimeGest, Configuracoes > Impressao termica,
-   escolha Conexao direta, cole a chave, clique Buscar impressoras, selecione a fila,
-   a bobina e salve. Clique Testar impressao.
+4. No PrimeGest, abra Configuracoes > Impressao termica. A lista de impressoras
+   e carregada automaticamente. Selecione a impressora e a bobina, clique
+   Sincronizar e salvar. Na primeira vez, confirme Sim na janela do Windows.
+   Nao e necessario digitar nenhuma chave. Clique Testar impressao.
 5. Autorize o acesso a rede local no Chrome/Edge caso o navegador solicite.
    Se o navegador bloquear, use o botao de impressao pelo navegador ou o modo anterior.
 6. Mantenha o conector aberto enquanto operar. Repita em cada computador do caixa.
    A configuracao fica no navegador deste computador, nao no banco. Nao compartilhe a chave.
 
 O conector escuta apenas 127.0.0.1:18765, aceita POST JSON da origem autorizada
-https://lucascorrea.pro com chave local. Para outro dominio, execute no terminal:
+https://lucascorrea.pro. A descoberta lista as filas; o pareamento exige
+consentimento local e a impressao exige chave. Para outro dominio, execute no terminal:
   py -3 conector.py --origin https://seu-dominio.com.br
 Para revogar a chave, feche o conector e execute py -3 conector.py --reset-key.
 A chave fica em %LOCALAPPDATA%\PrimeGest e nao deve ser enviada ao GitHub.

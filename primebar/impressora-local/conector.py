@@ -42,6 +42,9 @@ class WindowsPrinter:
     def print(self, job):
         return self.call('print', job)
 
+    def approve(self, printer, origin):
+        return self.call('pair', {'printer': printer, 'origin': origin}).get('approved') is True
+
 
 def validate_job(d):
     if not isinstance(d, dict) or set(d) != {'printer', 'paper', 'text'}:
@@ -82,7 +85,7 @@ def make_handler(origin, token, backend):
             return (self.headers.get('Origin') == origin and
                     self.headers.get('Host') == f'127.0.0.1:{self.server.server_port}')
         def do_OPTIONS(self):
-            if not self.permitted() or self.path not in ('/printers', '/print') or self.headers.get('Access-Control-Request-Method') != 'POST':
+            if not self.permitted() or self.path not in ('/discover', '/pair', '/printers', '/print') or self.headers.get('Access-Control-Request-Method') != 'POST':
                 self.send_json(403, {'ok': False, 'error': 'Origem não autorizada.'}); return
             self.send_response(204)
             self.send_header('Access-Control-Allow-Origin', origin)
@@ -94,9 +97,11 @@ def make_handler(origin, token, backend):
             self.end_headers()
         def do_POST(self):
             key = self.headers.get('X-PrimeGest-Key', '')
-            if not self.permitted() or not hmac.compare_digest(key.encode('utf-8'), token.encode('utf-8')):
-                self.send_json(403, {'ok': False, 'error': 'Origem ou chave não autorizada.'}); return
-            if self.path not in ('/printers', '/print'):
+            if not self.permitted():
+                self.send_json(403, {'ok': False, 'error': 'Origem não autorizada.'}); return
+            if self.path not in ('/discover', '/pair') and not hmac.compare_digest(key.encode('utf-8'), token.encode('utf-8')):
+                self.send_json(403, {'ok': False, 'error': 'Pareamento não autorizado.', 'code': 'PAIR_REQUIRED'}); return
+            if self.path not in ('/discover', '/pair', '/printers', '/print'):
                 self.send_json(404, {'ok': False, 'error': 'Operação desconhecida.'}); return
             try:
                 size = int(self.headers.get('Content-Length', '0'))
@@ -104,8 +109,14 @@ def make_handler(origin, token, backend):
                     raise ValueError('Formato de requisição inválido.')
                 self.connection.settimeout(5)
                 d = json.loads(self.rfile.read(size))
-                if self.path == '/printers':
+                if self.path in ('/printers', '/discover'):
                     if d != {}: raise ValueError('Consulta inválida.')
+                elif self.path == '/pair':
+                    if not isinstance(d, dict) or set(d) != {'printer'}:
+                        raise ValueError('Pareamento inválido.')
+                    name = d['printer']
+                    if not isinstance(name, str) or not 1 <= len(name) <= 255 or any(ord(c) < 32 for c in name):
+                        raise ValueError('Impressora inválida.')
                 else:
                     validate_job(d)
             except (ValueError, OSError) as exc:
@@ -113,7 +124,19 @@ def make_handler(origin, token, backend):
             if not gate.acquire(blocking=False):
                 self.send_json(409, {'ok': False, 'error': 'Conector ocupado. Confira a operação anterior.'}); return
             try:
-                result = backend.printers() if self.path == '/printers' else backend.print(d)
+                if self.path in ('/printers', '/discover'):
+                    result = backend.printers()
+                    # Discovery is read-only. Never disclose the pairing key.
+                    result = {'printers': result.get('printers', []), 'default': result.get('default', '')}
+                elif self.path == '/pair':
+                    available = backend.printers().get('printers', [])
+                    if d['printer'] not in available:
+                        self.send_json(422, {'ok': False, 'error': 'Impressora não encontrada. Atualize a lista.'}); return
+                    if not backend.approve(d['printer'], origin):
+                        self.send_json(403, {'ok': False, 'error': 'Pareamento não autorizado no Windows. Tente novamente.'}); return
+                    result = {'key': token, 'printer': d['printer']}
+                else:
+                    result = backend.print(d)
                 self.send_json(200, {'ok': True, **result})
             except BridgeError as exc:
                 self.send_json(503, {'ok': False, 'error': str(exc)})
@@ -144,7 +167,7 @@ def main():
     server = ThreadingHTTPServer(('127.0.0.1', PORT), make_handler(args.origin, token, WindowsPrinter()))
     print('\nPrimeGest | Conector de impressao local\n')
     print('Site autorizado:', args.origin)
-    print('Chave de pareamento (copie para Configuracoes do PrimeGest):\n' + token)
+    print('Abra Configuracoes > Impressao termica no PrimeGest. Selecione a impressora e confirme o pareamento no Windows.')
     print('\nMantenha esta janela aberta. Ctrl+C encerra o conector.\n', flush=True)
     try:
         server.serve_forever()
