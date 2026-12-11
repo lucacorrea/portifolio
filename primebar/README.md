@@ -1,9 +1,9 @@
-# PrimeGest — Prime Bar V1.2 (venda antecipada e módulos opcionais)
+# PrimeGest — Prime Bar V1.3 (venda antecipada e módulos opcionais)
 
 Venda paga no caixa Bar ou Boate, comprovante térmico único, retirada de bebidas e estoque compartilhado. Mesas e cardápio online por QR Code são opcionais e iniciam desativados. Não há PWA, delivery ou comanda pós-paga.
 
 ## Instalação
-1. Crie um banco MySQL 8.0+ ou MariaDB 10.6+ (InnoDB), com usuário próprio e senha. Use PHP 8.2+ com PDO, pdo_mysql, sodium e suporte a Argon2id. Use HTTPS em produção.
+1. Crie um banco MySQL 8.0+ ou MariaDB 10.6+ (InnoDB), com usuário próprio e senha. Use PHP 8.2+ com PDO, pdo_mysql, sodium (ou Argon2id nativo para autenticação; sodium é necessário para CPF). Use HTTPS em produção.
 2. Selecione o banco no phpMyAdmin e importe `database/primebar.sql` (também distribuído separadamente). O SQL cria tabelas com prefixo `pb_`, sem apagar as tabelas do protótipo anterior. Não migra dados antigos automaticamente. Para começar limpo, prefira banco separado. Não reimporte como forma de restauração.
 3. O `conexao.php` já está preenchido com o banco, usuário, senha e porta informados para o Prime Bar. O host foi definido como `localhost`; se o painel indicar outro host, altere-o. Não envie este arquivo com credenciais ao GitHub. O PHP usa PDO com consultas parametrizadas.
 4. Envie a estrutura completa e configure o document root do domínio para `public/`. Se não puder, Apache 2.4 com AllowOverride ativo permite acessar a pasta raiz e o index redireciona para `public/`; as regras .htaccess bloqueiam diretórios internos. Em Nginx ou outro servidor, configure explicitamente document root em `public/`, nunca exponha os arquivos internos. O serviço PHP precisa ter acesso de leitura ao conexao.php.
@@ -47,3 +47,10 @@ A chave de 256 bits é gerada automaticamente na primeira operação de CPF, no 
 - Navegação agrupada, ícones, página ativa, menu móvel com fundo e botão fechar, atalhos inferiores, carrinho acessível e login com mostrar/ocultar senha. Atualizações AJAX e permissões existentes preservadas.
 - Testes unitários de chave: execute `php tests/key.php`; os testes unitários gerais geram uma chave se ela não existir, então rode apenas em uma cópia de desenvolvimento. Não use o teste de integração com o banco real: configure banco descartável em conexao.php de uma cópia separada.
 
+
+## Correção V1.3 — PG-01 no login
+Substitua o código completo, preserve `storage/identity.key.php` se existir e mantenha o banco. Não há mudança de schema em relação à V1.2. Faça backup antes da atualização. O conexao.php mantém a configuração anterior. A sessão usa um cookie próprio do PrimeGest, limitado à pasta pública, para não compartilhar sessão com outros sistemas; entre novamente após atualizar.
+- O login agora usa Argon2id nativo quando disponível ou Libsodium com o mesmo algoritmo e custo. A verificação é compatível com os hashes Argon2id já armazenados; não há troca de senhas ou redução de segurança. Se ambos estiverem indisponíveis, AUTH-01 orienta habilitar a extensão.
+- PG-01 indica uma exceção não classificada, não necessariamente erro de conexão. A mensagem agora informa a etapa e uma referência; procure `PrimeGest [referência]` no log PHP da hospedagem. O registro contém classe e localização do erro, sem credenciais, dados pessoais ou consultas.
+- A causa exata da falha na hospedagem não foi confirmada sem acesso ao log. Se persistir, informe a nova mensagem e o trecho do log correspondente (sem senhas).
+- Testes locais: `php tests/unit.php`, `php tests/key.php`, `php tests/auth_compat.php`. O teste de integração MySQL continua pendente na hospedagem.

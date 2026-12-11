@@ -1,6 +1,26 @@
 <?php
 declare(strict_types=1);
-function strong_hash(string $password):string{if(!defined('PASSWORD_ARGON2ID'))fail('PHP sem suporte a Argon2id. Consulte o suporte.');return password_hash($password,PASSWORD_ARGON2ID,['memory_cost'=>65536,'time_cost'=>3,'threads'=>1]);}
+// Argon2id nativo ou Libsodium, sem baixar a proteção das senhas.
+function native_argon2id():bool{return defined('PASSWORD_ARGON2ID') && in_array('argon2id',password_algos(),true);}
+function sodium_argon2id():bool{return function_exists('sodium_crypto_pwhash_str') && function_exists('sodium_crypto_pwhash_str_verify') && function_exists('sodium_crypto_pwhash_str_needs_rehash');}
+function strong_hash(string $password,bool $forceSodium=false):string{
+    if(!$forceSodium && native_argon2id())return password_hash($password,constant('PASSWORD_ARGON2ID'),['memory_cost'=>65536,'time_cost'=>3,'threads'=>1]);
+    if(sodium_argon2id())return sodium_crypto_pwhash_str($password,3,64*1024*1024);
+    throw new RuntimeException('AUTH_ARGON2_UNAVAILABLE');
+}
+function strong_verify(string $password,string $hash,bool $forceSodium=false):bool{
+    if(str_starts_with($hash,'$argon2id$')||str_starts_with($hash,'$argon2i$')){
+        if(!$forceSodium && in_array(str_starts_with($hash,'$argon2id$')?'argon2id':'argon2i',password_algos(),true))return password_verify($password,$hash);
+        if(sodium_argon2id())return sodium_crypto_pwhash_str_verify($hash,$password);
+        throw new RuntimeException('AUTH_ARGON2_UNAVAILABLE');
+    }
+    return password_verify($password,$hash);
+}
+function strong_needs_rehash(string $hash,bool $forceSodium=false):bool{
+    if(!$forceSodium && native_argon2id())return password_needs_rehash($hash,constant('PASSWORD_ARGON2ID'),['memory_cost'=>65536,'time_cost'=>3,'threads'=>1]);
+    if(sodium_argon2id())return !str_starts_with($hash,'$argon2id$')||sodium_crypto_pwhash_str_needs_rehash($hash,3,64*1024*1024);
+    throw new RuntimeException('AUTH_ARGON2_UNAVAILABLE');
+}
 function cpf_digits(string $v):string{return preg_replace('/[^0-9]/','',$v);}
 function cpf_valid(string $v):bool{if(!preg_match('/^[0-9]{11}$/D',$v)||preg_match('/^(\d)\1{10}$/D',$v))return false;for($i=9;$i<11;$i++){$s=0;for($j=0;$j<$i;$j++)$s+=(int)$v[$j]*($i+1-$j);if((int)$v[$i]!==((10*$s)%11)%10)return false;}return true;}
 // Chave aleatória persistente, fora da raiz pública. Nunca faz parte do ZIP.
