@@ -31,3 +31,5 @@
 - V1.19: pesquisa e consulta direta de retirada devem filtrar no servidor por venda PAGA e existência de item com qty > delivered, mantendo o escopo do caixa e o histórico intactos.
 
 - V1.23: impressão exclusivamente via navegador (window.print), sem conector, Python ou PowerShell no caixa. Não prometer enumeração, seleção persistida pelo site ou impressão silenciosa de dispositivos locais. Preferência de bobina por navegador. Preservar comprovantes, reimpressão e validações da venda. Atalhos F2/F4/F6/F7/F8/Enter/F11 nos dois PDVs, sem interferir com leitura de código de barras, modais ou confirmação do pagamento.
+
+- V1.24: leitor em modo teclado HID com sufixo Enter. F2/foco na pesquisa do PDV para leitura exata de barcode, adicionando uma unidade por leitura com estoque, caixa aberto e conexão válidos, sem confirmar venda. Preservar zeros à esquerda, pesquisa manual e atalhos. Comprovantes pagos incluem Code 128-B vetorial com token existente; leitura na retirada consulta o backend e mantém escopo e pendência, sem entregar automaticamente. Nenhuma alteração de esquema nem dependência local. Homologar leitor e impressão físicos.

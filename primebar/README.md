@@ -1,6 +1,13 @@
-# PrimeGest V1.23 — Prime Bar
+# PrimeGest V1.24 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, CPF simplificado e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
+
+## Atualização V1.24 — leitor de código de barras (bip)
+
+- Utilize leitor USB ou Bluetooth no modo teclado HID, configurado para acrescentar Enter (CR) ao fim da leitura. Não é necessário conector local do PrimeGest. No cadastro de produtos, preencha Código de barras com o valor lido, sem retirar zeros à esquerda.
+- No PDV Bar ou Boate, pressione F2 ou clique na pesquisa antes de ler. Cada leitura exata de um produto ativo adiciona uma unidade ao carrinho, respeitando estoque, turno aberto, conexão e operação pendente. O campo é limpo após sucesso. Leituras repetidas somam unidades; códigos desconhecidos não adicionam nem finalizam vendas. A busca por nome e os atalhos de pagamento permanecem. Não aponte o leitor para o campo de dinheiro recebido; use F2 para retornar à pesquisa.
+- O comprovante de venda paga contém Code 128-B vetorial com o token de retirada, checksum e margens de silêncio; permanece legível manualmente. Na retirada, focalize o campo de consulta e leia o código impresso. O Enter consulta diretamente o token completo no servidor e não registra a entrega. Mantém o filtro de comprovantes pendentes e as permissões por caixa. O botão Limpar prepara a próxima consulta.
+- Sem alteração de SQL, sem dependência adicional em produção e sem alteração no conexao.php. Foram aprovadas 139 verificações HTTP/Chromium com PDO simulado; leitor e impressora físicos ainda precisam de homologação.
 
 ## Atualização V1.23 — impressão web e atalhos do PDV
 
