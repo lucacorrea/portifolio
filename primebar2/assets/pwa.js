@@ -1,10 +1,10 @@
-/* PrimeGest V1.31 — instalação PWA. Sem acesso a dados comerciais. */
+/* PrimeGest V1.33 — instalação PWA. Sem acesso a dados comerciais. */
 (() => {
   'use strict';
   let promptEvent = null;
   // Logout invalidates the offline catalog; drafts remain isolated per operator.
-  document.addEventListener('submit',ev=>{if(ev.target.querySelector('input[name=op][value=logout]'))try{PGOffline.disable();}catch{}});
-  if(!document.getElementById('boot'))try{PGOffline.disable();}catch{};
+  document.addEventListener('submit',ev=>{if(!ev.target.querySelector('input[name=op][value=logout]'))return;if(ev.target.dataset.pgLogout==='1')return;ev.preventDefault();const form=ev.target;(async()=>{try{const s=await PGBrowser.read();if(s.orders.some(o=>o.uid===s.owner&&!o.synced)){alert(PGBrowser.ref('Existem vendas offline pendentes. Sincronize antes de sair.'));return;}await PGBrowser.lock();PGOffline.disable();form.dataset.pgLogout='1';form.submit();}catch(e){if(confirm(PGBrowser.ref('Não foi possível consultar o banco local. Sair mesmo assim?'))){form.dataset.pgLogout='1';form.submit();}}})();});
+  if(!document.getElementById('boot')){try{PGOffline.disable();}catch{};PGBrowser.lock().catch(()=>{});}
   const standalone = matchMedia('(display-mode: standalone)');
   const installed = () => standalone.matches || navigator.standalone === true;
   const sections = () => [...document.querySelectorAll('[data-pwa-install]')];

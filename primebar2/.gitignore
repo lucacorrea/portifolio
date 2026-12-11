@@ -2,6 +2,3 @@
 /storage/*
 !/storage/.htaccess
 *.log
-
-/local/pacotes/*.zip
-!/storage/hybrid.php.example

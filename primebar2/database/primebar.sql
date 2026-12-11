@@ -26,3 +26,6 @@ CREATE TABLE IF NOT EXISTS pb_table_order_items (order_id BIGINT UNSIGNED NOT NU
 UPDATE pb_guard SET revision=revision+1 WHERE id=1;
 
 CREATE TABLE IF NOT EXISTS pb_user_identity (user_id BIGINT UNSIGNED PRIMARY KEY, cpf_index CHAR(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL UNIQUE, cpf_encrypted VARCHAR(255) CHARACTER SET ascii NOT NULL, FOREIGN KEY(user_id) REFERENCES pb_users(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Executado automaticamente na primeira preparação offline. Alternativa se CREATE estiver bloqueado.
+CREATE TABLE IF NOT EXISTS pb_offline_stock (shift_id BIGINT UNSIGNED NOT NULL, product_id BIGINT UNSIGNED NOT NULL, user_id BIGINT UNSIGNED NOT NULL, device CHAR(36) CHARACTER SET ascii COLLATE ascii_bin NOT NULL, remaining INT UNSIGNED NOT NULL, price_cents BIGINT UNSIGNED NOT NULL, cost_cents BIGINT UNSIGNED NOT NULL, product_name VARCHAR(120) NOT NULL, PRIMARY KEY(shift_id,product_id), KEY(product_id), FOREIGN KEY(shift_id) REFERENCES pb_shifts(id), FOREIGN KEY(product_id) REFERENCES pb_products(id), FOREIGN KEY(user_id) REFERENCES pb_users(id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

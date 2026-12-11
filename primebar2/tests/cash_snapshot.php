@@ -17,6 +17,7 @@ class CashSnapshotStmt extends PDOStatement {
  public function execute(?array $params=null):bool{
  $p=$params??[];$s=$this->sql;$this->out=[];
  if(str_starts_with($s,'SELECT revision FROM pb_guard'))$this->out=[['revision'=>1]];
+ elseif(str_starts_with($s,'SELECT shift_id FROM pb_offline_stock')){$ex=new PDOException('Tabela não instalada');$ex->errorInfo=['42S02',1146,'missing'];throw $ex;}
  elseif(str_starts_with($s,'SELECT tables_enabled'))$this->out=[['tables_enabled'=>0,'menu_enabled'=>0]];
  elseif(str_starts_with($s,'SELECT COUNT(DISTINCT s.id)')){$this->db->pendingCalls[]=[$s,$p];$this->out=[['n'=>0]];}
  elseif(str_contains($s,'FROM pb_sales s JOIN pb_users u')){
