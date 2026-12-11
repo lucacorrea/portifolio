@@ -13,3 +13,5 @@
 - V1.2: chave CPF aleatória criada automaticamente em storage/identity.key.php, sem chave manual em conexao.php. Preservar storage e backup da chave; migração de CPF antigo via CLI em manutenção. Não publicar ZIP com senha real. Navegação responsiva agrupada, atalhos móveis e diagnóstico de conexão sem revelar credenciais.
 
 - V1.3: autenticação Argon2id compatível com backend nativo ou Libsodium, sem downgrade; diagnóstico de exceção com etapa e referência no log; sessão isolada por cookie próprio. Sem alteração SQL.
+
+- V1.4: DirectoryIndex explícito na raiz e public; redirecionamentos para index.php; manter diretórios internos protegidos, preservar SQL e chave privada.

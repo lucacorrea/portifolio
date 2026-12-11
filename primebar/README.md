@@ -1,4 +1,4 @@
-# PrimeGest — Prime Bar V1.3 (venda antecipada e módulos opcionais)
+# PrimeGest — Prime Bar V1.4 (venda antecipada e módulos opcionais)
 
 Venda paga no caixa Bar ou Boate, comprovante térmico único, retirada de bebidas e estoque compartilhado. Mesas e cardápio online por QR Code são opcionais e iniciam desativados. Não há PWA, delivery ou comanda pós-paga.
 
@@ -6,7 +6,7 @@ Venda paga no caixa Bar ou Boate, comprovante térmico único, retirada de bebid
 1. Crie um banco MySQL 8.0+ ou MariaDB 10.6+ (InnoDB), com usuário próprio e senha. Use PHP 8.2+ com PDO, pdo_mysql, sodium (ou Argon2id nativo para autenticação; sodium é necessário para CPF). Use HTTPS em produção.
 2. Selecione o banco no phpMyAdmin e importe `database/primebar.sql` (também distribuído separadamente). O SQL cria tabelas com prefixo `pb_`, sem apagar as tabelas do protótipo anterior. Não migra dados antigos automaticamente. Para começar limpo, prefira banco separado. Não reimporte como forma de restauração.
 3. O `conexao.php` já está preenchido com o banco, usuário, senha e porta informados para o Prime Bar. O host foi definido como `localhost`; se o painel indicar outro host, altere-o. Não envie este arquivo com credenciais ao GitHub. O PHP usa PDO com consultas parametrizadas.
-4. Envie a estrutura completa e configure o document root do domínio para `public/`. Se não puder, Apache 2.4 com AllowOverride ativo permite acessar a pasta raiz e o index redireciona para `public/`; as regras .htaccess bloqueiam diretórios internos. Em Nginx ou outro servidor, configure explicitamente document root em `public/`, nunca exponha os arquivos internos. O serviço PHP precisa ter acesso de leitura ao conexao.php.
+4. Envie a estrutura completa e configure o document root do domínio para `public/`. Se não puder, Apache 2.4 com AllowOverride ativo permite acessar a pasta raiz e o index redireciona para `public/index.php`; as regras .htaccess bloqueiam diretórios internos. Em Nginx ou outro servidor, configure explicitamente document root em `public/`, nunca exponha os arquivos internos. O serviço PHP precisa ter acesso de leitura ao conexao.php.
 5. Acesse o domínio. Login inicial: `suporte@primegest.local`, senha inicial entregue separadamente na conversa. A troca de senha é obrigatória. Não use credenciais iniciais em ambiente exposto sem trocar imediatamente.
 6. Cadastre usuários: um Caixa vinculado ao Bar, outro à Boate, um Entrega para o balcão de retirada, e, se necessário, Estoque e Admin. Suporte e Admin acessam ambos os caixas e todos os módulos administrativos; somente Suporte administra contas de suporte. O operador do caixa acessa apenas seu caixa.
 7. Cadastre produtos, preços e custos; registre entradas no estoque. Abra cada caixa com o fundo inicial, selecione bebidas e forma de pagamento. Dinheiro calcula troco; PIX/cartão são confirmações manuais, não integração bancária.
@@ -54,3 +54,10 @@ Substitua o código completo, preserve `storage/identity.key.php` se existir e m
 - PG-01 indica uma exceção não classificada, não necessariamente erro de conexão. A mensagem agora informa a etapa e uma referência; procure `PrimeGest [referência]` no log PHP da hospedagem. O registro contém classe e localização do erro, sem credenciais, dados pessoais ou consultas.
 - A causa exata da falha na hospedagem não foi confirmada sem acesso ao log. Se persistir, informe a nova mensagem e o trecho do log correspondente (sem senhas).
 - Testes locais: `php tests/unit.php`, `php tests/key.php`, `php tests/auth_compat.php`. O teste de integração MySQL continua pendente na hospedagem.
+
+## V1.4 — Correção de acesso HTTP 403
+- Atualização somente de arquivos; não importe SQL novamente. Preserve o conexao.php vigente caso tenha alterado credenciais e `storage/identity.key.php` (se existir).
+- Extraia o ZIP diretamente em `public_html/primebar/`, sem criar outra pasta intermediária. Envie também os arquivos ocultos `.htaccess` (raiz e public). Diretórios 755, arquivos comuns 644; arquivos privados podem ter permissões mais restritas desde que o PHP consiga lê-los. Não use 777.
+- `DirectoryIndex index.php` nas duas pastas garante a entrada mesmo se o servidor priorizar index.html. A raiz redireciona explicitamente para public/index.php; login e logout também redirecionam ao arquivo explícito. As proteções dos diretórios internos permanecem.
+- Acesse `/primebar/`, `/primebar/public/` ou diretamente `/primebar/public/index.php`. Se houver 403 também no arquivo direto, confira se o arquivo existe, proprietário/permissões, regras herdadas do public_html e logs de acesso/erro da hospedagem. Não remova as proteções dos diretórios privados. A causa exata do 403 da hospedagem depende desses logs.
+- A atualização não modifica regras comerciais, AJAX, senhas ou esquema SQL.
