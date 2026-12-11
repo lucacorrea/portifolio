@@ -60,3 +60,8 @@
 .table-footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:14px;color:var(--muted);font-size:12px}.table-pages{display:flex;align-items:center;gap:8px}.table-pages button{background:white;border:1px solid var(--line);padding:6px 10px;min-height:36px;font-size:12px}.table-pages button:disabled{opacity:.45}.table-pages [data-table-page]{min-width:48px;text-align:center;font-weight:700;white-space:nowrap;color:var(--dark)}
 @media(max-width:1000px){.pos-grid{grid-template-columns:1fr}.pos-grid>.panel{height:540px}}
 @media(max-width:480px){.pos-grid>.panel{height:540px}.pos-grid .product{padding:10px;min-height:110px}.table-tools{gap:8px}.table-tools label:first-child{flex-basis:150px}.table-tools label:last-child{max-width:115px}.table-tools select{min-width:80px}.table-footer{justify-content:space-between}.table-pages button{min-height:42px}.table-pages button span{display:none}.table-pages button{min-width:42px;font-size:19px}}
+
+/* V1.14 — comprovante centralizado na tela, sem mudar a impressão. */
+@media screen{#dialog .receipt-preview{display:flex;justify-content:center;min-width:0;margin:8px 0 18px}#dialog .receipt-preview .receipt{margin:0 auto;flex:0 1 auto}#dialog .sale-actions{justify-content:center;gap:8px;padding-top:14px;border-top:1px solid var(--line)}#dialog .sale-cancel-note{margin:0 0 14px}#dialog .sale-actions .danger-button:disabled{opacity:.55;cursor:not-allowed}}
+@media screen and (max-width:480px){#dialog .sale-actions button{flex:1 1 100%}}
+@media print{#print .receipt{margin:0!important;display:block;text-align:left}}

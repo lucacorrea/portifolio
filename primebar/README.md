@@ -1,4 +1,4 @@
-# PrimeGest V1.13 — Prime Bar
+# PrimeGest V1.14 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, CPF simplificado e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
 
@@ -78,3 +78,11 @@ Teste: `php -d disable_functions=sodium_crypto_secretbox,sodium_crypto_secretbox
 - Todas as tabelas de consulta têm pesquisa sem distinção de maiúsculas/acentos, seleção de 10/20/50/100 registros, contagem e navegação de páginas. Pesquisa e página são mantidas durante a atualização automática; a página é corrigida caso o número de resultados diminua.
 - A paginação é local sobre os registros entregues pela API e não altera os filtros dos downloads PDF/XLSX. Limites já existentes de registros recentes e relatórios continuam valendo.
 - Sem mudanças de SQL, credenciais ou permissões. Preserve `conexao.php` na hospedagem (arquivo ignorado pelo Git).
+
+## V1.14 — Cancelamento pelos operadores e comprovante
+
+- Clique na venda recente do seu caixa para abrir a modal. Suporte e proprietário podem cancelar nos dois caixas; operadores podem cancelar apenas vendas do caixa ao qual estão vinculados.
+- O cancelamento exige motivo e confirmação da devolução no formulário. A devolução efetiva (dinheiro, PIX ou cartão) é feita manualmente. Não é permitida venda já cancelada, com retirada parcial ou total ou com turno de origem encerrado. Dinheiro exige saldo suficiente.
+- Estorno transacional de estoque, invalidação do comprovante, histórico e auditoria continuam ativos. O resultado da operação atualiza a modal e o caixa sem recarregar.
+- Comprovante centralizado na modal; impressão continua alinhada à esquerda e com largura térmica configurada (58/80 mm).
+- Nenhuma alteração de SQL ou conexão; preserve o `conexao.php` da hospedagem.
