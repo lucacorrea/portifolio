@@ -35,3 +35,5 @@
 - V1.24: leitor em modo teclado HID com sufixo Enter. F2/foco na pesquisa do PDV para leitura exata de barcode, adicionando uma unidade por leitura com estoque, caixa aberto e conexão válidos, sem confirmar venda. Preservar zeros à esquerda, pesquisa manual e atalhos. Comprovantes pagos incluem Code 128-B vetorial com token existente; leitura na retirada consulta o backend e mantém escopo e pendência, sem entregar automaticamente. Nenhuma alteração de esquema nem dependência local. Homologar leitor e impressão físicos.
 
 - V1.25: Code 128-C com token reversível de 20 dígitos, preservar códigos antigos e validação no servidor. Enter com busca vazia finaliza mediante confirmação; busca preenchida continua leitura. PDV fechado sem produtos nem pagamento, com abertura ou recuperação idempotente de venda anterior. Não alterar SQL.
+
+- V1.26: Code 128-C em largura física de 42,29 mm, 25 mm de altura e margens de 12 módulos. Enter após consulta concluída e conferência registra todos os itens pendentes; não acionar durante leitura/consulta ou repetição de tecla. Manter retirada parcial e idempotência. Sem alteração SQL.

@@ -1,6 +1,12 @@
-# PrimeGest V1.25 — Prime Bar
+# PrimeGest V1.26 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, CPF simplificado e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
+
+## Atualização V1.26 — leitura próxima e retirada pelo Enter
+
+- Código de barras Code 128-C com largura física de 42,29 mm, altura de 25 mm, 12 módulos de silêncio em cada lado. Dimensionado para dois pontos por módulo em impressora de 203 dpi, nas bobinas 58 e 80 mm. Token e compatibilidade anteriores preservados. A distância efetiva depende da óptica, contraste, papel e escala de impressão. Imprimir em 100% e testar fisicamente.
+- Na retirada, o sufixo Enter do leitor consulta a venda. Depois de conferir os itens, um novo Enter no campo da consulta registra todas as quantidades pendentes. Há uma pausa de segurança de 300 ms após a consulta, sem repetição por tecla mantida. O botão Registrar retirada mantém a seleção parcial. O servidor valida estado, permissão e quantidades; a tentativa incerta mantém a mesma chave de operação. Nenhuma alteração SQL.
+- Validação V1.26: 153 verificações HTTP/Chromium, 50 decodificações digitais a 203/300 dpi, 29 verificações de consulta, 20 de cancelamento e 21 unitárias. Banco simulado; teste óptico físico e MySQL da hospedagem pendentes.
 
 ## Atualização V1.25 — leitura térmica, Enter e caixa fechado
 
