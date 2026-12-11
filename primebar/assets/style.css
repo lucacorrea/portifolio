@@ -152,3 +152,22 @@ body.pdv-fullscreen .workspace{margin-left:0;padding-bottom:0}body.pdv-fullscree
 
 /* V1.27 — instalação PWA, sem alterar o fluxo comercial. */
 .pwa-install{margin-top:16px}.pwa-install[hidden],.pwa-install-help[hidden]{display:none!important}.pwa-install-button{width:100%;display:flex;gap:12px;align-items:center;text-align:left;padding:12px 14px;border:1px solid #e5d7bf;border-radius:10px;background:#faf6ee;color:#664719;min-height:52px}.pwa-install-button svg{width:26px;height:26px;flex:none}.pwa-install-button strong,.pwa-install-button small{display:block}.pwa-install-button small{font-size:12px;color:#78664b;margin-top:3px}.pwa-install-help{font-size:13px;color:var(--muted);line-height:1.55;background:#f5f7fa;border:1px solid var(--line);padding:12px 14px;border-radius:10px;margin-top:8px}.account-body .pwa-install{margin:10px 0 14px}@media print{.pwa-install{display:none!important}}
+
+/* V1.29 — comprovante compacto e duas impressões independentes. */
+.receipt-sale{font-size:11px;line-height:1.16;padding:2mm}
+.receipt-sale h2,.receipt-sale h3{margin:0 0 2px;line-height:1.12}
+.receipt-sale h2{font-size:16px}.receipt-sale h3{font-size:11px}
+.receipt-sale p{margin:2px 0;line-height:1.16}
+.receipt-sale hr{margin:3px 0}
+.receipt-sale .receipt-copy-label{font-size:11px;font-weight:700;margin:2px 0}
+.receipt-sale .receipt-item{margin:2px 0;break-inside:avoid}
+.receipt-sale .receipt-item .row{display:flex;justify-content:space-between;align-items:flex-start;gap:4px}
+.receipt-sale .receipt-item .row span{min-width:0;overflow-wrap:anywhere}
+.receipt-sale .receipt-item .row b{white-space:nowrap;flex:none}
+.receipt-sale .receipt-item small{font-size:10px;line-height:1.05}
+.receipt-sale .receipt-total{font-size:12px}
+.receipt-sale .token{font-size:12px;letter-spacing:0}
+/* Preservar dimensões físicas e margens ópticas do Code 128-C da V1.26. */
+.receipt-sale .receipt-barcode,.receipt-sale[style*="58mm"] .receipt-barcode{margin:1mm auto;width:42.29mm;max-width:100%;height:25mm}
+.receipt-print-hint{margin:8px 0;font-size:13px}
+@media print{#print .receipt-sale{padding:1mm 2mm;max-width:100%;font-size:11px}#print .receipt-sale h3{font-size:11px}#print .receipt-sale .receipt-copy-label{margin:2px 0}}

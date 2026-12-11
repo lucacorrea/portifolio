@@ -39,3 +39,5 @@
 - V1.26: Code 128-C em largura física de 42,29 mm, 25 mm de altura e margens de 12 módulos. Enter após consulta concluída e conferência registra todos os itens pendentes; não acionar durante leitura/consulta ou repetição de tecla. Manter retirada parcial e idempotência. Sem alteração SQL.
 
 - V1.27: PWA instalável com manifesto e ícones locais, escopo relativo, botão de instalação no login/Minha conta e instruções Safari. Preservar operação online, não armazenar HTML autenticado, APIs, credenciais ou dados comerciais no service worker e não implementar fila offline. Não recarregar automaticamente durante operações. Sem migração SQL.
+
+- V1.29: duas vias separadas do mesmo comprovante, Cliente e Caixa, com um Enter por chamada de window.print e foco explícito na próxima ação. Não duplicar venda ou estoque. Comprovante compacto sem reduzir dimensões ópticas do Code 128-C. Nunca afirmar impressão física confirmada pelo navegador. Sem alteração SQL.

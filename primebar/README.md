@@ -1,6 +1,11 @@
-# PrimeGest V1.27 — Prime Bar
+# PrimeGest V1.29 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, CPF simplificado e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
+
+## Atualização V1.29 — duas vias separadas e compactas
+
+- Ao concluir a venda (ou consultar o histórico), o comprovante abre com foco no botão de impressão. Primeiro Enter solicita **1ª via · Cliente**; após sair da janela de impressão, o próximo Enter solicita **2ª via · Caixa**. Cada chamada contém apenas uma via. A confirmação nativa de cada impressão continua dependendo do navegador; não é possível detectar se o papel saiu ou se o diálogo foi cancelado. Use uma cópia por impressão.
+- Ambas as vias preservam o mesmo token, venda e código de barras. Reimpressão disponível sem nova venda. A altura foi reduzida por espaçamento, agrupamento dos dados e linhas de itens mais compactas, preservando largura e altura ópticas do Code 128-C da V1.26. Corte e margens finais dependem do driver da impressora. Não há migração SQL. QR e teste de impressão permanecem independentes.
 
 ## Atualização V1.27 — aplicativo instalável (PWA)
 
