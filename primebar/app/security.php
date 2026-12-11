@@ -22,34 +22,28 @@ function strong_needs_rehash(string $hash,bool $forceSodium=false):bool{
     throw new RuntimeException('AUTH_ARGON2_UNAVAILABLE');
 }
 function cpf_digits(string $v):string{return preg_replace('/[^0-9]/','',$v);}
-function cpf_valid(string $v):bool{if(!preg_match('/^[0-9]{11}$/D',$v)||preg_match('/^(\d)\1{10}$/D',$v))return false;for($i=9;$i<11;$i++){$s=0;for($j=0;$j<$i;$j++)$s+=(int)$v[$j]*($i+1-$j);if((int)$v[$i]!==((10*$s)%11)%10)return false;}return true;}
-// Chave aleatória persistente, fora da raiz pública. Nunca faz parte do ZIP.
-function identity_master(?string $path=null,bool $migration=false):string {
-    $path??=__DIR__.'/../storage/identity.key.php';
-    if(!function_exists('sodium_crypto_secretbox'))fail('Ative a extensão sodium no PHP para utilizar CPF.');
-    $oldMask=umask(0077);
-    try {
-        $lock=@fopen($path.'.lock','c');
-        if(!$lock)fail('Permita ao PHP gravar na pasta storage para proteger o CPF.');
-        try {
-            if(!flock($lock,LOCK_EX))fail('Não foi possível bloquear o arquivo de proteção do CPF.');
-            if(!is_file($path)){
-                global $pdo;
-                if(!$migration && $pdo instanceof PDO && (int)$pdo->query('SELECT COUNT(*) FROM pb_user_identity')->fetchColumn()>0)fail('Há CPFs protegidos com a chave anterior. Entre por e-mail e solicite a migração ao suporte.');
-                $secret=bin2hex(random_bytes(32));
-                $data="<?php return '".$secret."';\n";
-                $tmp=$path.'.'.bin2hex(random_bytes(8)).'.tmp.php';
-                if(@file_put_contents($tmp,$data,LOCK_EX)!==strlen($data)||!@rename($tmp,$path)){@unlink($tmp);fail('Não foi possível gravar a proteção do CPF na pasta storage.');}
-                @chmod($path,0600);
-            }
-            $data=@file_get_contents($path);
-            if(!is_string($data)||!preg_match("/^<\?php return '([0-9a-f]{64})';\s*$/D",$data,$m))fail('Arquivo de proteção do CPF inválido. Restaure o backup da chave.');
-            return hex2bin($m[1]);
-        } finally {flock($lock,LOCK_UN);fclose($lock);}
-    } finally {umask($oldMask);}
+// CPF é um identificador de acesso: qualquer sequência de onze dígitos.
+function cpf_valid(string $v):bool{return preg_match('/^[0-9]{11}$/D',$v)===1;}
+// O índice mantém a coluna UNIQUE existente, sem exigir extensão ou chave externa.
+function cpf_index(string $cpf):string{return hash('sha256','primegest-cpf-v112:'.$cpf);}
+// Compatibilidade somente de leitura com índices anteriores: HMAC não depende de Sodium.
+function cpf_legacy_index(string $cpf):?string{
+    $path=__DIR__.'/../storage/identity.key.php';
+    $data=@file_get_contents($path);
+    if(!is_string($data)||!preg_match("/^<\\?php return '([0-9a-f]{64})';\\s*$/D",$data,$m))return null;
+    return hash_hmac('sha256',$cpf,hash_hkdf('sha256',hex2bin($m[1]),32,'primegest-cpf-index'));
 }
-function identity_key(string $purpose):string {return hash_hkdf('sha256',identity_master(),32,$purpose);}
-function cpf_index(string $cpf):string{return hash_hmac('sha256',$cpf,identity_key('primegest-cpf-index'));}
-function cpf_encrypt(string $cpf):string{$nonce=random_bytes(SODIUM_CRYPTO_SECRETBOX_NONCEBYTES);return base64_encode($nonce.sodium_crypto_secretbox($cpf,$nonce,identity_key('primegest-cpf-encryption')));}
-function cpf_decrypt(string $encoded):string{$raw=base64_decode($encoded,true);if($raw===false||strlen($raw)<40)fail('CPF protegido inválido.');$v=sodium_crypto_secretbox_open(substr($raw,24),substr($raw,0,24),identity_key('primegest-cpf-encryption'));if($v===false)fail('Chave de dados incorreta.');return $v;}
-function save_cpf(PDO $db,int $id,mixed $raw):void{if(!is_string($raw))fail('CPF inválido.');if(trim($raw)==='')return;$cpf=cpf_digits($raw);if(!cpf_valid($cpf))fail('CPF inválido.');$idx=cpf_index($cpf);$old=one($db,'SELECT user_id FROM pb_user_identity WHERE cpf_index=?',[$idx]);if($old&&(int)$old['user_id']!==$id)fail('CPF já cadastrado.');run($db,'DELETE FROM pb_user_identity WHERE user_id=?',[$id]);run($db,'INSERT INTO pb_user_identity(user_id,cpf_index,cpf_encrypted) VALUES(?,?,?)',[$id,$idx,cpf_encrypt($cpf)]);}
+function cpf_indices(string $cpf):array{$current=cpf_index($cpf);return [$current,cpf_legacy_index($cpf)??$current];}
+function save_cpf(PDO $db,int $id,mixed $raw):void{
+    if(!is_string($raw))fail('CPF inválido.');
+    if(trim($raw)==='')return;
+    $cpf=cpf_digits($raw);
+    if(!cpf_valid($cpf))fail('Informe os 11 números do CPF.');
+    $indices=cpf_indices($cpf);
+    foreach(rows($db,'SELECT user_id FROM pb_user_identity WHERE cpf_index IN (?,?)',$indices) as $old){
+        if((int)$old['user_id']!==$id)fail('CPF já cadastrado.');
+    }
+    // Reutiliza a coluna histórica cpf_encrypted, agora com os 11 dígitos em texto puro.
+    run($db,'DELETE FROM pb_user_identity WHERE user_id=?',[$id]);
+    run($db,'INSERT INTO pb_user_identity(user_id,cpf_index,cpf_encrypted) VALUES(?,?,?)',[$id,$indices[0],$cpf]);
+}

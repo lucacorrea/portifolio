@@ -1,10 +1,10 @@
-# PrimeGest V1.11 — Prime Bar
+# PrimeGest V1.12 — Prime Bar
 
-Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, criptografia de CPF e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
+Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, CPF simplificado e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
 
-## Atualização V1.11 — relatórios
+## Atualização V1.12 — relatórios
 
-Tela de relatórios redesenhada, com filtros por tipo, período e caixa, indicadores, cabeçalho Prime Bar / PrimeGest e tabelas responsivas. As seções usam o mesmo modelo gerado no PHP para a tela, download real PDF (A4 paisagem) e Excel (.xlsx OOXML). Os arquivos têm identificação, data, responsável, filtros, fonte e detalhes. No Excel: abas Indicadores, Estoque, Movimentações, Vendas, Pagamentos e Fechamentos conforme o tipo de relatório e as permissões do usuário, bordas, valores numéricos, filtros e cabeçalho congelado. Sem dependência de Composer, ZipArchive, serviços externos ou novas extensões; iconv melhora a representação de acentos no PDF. O PDF tem cabeçalho repetido e páginas numeradas. Imprimir continua disponível. Os downloads consultam novamente o servidor para obter os dados mais recentes com os filtros aplicados; alterações ocorridas depois da última atualização da tela podem aparecer no arquivo.
+Central de relatórios com abas Visão geral, Estoque, Vendas e Fechamentos, filtros de período e caixa, até quatro indicadores principais e uma tabela de detalhes por vez. O cabeçalho institucional permanece nos arquivos exportados. As seções usam o mesmo modelo gerado no PHP para a tela, download real PDF (A4 paisagem) e Excel (.xlsx OOXML). Os arquivos têm identificação, data, responsável, filtros, fonte e detalhes. No Excel: abas Indicadores, Estoque, Movimentações, Vendas, Pagamentos e Fechamentos conforme o tipo de relatório e as permissões do usuário, bordas, valores numéricos, filtros e cabeçalho congelado. Sem dependência de Composer, ZipArchive, serviços externos ou novas extensões; iconv melhora a representação de acentos no PDF. O PDF tem cabeçalho repetido e páginas numeradas. A impressão gerencial direta foi removida da tela; Baixar PDF e Exportar Excel continuam disponíveis. A impressão de comprovantes de venda permanece. Os downloads consultam novamente o servidor para obter os dados mais recentes com os filtros aplicados; alterações ocorridas depois da última atualização da tela podem aparecer no arquivo.
 
 A consulta mantém o limite original de 1.000 registros por seção de detalhes, com aviso explícito na tela e nos arquivos quando o limite é atingido. Reduza o período para conferir todos os registros. O estoque continua compartilhado entre os caixas; os saldos são atuais, não históricos. O filtro de caixa se aplica a vendas, pagamentos e turnos. O PDF e o XLSX respeitam a mesma autorização do relatório HTTP. Nenhum SQL ou configuração de conexão foi alterado.
 
@@ -21,14 +21,14 @@ Se a implantação é via GitHub/VS Code, sincronize os arquivos versionados. Pr
 1. Faça backup dos arquivos e do banco. Se existir, guarde `storage/identity.key.php` (chave de CPFs já cadastrados). Não perca essa chave.
 2. No hPanel, abra `public_html/primebar`. Envie o ZIP diretamente pelo gerenciador de arquivos e extraia **dentro dessa pasta**, sem criar uma subpasta extra. Substitua os arquivos anteriores. Evite deixar o ZIP ou backups no diretório público.
 3. Confira no próprio gerenciador da Hostinger que `conexao.php` está visível ao lado de `index.php`. Se não estiver, envie esse arquivo diretamente, separado do ZIP. Ele já está configurado para o banco informado. Não use FTP/Git que ignore o arquivo privado (ele consta em `.gitignore` para impedir a publicação acidental de credenciais).
-4. Preserve/restaure a chave `storage/identity.key.php` se havia CPFs registrados. Ela não é distribuída no ZIP; o sistema cria a chave automaticamente somente quando necessário. Não altere credenciais se já foram atualizadas na hospedagem.
+4. Preserve/restaure a chave `storage/identity.key.php` se havia CPFs registrados. Ela não é distribuída no ZIP. A chave é opcional e usada somente para reconhecer índices de CPFs antigos. Não altere credenciais se já foram atualizadas na hospedagem.
 5. Acesse `https://lucascorrea.pro/primebar/`. Os links antigos `/primebar/public/index.php` e `/primebar/public/menu.php?t=...` redirecionam para as novas entradas.
 
 **Não importe SQL novamente.** O arquivo `database/primebar.sql` é uma cópia exata do SQL anterior, mantida apenas como referência/instalação em banco vazio; `database/migration_mesas.sql` é a migração histórica, não executar em banco atualizado. O sistema não cria, altera ou exclui tabelas durante a execução. Se o banco tiver somente a versão V1.0, será necessário verificar a migração histórica antes de ativar funcionalidades V1.1; a entrega pressupõe o SQL V1.1 ou posterior já aplicado.
 
 ## Requisitos
 
-PHP 8.2+ com PDO MySQL habilitado, Argon2id nativo ou sodium (sodium necessário para CPF), MySQL/MariaDB compatível com a estrutura atual, HTTPS. A pasta `storage` precisa ser gravável pelo PHP quando CPF for utilizado. Apache/LiteSpeed deve respeitar `.htaccess` para negar acesso a arquivos internos. Não publique `conexao.php` no GitHub. A conexão usa diretamente o PDO do arquivo e não depende de `.env`, instalador ou chave manual. O fuso de horário é UTC−04:00, usado em Coari/AM.
+PHP 8.2+ com PDO MySQL habilitado, Argon2id nativo ou sodium (para verificação de senhas Argon2id existentes; CPF não exige sodium), MySQL/MariaDB compatível com a estrutura atual, HTTPS. O CPF novo não precisa de arquivo de chave nem de permissão de escrita em storage. Apache/LiteSpeed deve respeitar `.htaccess` para negar acesso a arquivos internos. Não publique `conexao.php` no GitHub. A conexão usa diretamente o PDO do arquivo e não depende de `.env`, instalador ou chave manual. O fuso de horário é UTC−04:00, usado em Coari/AM.
 
 ## Acesso
 
@@ -62,6 +62,12 @@ Caso o `conexao.php` esteja ausente, o sistema informa especificamente esse prob
 
 - Login (e-mail ou CPF), Meu CPF e cadastro/edição de usuários: formatação progressiva `000.000.000-00`. E-mails permanecem livres de máscara.
 - Campos exclusivos de CPF usam teclado numérico e limitam a entrada a 11 dígitos. A pontuação é apenas visual; FormData envia os dígitos, inclusive nas modais AJAX.
-- PHP continua normalizando e validando os dígitos verificadores antes de calcular o índice HMAC e criptografar o CPF. Não há armazenamento em texto puro ou alteração de esquema. `12345678900` é um exemplo de formato, mas não é um CPF válido.
+- PHP normaliza e exige somente 11 dígitos, sem cálculo de dígitos verificadores. CPF novo é salvo em texto puro, na coluna histórica `cpf_encrypted`, com índice SHA-256 único; não é necessário Sodium, chave ou alteração de esquema. `12345678900` e sequências repetidas são aceitos. Não é validação de identidade oficial.
 - Testes: `python tests/cpf_mask.py` (25 verificações Chromium); `python tests/http_browser.py` (45 verificações HTTP/Chromium com banco e operações simulados); `php tests/unit.php` (20) e `php tests/auth_compat.php` (9). MySQL real não testado nesta atualização.
 - Atualização pelo Git: manter o `conexao.php` e a chave privada na hospedagem. O `.gitignore` não deve ser alterado para enviar credenciais.
+
+## CPF simplificado — V1.12
+
+O cadastro e login por CPF não exigem Sodium nem arquivo de chave. A senha continua obrigatória e protegida por hash Argon2id. CPFs novos são armazenados em texto puro (dado pessoal: restrinja acesso ao banco e aos backups). Não há validação perante a Receita Federal. Duplicidades continuam bloqueadas para evitar ambiguidade no login. Se a chave antiga existir, o sistema também consulta o índice HMAC anterior, sem Sodium. CPFs antigos não são modificados automaticamente; se a chave antiga foi perdida, entre por e-mail e recadastre os CPFs antes de usar esse identificador para login. Sem a chave antiga, não é possível detectar se um CPF antigo criptografado corresponde a um novo.
+
+Teste: `php -d disable_functions=sodium_crypto_secretbox,sodium_crypto_secretbox_open,sodium_crypto_pwhash_str,sodium_crypto_pwhash_str_verify,sodium_crypto_pwhash_str_needs_rehash tests/cpf_simple.php` com Argon2id nativo. Banco simulado.
