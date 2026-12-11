@@ -1,6 +1,13 @@
-# PrimeGest V1.24 — Prime Bar
+# PrimeGest V1.25 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, CPF simplificado e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
+
+## Atualização V1.25 — leitura térmica, Enter e caixa fechado
+
+- O Code 128-C converte o token hexadecimal de 16 caracteres em 20 dígitos decimais (BigInt, reversível), reduzindo a largura de 231 para 165 módulos com margens de silêncio. Barras de 22 mm de altura, largura máxima de 48 mm na bobina de 58 mm e 66 mm na de 80 mm. A retirada converte a leitura numérica de volta ao token existente; o código hexadecimal impresso e comprovantes anteriores continuam válidos. Não há mudança de banco. Testar impressão agora inclui código de barras demonstrativo. Use escala de 100%, bobina correta e sem cabeçalhos/rodapés do navegador. Homologar leitura física.
+- Enter com pesquisa vazia inicia a confirmação da venda; com texto preenchido mantém leitura exata de produto, sem finalizar. O leitor deve usar modo HID com um único sufixo Enter. Caixa fechado: PDV exibe somente aviso e abertura de caixa, sem produtos ou pagamento. Atualiza automaticamente ao abrir/fechar. Se houver venda previamente enviada com resposta incerta, oferece apenas consulta da operação pendente com a mesma chave idempotente, não uma nova venda.
+
+- Validação V1.25: 149 verificações HTTP/Chromium, 50 decodificações ópticas digitais Code 128-C a 203 dpi, 29 verificações de consulta, 20 de cancelamento e 21 unitárias. PDO simulado; hardware e MySQL real não homologados. O teste opcional `tests/barcode_decode.py` usa Node, CairoSVG, Pillow e ZBar apenas no ambiente de desenvolvimento, não na hospedagem.
 
 ## Atualização V1.24 — leitor de código de barras (bip)
 

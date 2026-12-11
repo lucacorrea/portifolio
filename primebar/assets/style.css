@@ -137,3 +137,10 @@ body.pdv-fullscreen .workspace{margin-left:0;padding-bottom:0}body.pdv-fullscree
 .scan-hint{display:block;font-size:11px;color:var(--muted);margin:0 0 8px;line-height:1.3}
 .receipt .receipt-barcode{display:block;width:100%;max-width:68mm;height:15mm;margin:2mm auto 1mm;background:#fff;break-inside:avoid}
 @media print{.receipt .receipt-barcode{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+
+/* V1.25 — comprovante térmico compacto e PDV bloqueado sem turno. */
+.receipt .receipt-barcode{width:100%;max-width:66mm;height:22mm;margin:2mm auto;background:#fff;break-inside:avoid}
+.receipt[style*="58mm"] .receipt-barcode{max-width:48mm}
+.pdv-closed{width:100%;min-height:300px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:32px 20px}
+.pdv-closed-icon{display:grid;place-items:center;width:64px;height:64px;border-radius:18px;background:#f4e7ce;color:#896328}.pdv-closed-icon svg{width:32px;height:32px}.pdv-closed h2,.pdv-closed p{margin:0}.pdv-closed p{max-width:530px}.pdv-closed .primary{min-width:170px;margin-top:6px}
+@media(max-width:600px){.pdv-closed{min-height:270px;padding:24px 16px}.pdv-closed .primary{width:100%}}
