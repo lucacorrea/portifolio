@@ -1,0 +1,3 @@
+# Entrada padrão da aplicação; não permite listar diretórios.
+DirectoryIndex index.php
+Options -Indexes
