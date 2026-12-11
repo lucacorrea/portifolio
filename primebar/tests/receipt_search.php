@@ -31,12 +31,13 @@ foreach([['role'=>'ESTOQUE'],['role'=>'CAIXA','station_id'=>null]] as $denied){t
 foreach(['%','a\' OR 1=1','#ABC',str_repeat('A',41),['22']] as $bad){try{receipt_search($db,$u,$bad);throw new RuntimeException('entrada aceita');}catch(Rule $e){check(true,'entrada inválida rejeitada');}}
 $previous=count($db->queries);check(receipt_search($db,$u,'')['matches']===[]&&count($db->queries)===$previous,'consulta vazia não acessa banco');
 check(count($db->queries)===4,'entradas rejeitadas não executaram SQL');
+foreach($db->queries as [$sql,$args])check(str_contains($sql,"s.status='PAGA' AND EXISTS (SELECT 1 FROM pb_sale_items i WHERE i.sale_id=s.id AND i.qty>i.delivered)"),'pesquisa filtra vendas pagas com saldo a entregar');
 foreach([1,2] as $st){
  $operator=['role'=>'CAIXA','station_id'=>$st];receipt_search($db,$operator,'22');[$sql,$args]=end($db->queries);
  check(str_contains($sql,'WHERE (CAST(s.id AS CHAR) LIKE ? OR s.token LIKE ?) AND s.station_id=?')&&$args===['22%','%22%',$st,'22','22'],'pesquisa restrita ao caixa '.$st);
  can_deliver($operator,['station_id'=>$st]);check(true,'retirada própria autorizada');
  try{can_deliver($operator,['station_id'=>3-$st]);throw new RuntimeException('escopo ignorado');}catch(Rule $e){check($e->getMessage()==='Comprovante de outro caixa.','retirada de outro caixa bloqueada');}
- $db->result=[];try{receipt_lookup($db,$operator,'AABBCCDDEEFF1122');throw new RuntimeException('consulta deveria falhar');}catch(Rule $e){[$sql,$args]=end($db->queries);check(str_contains($sql,'WHERE token=? AND station_id=?')&&$args===['AABBCCDDEEFF1122',$st],'consulta direta restrita ao caixa '.$st);}
+ $db->result=[];try{receipt_lookup($db,$operator,'AABBCCDDEEFF1122');throw new RuntimeException('consulta deveria falhar');}catch(Rule $e){[$sql,$args]=end($db->queries);check(str_contains($sql,'WHERE s.token=? AND s.station_id=?')&&str_contains($sql,"s.status='PAGA' AND EXISTS")&&str_contains($sql,'i.qty>i.delivered')&&$args===['AABBCCDDEEFF1122',$st]&&$e->getMessage()==='Nenhum comprovante pendente encontrado.','consulta direta restrita ao caixa '.$st);}
 }
 foreach(['SUPORTE','ADMIN','ENTREGA'] as $role){check(delivery_station(['role'=>$role])===null,'acesso a ambos os caixas: '.$role);}
 

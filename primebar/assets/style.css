@@ -125,3 +125,7 @@ body.pdv-fullscreen #sidebar,body.pdv-fullscreen #overlay,body.pdv-fullscreen #b
 body.pdv-fullscreen .workspace{margin-left:0;padding-bottom:0}body.pdv-fullscreen .main{max-width:none;width:100%}
 @media screen and (min-width:1001px){body.pdv-fullscreen .pdv-workbench{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}body.pdv-fullscreen .pdv-workbench>.panel{height:max(500px,calc(100dvh - 270px))}}
 @media(max-width:600px){.cash-heading-actions{justify-content:flex-start}.pdv-fullscreen-toggle kbd{display:none}}
+
+/* V1.18 — limpar consulta de comprovante sem alterar registros. */
+.receipt-search-actions{display:flex;align-items:stretch;gap:8px;flex:none}.receipt-clear{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;color:#53606e}.receipt-clear svg{width:17px;height:17px;flex:none}.receipt-clear:hover{background:#f4f5f7}.receipt-search-line input{height:100%}@media(max-width:760px){.receipt-search-line{flex-wrap:wrap}.receipt-search-input{flex-basis:100%}.receipt-search-actions{width:100%}.receipt-search-actions button[type=submit]{flex:1;min-width:0}.receipt-clear{flex:0 0 auto}}
+@media(max-width:600px){.receipt-search-input{flex-basis:auto}}

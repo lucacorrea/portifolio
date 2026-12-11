@@ -29,18 +29,20 @@ function receipt_search(PDO $db,array $u,mixed $raw):array{
     if(!$idOnly){$filters[]='s.token LIKE ?';$params[]='%'.$q.'%';}
     $where=implode(' OR ',$filters);
     $scope=$st!==null?' AND s.station_id=?':'';if($st!==null)$params[]=$st;
-    $matches=rows($db,"SELECT s.id,s.token,s.station_id,s.status,s.created_at,s.total_cents,(SELECT COALESCE(SUM(i.qty-i.delivered),0) FROM pb_sale_items i WHERE i.sale_id=s.id) pending FROM pb_sales s WHERE ($where)$scope ORDER BY CASE WHEN s.token=? THEN 0 WHEN CAST(s.id AS CHAR)=? THEN 1 ELSE 2 END,s.id DESC LIMIT 16",[...$params,$idOnly?'':$q,$id]);
+    $matches=rows($db,"SELECT s.id,s.token,s.station_id,s.status,s.created_at,s.total_cents,(SELECT COALESCE(SUM(i.qty-i.delivered),0) FROM pb_sale_items i WHERE i.sale_id=s.id) pending FROM pb_sales s WHERE ($where)$scope AND s.status='PAGA' AND EXISTS (SELECT 1 FROM pb_sale_items i WHERE i.sale_id=s.id AND i.qty>i.delivered) ORDER BY CASE WHEN s.token=? THEN 0 WHEN CAST(s.id AS CHAR)=? THEN 1 ELSE 2 END,s.id DESC LIMIT 16",[...$params,$idOnly?'':$q,$id]);
     return ['matches'=>array_slice($matches,0,15),'more'=>count($matches)>15];
 }
 
-/** Consulta por código completo, com o mesmo escopo da busca e da retirada. */
+/** Consulta por código completo: somente vendas pagas com itens ainda a entregar. */
 function receipt_lookup(PDO $db,array $u,mixed $raw):array{
     $st=delivery_station($u);
     if(!is_string($raw))fail('Código inválido.');
     $token=strtoupper(preg_replace('/[^a-fA-F0-9]/','',$raw));
     if(strlen($token)!==16)fail('Informe o código completo do comprovante.');
-    $s=one($db,'SELECT id,station_id FROM pb_sales WHERE token=?'.($st!==null?' AND station_id=?':''),$st!==null?[$token,$st]:[$token]);
-    if(!$s)fail('Comprovante não encontrado.');
+    $s=one($db,"SELECT s.id,s.station_id FROM pb_sales s WHERE s.token=?".($st!==null?' AND s.station_id=?':'')." AND s.status='PAGA' AND EXISTS (SELECT 1 FROM pb_sale_items i WHERE i.sale_id=s.id AND i.qty>i.delivered)",$st!==null?[$token,$st]:[$token]);
+    if(!$s)fail('Nenhum comprovante pendente encontrado.');
     can_deliver($u,$s);
-    return sale($db,(int)$s['id']);
+    $sale=sale($db,(int)$s['id']);
+    if($sale['status']!=='PAGA'||!array_filter($sale['items'],fn($i)=>(int)$i['qty']>(int)$i['delivered']))fail('Nenhum comprovante pendente encontrado.');
+    return $sale;
 }

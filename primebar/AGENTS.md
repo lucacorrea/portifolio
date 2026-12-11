@@ -25,3 +25,7 @@
 - V1.16: retirada com pesquisa parcial no banco e seleção explícita de comprovante; preservar autorização de entrega, validação de retirada e proteção contra respostas antigas. Ícones locais nas quatro formas de pagamento dos dois PDVs. Sem alteração de esquema.
 
 - V1.17: F11 e botão de tela cheia apenas nos PDVs; restaurar navegação ao sair, preservar carrinho e modais. Operador CAIXA pode consultar, pesquisar e registrar retiradas somente de seu caixa; suporte, administrador e ENTREGA podem operar ambos. Validar escopo no backend também na contagem de pendências.
+
+- V1.18: botão Limpar na retirada reinicia somente a consulta visual, cancela sugestões e invalida respostas antigas. Preservar a confirmação de operações pendentes e devolver o foco ao campo.
+
+- V1.19: pesquisa e consulta direta de retirada devem filtrar no servidor por venda PAGA e existência de item com qty > delivered, mantendo o escopo do caixa e o histórico intactos.

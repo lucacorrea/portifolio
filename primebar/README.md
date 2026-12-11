@@ -1,6 +1,14 @@
-# PrimeGest V1.17 — Prime Bar
+# PrimeGest V1.19 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, CPF simplificado e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
+
+## Atualização V1.19 — somente comprovantes pendentes
+
+A pesquisa por venda e por código, inclusive consulta direta por código completo, retorna exclusivamente vendas pagas com pelo menos um item ainda a entregar. Retiradas parciais permanecem pesquisáveis; vendas canceladas e totalmente retiradas ficam fora da consulta de retirada, sem excluir histórico. A confirmação da entrega permanece visível até limpar a consulta. Sem mudança no SQL.
+
+## Atualização V1.18 — limpar comprovante
+
+Na retirada de bebidas, o botão Limpar apaga o campo, as sugestões e o comprovante consultado, devolvendo o foco ao campo. Respostas de consultas anteriores são descartadas. Uma retirada com confirmação pendente deve ser resolvida antes de limpar; nenhum dado comercial é modificado pelo botão. Sem alteração de banco ou conexão.
 
 ## Atualização V1.17 — tela cheia e retirada nos caixas
 
