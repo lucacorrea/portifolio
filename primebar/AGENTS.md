@@ -15,3 +15,5 @@
 - V1.3: autenticação Argon2id compatível com backend nativo ou Libsodium, sem downgrade; diagnóstico de exceção com etapa e referência no log; sessão isolada por cookie próprio. Sem alteração SQL.
 
 - V1.4: DirectoryIndex explícito na raiz e public; redirecionamentos para index.php; manter diretórios internos protegidos, preservar SQL e chave privada.
+
+- V1.5: conexão validada com retorno PDO explícito, diagnóstico DB-07 a DB-09, classificação de códigos do construtor PDO, verificação da instalação antes de renderizar a área autenticada e CLI somente leitura. Testes HTTP simulados não substituem homologação MySQL. Sem alteração SQL; preservar credenciais e chave de CPF.
