@@ -6,7 +6,24 @@ Add-Type -AssemblyName System.Drawing
 if ($Action -eq 'list') {
     $names = @([System.Drawing.Printing.PrinterSettings]::InstalledPrinters | ForEach-Object { [string]$_ })
     $default = [System.Drawing.Printing.PrinterSettings]::new().PrinterName
-    [Console]::WriteLine((@{printers=$names;default=$default} | ConvertTo-Json -Compress))
+    # Only classify queues the spooler actually exposes; do not infer Wi-Fi vs Ethernet.
+    $queues = @{}
+    $ports = @{}
+    try { Get-Printer -ErrorAction Stop | ForEach-Object { $queues[$_.Name] = $_ } } catch {}
+    try { Get-PrinterPort -ErrorAction Stop | ForEach-Object { $ports[$_.Name] = $_ } } catch {}
+    $devices = @($names | ForEach-Object {
+        $name = $_
+        $q = $queues[$name]
+        $port = if ($q) { [string]$q.PortName } else { '' }
+        $p = if ($port) { $ports[$port] } else { $null }
+        $kind = 'unknown'
+        if ($port -match '^USB[0-9]+$') { $kind = 'usb' }
+        elseif ($port -match '^(WSD|IP_|TCP|IPP|https?://|\\)' -or ($p -and $p.PrinterHostAddress) -or ($q -and [string]$q.Type -eq 'Connection')) { $kind = 'network' }
+        elseif ($port -match '^(LPT|COM)[0-9]+:?$') { $kind = 'cable' }
+        elseif ($port -match '^(PORTPROMPT:|FILE:|NUL:|XPSPort:|SHRFAX:)') { $kind = 'virtual' }
+        @{name=$name;kind=$kind;port=$port}
+    })
+    [Console]::WriteLine((@{printers=$names;default=$default;devices=$devices} | ConvertTo-Json -Depth 4 -Compress))
     exit 0
 }
 $job = [Console]::In.ReadToEnd() | ConvertFrom-Json

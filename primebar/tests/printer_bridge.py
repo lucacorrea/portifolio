@@ -12,9 +12,11 @@ spec = importlib.util.spec_from_file_location('bridge', p)
 b = importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
 class Fake:
     jobs = []
+    opened = 0
+    def add_device(self): self.opened += 1; return {"opened": True}
     approved = False
     def approve(self, printer, origin): return self.approved
-    def printers(self): return {'printers': ['Térmica Bar', 'Térmica Boate'], 'default': 'Térmica Bar'}
+    def printers(self): return {'printers': ['Térmica Bar', 'Térmica Boate'], 'default': 'Térmica Bar', 'devices':[{'name':'Térmica Bar','kind':'usb'},{'name':'Térmica Boate','kind':'network'}]}
     def print(self, job): self.jobs.append(job); return {'queued': True}
 backend = Fake(); origin='https://lucascorrea.pro'; token='a'*64
 server=ThreadingHTTPServer(('127.0.0.1',0),b.make_handler(origin,token,backend))
@@ -34,7 +36,7 @@ try:
     assert request('/printers',{},org='https://outro.example')[0]==403
     assert request('/printers',{},extra={'Host':'outro.example'})[0]==403
     assert request('/printers',{})[2]['printers']==['Térmica Bar','Térmica Boate']
-    assert request('/discover',{},key='')[2]=={'ok':True,'printers':['Térmica Bar','Térmica Boate'],'default':'Térmica Bar'}
+    assert request('/discover',{},key='')[2]=={'ok':True,'printers':['Térmica Bar','Térmica Boate'],'default':'Térmica Bar','devices':[{'name':'Térmica Bar','kind':'usb'},{'name':'Térmica Boate','kind':'network'}]}
     assert request('/discover',{},org='https://outro.example',key='')[0]==403
     assert request('/pair',{'printer':'Térmica Bar'},key='')[0]==403
     assert request('/pair',{'printer':'Térmica Bar'},org='https://outro.example',key='')[0]==403
@@ -50,6 +52,12 @@ try:
     assert request('/print',job,key='wrong')[0]==403
     assert request('/exec',{})[0]==404
     assert len(backend.jobs)==1
-    print('20 verificações HTTP do conector aprovadas (driver simulado).')
+    assert request('/add-device',{},org='https://outro.example',key='')[0]==403
+    assert request('/add-device',{'command':'anything'},key='')[0]==400
+    assert request('/add-device',{},extra={'Host':'outro.example'},key='')[0]==403
+    assert request('/add-device',{},key='')[2]=={'ok':True,'opened':True}
+    assert backend.opened==1
+    assert request('/add-device',method='OPTIONS',key='',extra={'Access-Control-Request-Method':'POST'})[0]==204
+    print('26 verificações HTTP do conector aprovadas (driver simulado).')
 finally:
     server.shutdown();server.server_close();thread.join()

@@ -36,6 +36,19 @@ class WindowsPrinter:
         except (ValueError, UnicodeError) as exc:
             raise BridgeError('Resposta inválida do driver. Confira a fila de impressão.') from exc
 
+    def add_device(self):
+        # Open only the fixed Windows wizard. The user chooses and installs the device.
+        try:
+            previous = getattr(self, '_wizard', None)
+            if previous is not None and previous.poll() is None:
+                return {'opened': True}
+            self._wizard = subprocess.Popen(['rundll32.exe', 'printui.dll,PrintUIEntry', '/il'],
+                                            stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                                            stderr=subprocess.DEVNULL)
+        except OSError as exc:
+            raise BridgeError('Não foi possível abrir o assistente de impressoras do Windows.') from exc
+        return {'opened': True}
+
     def printers(self):
         return self.call('list')
 
@@ -85,7 +98,7 @@ def make_handler(origin, token, backend):
             return (self.headers.get('Origin') == origin and
                     self.headers.get('Host') == f'127.0.0.1:{self.server.server_port}')
         def do_OPTIONS(self):
-            if not self.permitted() or self.path not in ('/discover', '/pair', '/printers', '/print') or self.headers.get('Access-Control-Request-Method') != 'POST':
+            if not self.permitted() or self.path not in ('/discover', '/pair', '/printers', '/print', '/add-device') or self.headers.get('Access-Control-Request-Method') != 'POST':
                 self.send_json(403, {'ok': False, 'error': 'Origem não autorizada.'}); return
             self.send_response(204)
             self.send_header('Access-Control-Allow-Origin', origin)
@@ -99,9 +112,9 @@ def make_handler(origin, token, backend):
             key = self.headers.get('X-PrimeGest-Key', '')
             if not self.permitted():
                 self.send_json(403, {'ok': False, 'error': 'Origem não autorizada.'}); return
-            if self.path not in ('/discover', '/pair') and not hmac.compare_digest(key.encode('utf-8'), token.encode('utf-8')):
+            if self.path not in ('/discover', '/pair', '/add-device') and not hmac.compare_digest(key.encode('utf-8'), token.encode('utf-8')):
                 self.send_json(403, {'ok': False, 'error': 'Pareamento não autorizado.', 'code': 'PAIR_REQUIRED'}); return
-            if self.path not in ('/discover', '/pair', '/printers', '/print'):
+            if self.path not in ('/discover', '/pair', '/printers', '/print', '/add-device'):
                 self.send_json(404, {'ok': False, 'error': 'Operação desconhecida.'}); return
             try:
                 size = int(self.headers.get('Content-Length', '0'))
@@ -109,7 +122,7 @@ def make_handler(origin, token, backend):
                     raise ValueError('Formato de requisição inválido.')
                 self.connection.settimeout(5)
                 d = json.loads(self.rfile.read(size))
-                if self.path in ('/printers', '/discover'):
+                if self.path in ('/printers', '/discover', '/add-device'):
                     if d != {}: raise ValueError('Consulta inválida.')
                 elif self.path == '/pair':
                     if not isinstance(d, dict) or set(d) != {'printer'}:
@@ -127,7 +140,9 @@ def make_handler(origin, token, backend):
                 if self.path in ('/printers', '/discover'):
                     result = backend.printers()
                     # Discovery is read-only. Never disclose the pairing key.
-                    result = {'printers': result.get('printers', []), 'default': result.get('default', '')}
+                    result = {'printers': result.get('printers', []), 'default': result.get('default', ''), 'devices': result.get('devices', [])}
+                elif self.path == '/add-device':
+                    result = backend.add_device()
                 elif self.path == '/pair':
                     available = backend.printers().get('printers', [])
                     if d['printer'] not in available:

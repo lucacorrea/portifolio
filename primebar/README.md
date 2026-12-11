@@ -1,6 +1,10 @@
-# PrimeGest V1.21 — Prime Bar
+# PrimeGest V1.22 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, CPF simplificado e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
+
+## Atualização V1.22 — adicionar impressora
+
+Na tela Configurações > Impressão térmica, clique em **Adicionar impressora** para abrir a lista de filas reconhecidas pelo Windows. Selecione um cartão e clique em Sincronizar e salvar. A lista identifica USB, rede (Wi-Fi ou Ethernet), portas locais, filas virtuais e conexões não identificadas, conforme os metadados do Windows. A presença na lista indica uma fila instalada, não a disponibilidade física em tempo real. Para um dispositivo novo, clique em Adicionar dispositivo no Windows: o conector abre o assistente nativo de instalação. Escolha o dispositivo USB ou da rede, confirme a instalação e eventuais permissões/driver no Windows e retorne ao PrimeGest. Atualize a lista para selecionar a nova fila (também tenta atualizar ao recuperar foco). Não se instala driver pelo navegador nem se faz varredura independente de todos os IPs da rede. Atualize o conector local para a V1.22 em cada caixa. As preferências permanecem no navegador. Sem alteração de SQL, conexão ou regras de venda.
 
 ## Atualização V1.21 — descoberta e sincronização de impressora
 

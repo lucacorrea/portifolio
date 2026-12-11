@@ -38,3 +38,9 @@
 ## V1.21 — descoberta de impressoras
 
 - Listar automaticamente as filas instaladas no Windows na tela de Configurações. Selecionar e sincronizar sem chave manual; exigir autorização local na primeira conexão. A descoberta não devolve chave, a impressão exige chave e origem autorizada. Não salvar configurações de impressão no banco compartilhado. Preservar modo navegador e não executar impressão alternativa automaticamente em caso de falha.
+
+## V1.22 — adicionar impressora
+
+- Adicionar impressora abre uma lista clicável das filas reconhecidas pelo Windows. Classificar pela porta, sem afirmar Wi-Fi versus Ethernet ou disponibilidade física quando o Windows não fornece essa informação.
+- Para instalar um dispositivo novo, permitir somente a abertura do assistente fixo do Windows pelo conector local, sem parâmetros arbitrários ou instalação silenciosa. Revalidar a lista de filas após a instalação e manter a autorização de impressão.
+- Manter o conector restrito ao loopback e origem autorizada, as preferências locais, e a alternativa pelo navegador. Homologar USB, Wi-Fi e o driver em Windows real. Nenhuma alteração no SQL.
