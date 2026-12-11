@@ -11,3 +11,23 @@ function report(PDO $db,array $u,array $d):array{allow($u,['ESTOQUE','CAIXA']);$
 if(in_array($scope,['all','stock'],true)&&(admin($u)||$u['role']==='ESTOQUE')){$out['stock']=rows($db,"SELECT p.*,COALESCE(m.entries,0) entries,COALESCE(m.losses,0) losses,COALESCE(m.adjustments,0) adjustments,COALESCE(m.sold,0) sold,COALESCE(m.reversed,0) reversed FROM pb_products p LEFT JOIN (SELECT product_id,SUM(CASE WHEN kind='ENTRADA' THEN delta ELSE 0 END) entries,SUM(CASE WHEN kind='PERDA' THEN -delta ELSE 0 END) losses,SUM(CASE WHEN kind='AJUSTE' THEN delta ELSE 0 END) adjustments,SUM(CASE WHEN kind='VENDA' THEN -delta ELSE 0 END) sold,SUM(CASE WHEN kind='ESTORNO' THEN delta ELSE 0 END) reversed FROM pb_stock_moves WHERE created_at>=? AND created_at<? GROUP BY product_id) m ON p.id=m.product_id ORDER BY p.name",$p);$out['moves']=rows($db,'SELECT m.*,p.name product,u.name operator FROM pb_stock_moves m JOIN pb_products p ON p.id=m.product_id JOIN pb_users u ON u.id=m.user_id WHERE m.created_at>=? AND m.created_at<? ORDER BY m.id DESC LIMIT 1001',$p);}
 if(in_array($scope,['all','sales','cash'],true)&&(admin($u)||$u['role']==='CAIXA')){$filter=$st?' AND s.station_id=?':'';$args=$st?[...$p,$st]:$p;if($scope!=='cash'){$out['salesTotals']=rows($db,"SELECT station_id,method,COUNT(*) count,SUM(total_cents) total FROM pb_sales s WHERE s.created_at>=? AND s.created_at<? AND s.status='PAGA' $filter GROUP BY station_id,method",$args);$out['sales']=rows($db,"SELECT s.id,s.station_id,s.created_at,s.status,s.method,s.total_cents,u.name operator FROM pb_sales s JOIN pb_users u ON u.id=s.user_id WHERE s.created_at>=? AND s.created_at<? $filter ORDER BY s.id DESC LIMIT 1001",$args);}if($scope!=='sales')$out['shifts']=rows($db,"SELECT s.*,u.name operator FROM pb_shifts s JOIN pb_users u ON u.id=s.opened_by WHERE s.opened_at>=? AND s.opened_at<? $filter ORDER BY s.id DESC LIMIT 1001",$args);}
 foreach(['moves','sales','shifts'] as $k){if(count($out[$k])>1000){$out['limited']=true;$out[$k]=array_slice($out[$k],0,1000);}}$db->commit();return $out;}catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}}
+
+/** Busca autorizada de comprovantes: sem efeitos sobre vendas ou estoque. */
+function receipt_search(PDO $db,array $u,mixed $raw):array{
+    allow($u,['ENTREGA']);
+    if(!is_string($raw)||strlen($raw)>40)fail('Pesquisa inválida.');
+    $raw=trim($raw);
+    if($raw==='')return ['matches'=>[],'more'=>false];
+    $idOnly=str_starts_with($raw,'#');
+    $q=strtoupper(preg_replace('/[\s-]+/','',$idOnly?substr($raw,1):$raw));
+    if($q==='')return ['matches'=>[],'more'=>false];
+    if(!preg_match($idOnly?'/^[0-9]{1,20}$/D':'/^[A-F0-9]{1,16}$/D',$q))fail('Informe o número da venda ou parte do código de retirada.');
+    $numeric=ctype_digit($q);
+    $id=$numeric?(ltrim($q,'0')?:'0'):'';
+    $filters=[];$params=[];
+    if($numeric){$filters[]='CAST(s.id AS CHAR) LIKE ?';$params[]=$id.'%';}
+    if(!$idOnly){$filters[]='s.token LIKE ?';$params[]='%'.$q.'%';}
+    $where=implode(' OR ',$filters);
+    $matches=rows($db,"SELECT s.id,s.token,s.station_id,s.status,s.created_at,s.total_cents,(SELECT COALESCE(SUM(i.qty-i.delivered),0) FROM pb_sale_items i WHERE i.sale_id=s.id) pending FROM pb_sales s WHERE ($where) ORDER BY CASE WHEN s.token=? THEN 0 WHEN CAST(s.id AS CHAR)=? THEN 1 ELSE 2 END,s.id DESC LIMIT 16",[...$params,$idOnly?'':$q,$id]);
+    return ['matches'=>array_slice($matches,0,15),'more'=>count($matches)>15];
+}

@@ -21,3 +21,5 @@
 - Cancelamento de venda disponível para suporte, proprietário e operadores do próprio caixa; validar vínculo no backend, turno aberto, ausência de retirada, saldo em dinheiro, motivo e estorno transacional com auditoria. Reembolso manual. Centralizar comprovante somente na modal, preservar alinhamento à esquerda na impressão térmica.
 
 - V1.15: manter PDV dedicado a vendas; separar gestão do turno e histórico em áreas próprias para cada caixa. Preservar carrinho e estado das buscas ao alternar áreas. Mostrar status compacto do turno e direcionar à abertura quando fechado. Histórico recente até 100 por caixa, com pesquisa, paginação, comprovantes e cancelamento autorizado. Usar atalhos de pagamento e filtro de categoria, mantendo duas colunas e rolagem independente.
+
+- V1.16: retirada com pesquisa parcial no banco e seleção explícita de comprovante; preservar autorização de entrega, validação de retirada e proteção contra respostas antigas. Ícones locais nas quatro formas de pagamento dos dois PDVs. Sem alteração de esquema.

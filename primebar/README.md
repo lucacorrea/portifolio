@@ -1,6 +1,10 @@
-# PrimeGest V1.15 — Prime Bar
+# PrimeGest V1.16 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, CPF simplificado e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
+
+## Atualização V1.16 — pesquisa de comprovantes e ícones do PDV
+
+Retirada de bebidas pesquisa no banco por prefixo do número da venda ou trecho do código de retirada, com sugestões após 280 ms e até 15 resultados por consulta. Use `#` para pesquisar exclusivamente por número; selecione um comprovante para consultar os itens. O código completo de 16 caracteres continua funcionando diretamente. Resultados exibem caixa, data, total e situação. A consulta é somente leitura, restrita a suporte, administrador e entrega; o registro da retirada continua usando as validações e transações anteriores. Não há alteração no SQL. Os dois PDVs possuem ícones locais SVG para dinheiro, PIX, débito e crédito, sem dependências externas. A gestão do turno em largura completa da V1.15.3 permanece.
 
 ## Atualização V1.15 — PDV dedicado
 
