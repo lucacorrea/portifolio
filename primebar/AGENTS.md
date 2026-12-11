@@ -1,6 +1,6 @@
 # Diretrizes PrimeGest / Prime Bar
 
-- Versão V1.14: vendas antecipadas nos caixas Bar e Boate, estoque compartilhado, comprovante térmico e retirada; módulos opcionais de mesas e cardápio por QR Code.
+- Versão V1.15: vendas antecipadas nos caixas Bar e Boate, estoque compartilhado, comprovante térmico e retirada; módulos opcionais de mesas e cardápio por QR Code.
 - Manter o esquema `pb_*` existente. Não criar migrations desnecessárias, não apagar dados nem redefinir usuários. Qualquer futura alteração de banco exige SQL não destrutivo e documentação.
 - A única fonte de conexão é `conexao.php` na raiz do projeto, carregada com caminho absoluto. Não duplicar credenciais nem exigir `.env` nesta fase. Não publicar esse arquivo em repositório; enviar manualmente ao instalar. Conferir sua presença no ZIP de entrega.
 - Suporte tem acesso a tudo que o proprietário vê e opera. Restringir outros perfis aos módulos e caixas autorizados no backend. Preservar hash Argon2id das senhas. CPF não exige Sodium, chave nem validação de verificadores; manter leitura de índices antigos quando a chave já existe.
@@ -19,3 +19,5 @@
 - Caixas Bar e Boate: produtos em duas colunas, painéis de mesma altura com rolagem interna independente, total e pagamento sempre fora da lista rolável. Todas as tabelas da interface devem ter pesquisa e paginação local (10, 20, 50, 100), mantendo busca e página durante polling e preservando as ações de linha. Exportações não são limitadas pela paginação visual.
 
 - Cancelamento de venda disponível para suporte, proprietário e operadores do próprio caixa; validar vínculo no backend, turno aberto, ausência de retirada, saldo em dinheiro, motivo e estorno transacional com auditoria. Reembolso manual. Centralizar comprovante somente na modal, preservar alinhamento à esquerda na impressão térmica.
+
+- V1.15: manter PDV dedicado a vendas; separar gestão do turno e histórico em áreas próprias para cada caixa. Preservar carrinho e estado das buscas ao alternar áreas. Mostrar status compacto do turno e direcionar à abertura quando fechado. Histórico recente até 100 por caixa, com pesquisa, paginação, comprovantes e cancelamento autorizado. Usar atalhos de pagamento e filtro de categoria, mantendo duas colunas e rolagem independente.

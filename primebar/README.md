@@ -1,6 +1,10 @@
-# PrimeGest V1.14 — Prime Bar
+# PrimeGest V1.15 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, CPF simplificado e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
+
+## Atualização V1.15 — PDV dedicado
+
+Caixa Bar e Caixa Boate possuem três áreas separadas na navegação interna: **PDV** (apenas produtos, carrinho e pagamento), **Gestão do turno** (abertura, saldo esperado, total de vendas, suprimento, sangria e fechamento) e **Histórico de vendas** (até 100 vendas recentes por caixa, busca, paginação, comprovante e cancelamento conforme permissões). O indicador de turno do PDV encaminha para a gestão quando fechado. O carrinho, pesquisa, categoria e método de pagamento permanecem ao alternar áreas durante a sessão. As permissões e a atualização AJAX de dois segundos são preservadas. Para consultar períodos anteriores, use Relatórios. A consulta de vendas recentes do administrador agora retorna até 100 por caixa, em vez de 100 somadas. Nenhuma alteração de esquema ou configuração de conexão; preserve o `conexao.php` privado na hospedagem e a pasta `storage`. Esta entrega é de organização do PDV, não a correção integral das pendências de homologação.
 
 ## Atualização V1.12 — relatórios
 
