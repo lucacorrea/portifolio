@@ -1,10 +1,10 @@
-/* PrimeGest V1.33 — instalação PWA. Sem acesso a dados comerciais. */
+/* PrimeGest V1.34 — instalação PWA. Sem acesso a dados comerciais. */
 (() => {
   'use strict';
   let promptEvent = null;
   // Logout invalidates the offline catalog; drafts remain isolated per operator.
-  document.addEventListener('submit',ev=>{if(!ev.target.querySelector('input[name=op][value=logout]'))return;if(ev.target.dataset.pgLogout==='1')return;ev.preventDefault();const form=ev.target;(async()=>{try{const s=await PGBrowser.read();if(s.orders.some(o=>o.uid===s.owner&&!o.synced)){alert(PGBrowser.ref('Existem vendas offline pendentes. Sincronize antes de sair.'));return;}await PGBrowser.lock();PGOffline.disable();form.dataset.pgLogout='1';form.submit();}catch(e){if(confirm(PGBrowser.ref('Não foi possível consultar o banco local. Sair mesmo assim?'))){form.dataset.pgLogout='1';form.submit();}}})();});
-  if(!document.getElementById('boot')){try{PGOffline.disable();}catch{};PGBrowser.lock().catch(()=>{});}
+  document.addEventListener('submit',ev=>{if(!ev.target.querySelector('input[name=op][value=logout]'))return;if(ev.target.dataset.pgLogout==='1')return;ev.preventDefault();if(!navigator.onLine||document.getElementById('connection')?.classList.contains('bad')){alert(PGBrowser.ref('Conecte-se para encerrar a sessão com segurança.'));return;}const form=ev.target;(async()=>{try{const s=await PGBrowser.read();if(s.orders.some(o=>o.uid===s.owner&&!o.synced)||(s.tableDrafts||[]).some(o=>o.uid===s.owner&&!o.synced&&!o.rejected)){alert(PGBrowser.ref('Existem vendas offline pendentes. Sincronize antes de sair.'));return;}await PGBrowser.lock();PGOffline.disable();try{localStorage.setItem('primegest-session-change:'+new URL('.',location.href).pathname,String(Date.now()));}catch{}form.dataset.pgLogout='1';form.submit();}catch(e){if(confirm(PGBrowser.ref('Não foi possível consultar o banco local. Sair mesmo assim?'))){form.dataset.pgLogout='1';form.submit();}}})();});
+  if(!document.getElementById('boot')||Number(JSON.parse(document.getElementById('boot')?.textContent||'{}').user?.must_change||0)){try{PGOffline.disable();}catch{};globalThis.PGBrowser?.lock?.().catch(()=>{});}
   const standalone = matchMedia('(display-mode: standalone)');
   const installed = () => standalone.matches || navigator.standalone === true;
   const sections = () => [...document.querySelectorAll('[data-pwa-install]')];
@@ -42,7 +42,7 @@
   }
   sync();
   if ('serviceWorker' in navigator && window.isSecureContext) {
-    navigator.serviceWorker.register('./sw.js', {scope:'./',updateViaCache:'none'}).catch(() => {
+    navigator.serviceWorker.register('./sw.js', {scope:'./',updateViaCache:'none'}).then(r=>r.update().catch(()=>{})).catch(() => {
       // A aplicação continua funcionando online mesmo sem service worker.
     });
   }

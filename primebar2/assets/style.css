@@ -171,3 +171,6 @@ body.pdv-fullscreen .workspace{margin-left:0;padding-bottom:0}body.pdv-fullscree
 .receipt-sale .receipt-barcode,.receipt-sale[style*="58mm"] .receipt-barcode{margin:1mm auto;width:42.29mm;max-width:100%;height:25mm}
 .receipt-print-hint{margin:8px 0;font-size:13px}
 @media print{#print .receipt-sale{padding:1mm 2mm;max-width:100%;font-size:11px}#print .receipt-sale h3{font-size:11px}#print .receipt-sale .receipt-copy-label{margin:2px 0}}
+
+/* V1.34: same interface and navigation in offline mode */
+.pg-offline-note{margin:8px 16px 0;padding:9px 12px;border:1px solid #e3bd68;border-radius:8px;background:#fff6df;color:#765011;font-size:.86rem;line-height:1.4}.pg-offline-note[hidden]{display:none!important}

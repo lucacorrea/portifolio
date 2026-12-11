@@ -1,0 +1,1 @@
+(()=>{const token=new URL(location.href).searchParams.get('t')||'';if(!/^[a-f0-9]{32}$/.test(token)){document.getElementById('menu-status').textContent=PGOffline.ref('Cardápio indisponível.');return;}document.getElementById('menu-boot').textContent=JSON.stringify({token,csrf:''});const s=document.createElement('script');s.src='assets/menu.js?v=134';document.body.append(s);})();
