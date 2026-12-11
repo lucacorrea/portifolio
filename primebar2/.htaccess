@@ -1,0 +1,5 @@
+DirectoryIndex index.php
+Options -Indexes
+<FilesMatch "^(conexao\.php(?:\.example)?|.*\.sql|.*\.md|.*\.log|\.gitignore)$">
+    Require all denied
+</FilesMatch>

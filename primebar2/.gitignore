@@ -1,0 +1,4 @@
+/conexao.php
+/storage/*
+!/storage/.htaccess
+*.log
