@@ -1,0 +1,28 @@
+PRIMEGEST | CONECTOR LOCAL DE IMPRESSAO (Windows)
+
+1. Instale o driver da impressora termica no Windows e imprima uma pagina de teste.
+   Configure a bobina de 58 ou 80 mm nas preferencias do driver. Configure o corte
+   automatico no driver, se o modelo oferecer essa funcao.
+2. Instale Python 3 para Windows (https://www.python.org/downloads/windows/).
+3. Extraia esta pasta no computador do caixa e abra Iniciar-Conector.bat.
+   Nao execute os arquivos do conector na Hostinger. Nao precisa abrir portas na rede.
+4. Copie a chave exibida no console. No PrimeGest, Configuracoes > Impressao termica,
+   escolha Conexao direta, cole a chave, clique Buscar impressoras, selecione a fila,
+   a bobina e salve. Clique Testar impressao.
+5. Autorize o acesso a rede local no Chrome/Edge caso o navegador solicite.
+   Se o navegador bloquear, use o botao de impressao pelo navegador ou o modo anterior.
+6. Mantenha o conector aberto enquanto operar. Repita em cada computador do caixa.
+   A configuracao fica no navegador deste computador, nao no banco. Nao compartilhe a chave.
+
+O conector escuta apenas 127.0.0.1:18765, aceita POST JSON da origem autorizada
+https://lucascorrea.pro com chave local. Para outro dominio, execute no terminal:
+  py -3 conector.py --origin https://seu-dominio.com.br
+Para revogar a chave, feche o conector e execute py -3 conector.py --reset-key.
+A chave fica em %LOCALAPPDATA%\PrimeGest e nao deve ser enviada ao GitHub.
+
+O envio usa a fila do Windows, sem dialogo de impressao. O retorno confirma o envio
+para a fila, nao que o papel saiu. Se ocorrer erro ou demora, confira a fila e a
+impressora antes de reimprimir pelo historico (evita comprovantes duplicados).
+A impressao nao cria nova venda. O layout de QR Code de mesa continua pelo navegador.
+O modelo, o driver, as margens, o comprimento do papel e o corte devem ser homologados
+com a impressora fisica. Nao e envio ESC/POS bruto: usa o driver do Windows.

@@ -1,6 +1,12 @@
-# PrimeGest V1.19 — Prime Bar
+# PrimeGest V1.20 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, CPF simplificado e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
+
+## Atualização V1.20 — conexão local de impressora
+
+Configurações > Impressão térmica permite optar pelo navegador (padrão) ou pela conexão direta. A pasta `impressora-local/` contém o conector Windows (Python 3 e Windows PowerShell/System.Drawing, sem pacotes Python adicionais). Instale a fila/driver da impressora no Windows, ajuste o tamanho e corte da bobina no driver, abra `Iniciar-Conector.bat`, copie a chave do console, busque as impressoras na tela, selecione a fila e a bobina, salve e teste. Repita em cada computador. O conector precisa permanecer aberto; não é um serviço da Hostinger. A configuração é por origem e perfil de navegador, não por usuário do banco; a bobina acompanha essa configuração. O conector está configurado para a origem HTTPS `https://lucascorrea.pro`; outro domínio exige `--origin`. Permita acesso a apps locais no navegador se solicitado. O conector aceita somente POST JSON com origem e chave autorizadas, em 127.0.0.1:18765; não exponha a porta nem compartilhe a chave. Não há descoberta de dispositivos USB sem driver nem envio direto via ESC/POS. A impressão usa a fila Windows e a configuração de papel do driver.
+
+Ao concluir uma venda, o envio direto ocorre sem a caixa de impressão do navegador. Em caso de erro, confira a fila e use a reimpressão do histórico; não há nova venda nem tentativa automática alternativa, evitando duplicidades. A modal oferece explicitamente impressão pelo navegador. O envio confirmado significa apenas que o driver aceitou o trabalho, não que o papel saiu. QR Codes de mesas continuam com a impressão pelo navegador. Nenhuma alteração no SQL, `conexao.php` ou regras comerciais. Consulte `impressora-local/LEIA-ME.txt`. Testes HTTP do conector com driver simulado (`python tests/printer_bridge.py`) e testes de interface com API e conector simulados (`python tests/http_browser.py`). O ambiente Linux não executa o driver/PowerShell do Windows; teste real obrigatório antes da produção. A V1.20 implementa a impressão local, não todas as pendências comerciais do diagnóstico anterior.
 
 ## Atualização V1.19 — somente comprovantes pendentes
 

@@ -29,3 +29,8 @@
 - V1.18: botão Limpar na retirada reinicia somente a consulta visual, cancela sugestões e invalida respostas antigas. Preservar a confirmação de operações pendentes e devolver o foco ao campo.
 
 - V1.19: pesquisa e consulta direta de retirada devem filtrar no servidor por venda PAGA e existência de item com qty > delivered, mantendo o escopo do caixa e o histórico intactos.
+
+## V1.20 — Impressão local
+- Manter o modo navegador como padrão e opção explícita de reimpressão. Não enviar automaticamente duas vezes quando a confirmação do driver falhar.
+- Conector executado no Windows, apenas loopback, origem exata e chave gerada localmente; não publicar chave, abrir porta na rede ou permitir execução arbitrária de comandos. Preferências da fila e bobina no navegador, sem mudanças de banco.
+- Homologar driver, bobina, corte, permissões de rede local e saída física no computador de cada caixa. Testes simulados não comprovam a impressão física.
