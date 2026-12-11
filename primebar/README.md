@@ -1,6 +1,12 @@
-# PrimeGest V1.8 — Prime Bar
+# PrimeGest V1.9 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, criptografia de CPF e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
+
+## Atualização V1.9
+
+Modal Minha conta inspirada no Obras360 e adaptada às cores do PrimeGest, com nome, e-mail, perfil, alteração de senha, CPF, atalho de usuários para suporte/administrador e saída. O rodapé do menu lateral também oferece Encerrar sessão, separado dos links operacionais. Ambos usam o logout existente via POST e CSRF. Nenhuma mudança de banco ou credenciais.
+
+Se a implantação é via GitHub/VS Code, sincronize os arquivos versionados. Preserve o `conexao.php` instalado diretamente no hPanel, pois o `.gitignore` o mantém privado. Não publique senhas nem chaves no GitHub. Se a implantação apagar arquivos não versionados, restaure a configuração e a chave privada na hospedagem.
 
 ## Instalação na Hostinger (banco existente)
 
@@ -38,8 +44,8 @@ Use o suporte existente e a senha atual do banco. Em instalação nova com o SQL
 
 - Sintaxe PHP/JS e SQL original comparado byte por byte.
 - 20 verificações de domínio e 9 de compatibilidade de hash/credenciais.
-- 20 verificações de HTTP/Chromium: arquivo ausente, driver ausente, URL legada, formulário, rejeição de senha incorreta, login PHP com PDO simulado, interface com API simulada, polling, impressão acionada, retirada, ativação de módulos, QR e layout a 390 px. Chromium não permite navegar até o servidor local neste ambiente; o HTML produzido pelo PHP foi renderizado em isolamento, com assets reais e respostas API simuladas.
+- 33 verificações de HTTP/Chromium: modal de conta, atalhos, logout, proteção da API após logout, interface mobile,  arquivo ausente, driver ausente, URL legada, formulário, rejeição de senha incorreta, login PHP com PDO simulado, interface com API simulada, polling, impressão acionada, retirada, ativação de módulos, QR e layout a 390 px. Chromium não permite navegar até o servidor local neste ambiente; o HTML produzido pelo PHP foi renderizado em isolamento, com assets reais e respostas API simuladas.
 - O ambiente não tem `pdo_mysql` nem MySQL/MariaDB. Não houve conexão com a hospedagem ou execução real das transações SQL. Não há dados fictícios ou conexão simulada no código de produção. O teste `tests/http_browser.py` cria o double em uma cópia temporária. `tests/integration.php` só deve ser executado em banco descartável com credenciais de teste — nunca no banco real.
-- A impressão física, o login real na Hostinger e os testes simultâneos entre os dois caixas precisam de homologação no estabelecimento.
+- A impressão física e os testes simultâneos entre os dois caixas precisam de homologação no estabelecimento. O usuário já relatou e mostrou o acesso ao painel V1.8 na Hostinger; a V1.9 ainda não foi implantada lá.
 
 Caso o `conexao.php` esteja ausente, o sistema informa especificamente esse problema. A presença dele no computador não garante que tenha sido enviado ao servidor. Confira no hPanel. Se houver outra falha, consulte o log PHP pela referência exibida (não publique credenciais ou chaves).
