@@ -37,3 +37,5 @@
 - V1.25: Code 128-C com token reversível de 20 dígitos, preservar códigos antigos e validação no servidor. Enter com busca vazia finaliza mediante confirmação; busca preenchida continua leitura. PDV fechado sem produtos nem pagamento, com abertura ou recuperação idempotente de venda anterior. Não alterar SQL.
 
 - V1.26: Code 128-C em largura física de 42,29 mm, 25 mm de altura e margens de 12 módulos. Enter após consulta concluída e conferência registra todos os itens pendentes; não acionar durante leitura/consulta ou repetição de tecla. Manter retirada parcial e idempotência. Sem alteração SQL.
+
+- V1.27: PWA instalável com manifesto e ícones locais, escopo relativo, botão de instalação no login/Minha conta e instruções Safari. Preservar operação online, não armazenar HTML autenticado, APIs, credenciais ou dados comerciais no service worker e não implementar fila offline. Não recarregar automaticamente durante operações. Sem migração SQL.

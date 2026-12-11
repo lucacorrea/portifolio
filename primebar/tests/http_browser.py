@@ -65,6 +65,9 @@ else if(url.includes('api=action')){const d=JSON.parse(opt.body);window.__reques
 """.replace('STATE',json.dumps(state)).replace('SALE',json.dumps(sale))
    # Network navigation in Chromium is blocked by this environment. Render the actual authenticated HTML locally, inline its own assets, and simulate API responses.
    offline=authenticated.replace('<head>','<head><base href="https://primebar.example/primebar/">')
+   # A fixture injetada não navega à origem HTTPS real; evite buscar recursos externos.
+   offline=re.sub(r'<link rel="(?:manifest|icon|apple-touch-icon)"[^>]*>', '', offline)
+   offline=offline.replace('<script src="assets/pwa.js?v=127" defer></script>','').replace('</body>','<script>'+(p/'assets/pwa.js').read_text()+'</script></body>')
    offline=re.sub(r'<link rel="stylesheet" href="assets/style.css[^"]*">',lambda m:'<style>'+(p/'assets/style.css').read_text()+'</style>',offline)
    offline=offline.replace('<script src="assets/qr.js" defer></script>','<script>'+mock+'</script><script>'+(p/'assets/qr.js').read_text()+'</script>')
    offline=offline.replace('<script src="assets/cpf.js?v=115" defer></script>','<script>'+(p/'assets/cpf.js').read_text()+'</script>')

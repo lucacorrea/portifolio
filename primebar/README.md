@@ -1,6 +1,15 @@
-# PrimeGest V1.26 — Prime Bar
+# PrimeGest V1.27 — Prime Bar
 
 Aplicação reconstruída na camada de entrada, autenticação HTTP, navegação e interface. Reutiliza as regras comerciais, hash de senhas, CPF simplificado e consultas compatíveis com o banco V1.1–V1.7. Não há migração ou alteração de estrutura nesta entrega.
+
+## Atualização V1.27 — aplicativo instalável (PWA)
+
+- O PrimeGest pode ser instalado pelo navegador, com ícone próprio e modo standalone. Manifesto, ícones 192/512, maskable, ícone iOS e service worker na raiz, com escopo relativo à pasta de implantação (inclusive `/primebar/`). Não requer loja, APK, conector ou SQL novo.
+- Após publicar em HTTPS, abra o login ou Minha conta e clique em **Instalar aplicativo**. Chrome/Edge/Android poderão apresentar a confirmação nativa; se indisponível, use o menu do navegador. No iPhone/iPad, Safari → Compartilhar → Adicionar à Tela de Início (Abrir como App, se oferecido). A disponibilidade depende do navegador. O aplicativo usa o mesmo banco, login e permissões; pode exigir login novamente após instalar.
+- O service worker não guarda páginas autenticadas, APIs, relatórios, credenciais ou operações em cache, não envia vendas em segundo plano e não habilita operação offline. Se a entrada falhar por falta de rede, apresenta mensagem genérica para tentar novamente. O fluxo de recuperação idempotente existente permanece. Fechar e reabrir o aplicativo online permite carregar a versão publicada; não force recarga durante operações.
+- Preserve `conexao.php` e `storage` privados. Envie `manifest.webmanifest`, `sw.js`, `assets/pwa.js` e `assets/pwa/` junto aos demais arquivos. Confirme HTTPS, abertura do manifesto, ícones e worker sem erro; teste a instalação real em Android e iOS e a impressão no dispositivo antes de utilizar como caixa.
+
+- Validação local: 153 verificações HTTP/Chromium com PDO e operações simulados, 13 verificações de manifesto/worker (`node tests/pwa.js`) e 4 verificações da interface (`python tests/pwa_browser.py`, evento de instalação simulado). Instalação real via HTTPS, Android/iOS e impressora física ainda não homologados.
 
 ## Atualização V1.26 — leitura próxima e retirada pelo Enter
 
