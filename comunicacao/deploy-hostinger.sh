@@ -15,26 +15,26 @@ flock -n 9 || exit 0
 [[ "$(git -C "$REPO" remote get-url origin)" == 'https://github.com/lucacorrea/portifolio.git' ]] || { echo 'Repositorio inesperado.'; exit 1; }
 [[ "$(git -C "$REPO" branch --show-current)" == main ]] || { echo 'Branch incorreta.'; exit 1; }
 GIT_TERMINAL_PROMPT=0 git -C "$REPO" pull --ff-only origin main
-SRC="$REPO/comunicacao/funcional"
+SRC="$REPO/comunicacao"
 # Nunca publicar a base antiga nem credenciais versionadas.
-for f in public/index.php public/login.php app/workflow.php scripts/migrate.php database/003_workflow.sql .env.example; do
+for f in public_html/index.php public_html/login.php app/workflow.php scripts/migrate.php database/003_workflow.sql .env.example; do
   [[ -f "$SRC/$f" ]] || { echo "Versao PHP nova ainda nao disponivel: $f"; exit 1; }
 done
 [[ ! -e "$SRC/.env" && ! -e "$SRC/config/local.php" ]] || { echo 'Credencial encontrada no repositorio. Interrompido.'; exit 1; }
 [[ -f "$ROOT/.env" ]] || { echo 'Configure o .env privado na hospedagem primeiro.'; exit 1; }
 [[ ! -L "$ROOT/.env" ]] || exit 1
 chmod 600 "$ROOT/.env"
-REV=$(git -C "$REPO" rev-parse HEAD:comunicacao/funcional)
-SCHEMA=$(git -C "$REPO" rev-parse HEAD:comunicacao/funcional/database)
+REV=$(git -C "$REPO" rev-parse HEAD:comunicacao)
+SCHEMA=$(git -C "$REPO" rev-parse HEAD:comunicacao/database)
 if [[ "$REV" == "$(cat "$STATE/revision" 2>/dev/null || true)" && "$MODE" == sync ]]; then echo 'SECOM sem alteracoes.'; exit 0; fi
 if [[ "$SCHEMA" != "$(cat "$STATE/schema" 2>/dev/null || true)" && "$MODE" != --migrate ]]; then
   echo 'SQL novo ou primeira instalacao. Faca backup do banco e execute deploy-secom.sh --migrate manualmente.'; exit 1
 fi
-for d in app config database scripts tests public; do
+for d in app config database scripts tests public_html; do
   [[ -d "$SRC/$d" ]] || exit 1
   [[ -z "$(find "$SRC/$d" -type l -print -quit)" ]] || { echo 'Link simbolico na origem: interrompido.'; exit 1; }
   find "$SRC/$d" -type f -name '*.php' -print0 | xargs -0 -r -n1 php -l >/dev/null
-  target="$ROOT/$d"; [[ "$d" != public ]] || target="$ROOT/public_html"
+  target="$ROOT/$d"
   [[ ! -L "$target" ]] || { echo 'Destino simbolico: interrompido.'; exit 1; }
 done
 mkdir -p "$ROOT/storage"
@@ -55,8 +55,8 @@ for d in app config database scripts tests public_html; do
   [[ ! -d "$ROOT/$d" ]] || rsync -a --exclude=local.php "$ROOT/$d/" "$BACKUP/$d/"
 done
 # Sem --delete: arquivos locais nao versionados nao sao apagados.
-for d in app config database scripts tests public; do
-  target="$ROOT/$d"; [[ "$d" != public ]] || target="$ROOT/public_html"
+for d in app config database scripts tests public_html; do
+  target="$ROOT/$d"
   mkdir -p "$target"
   rsync -a --exclude=local.php --exclude=.env --exclude=.git --exclude=.well-known "$SRC/$d/" "$target/"
 done
