@@ -1,6 +1,6 @@
 # Implantação SECOM na Hostinger por Git + Cron
 
-Somente `comunicacao/funcional` da branch main será publicada. O checkout esparso já está em `~/domains/secom.lucascorrea.pro/.secom-source`. A versão PHP nova deve estar na pasta funcional com `public/` (não public_html no GitHub), `app/`, `config/`, `database/`, `scripts/`, `tests/` e `.env.example`. Não versionar .env, config/local.php, bancos, mídias ou credenciais. O repositório é público.
+Somente `comunicacao` da branch main será publicada. O checkout esparso já está em `~/domains/secom.lucascorrea.pro/.secom-source`. A versão PHP nova deve estar na pasta funcional com `public_html/`, `app/`, `config/`, `database/`, `scripts/`, `tests/` e `.env.example`. Não versionar .env, config/local.php, bancos, mídias ou credenciais. O repositório é público.
 
 O script interrompe a publicação enquanto a nova versão não estiver disponível, se o .env local não existir ou se a árvore SQL mudar sem aprovação manual. Não publica a base antiga. Configurar .env somente na hospedagem, fora de public_html, com acesso ao banco exclusivo SECOM. Rotacionar qualquer senha compartilhada anteriormente.
 
