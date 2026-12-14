@@ -1,0 +1,50 @@
+name: SECOM - Deploy Hostinger
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'comunicacao/**'
+      - '.github/workflows/secom-hostinger.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: secom-hostinger-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SECOM_KEY: ${{ secrets.SECOM_DEPLOY_SSH_KEY }}
+      SECOM_FINGERPRINT: ${{ secrets.SECOM_SSH_HOST_FINGERPRINT }}
+      SECOM_HOST: '147.93.14.210'
+      SECOM_PORT: '65002'
+      SECOM_USER: 'u784961086'
+    steps:
+      - name: Sincronizar somente SECOM
+        shell: bash
+        run: |
+          set -Eeuo pipefail
+          umask 077
+          if [[ -z "$SECOM_KEY" || -z "$SECOM_FINGERPRINT" ]]; then
+            echo "::error::Configure os dois secrets SSH da SECOM antes de ativar a implantacao."
+            exit 1
+          fi
+          tmp=$(mktemp -d)
+          trap 'rm -rf -- "$tmp"' EXIT
+          printf '%s\n' "$SECOM_KEY" > "$tmp/key"
+          chmod 600 "$tmp/key"
+          ssh-keyscan -T 10 -p "$SECOM_PORT" -t ed25519 "$SECOM_HOST" > "$tmp/known_hosts" 2>/dev/null
+          [[ -s "$tmp/known_hosts" ]]
+          mapfile -t fingerprints < <(ssh-keygen -E sha256 -lf "$tmp/known_hosts" | awk '{print $2}' | sort -u)
+          if [[ ${#fingerprints[@]} != 1 || "${fingerprints[0]}" != "$SECOM_FINGERPRINT" ]]; then
+            echo "::error::Impressao digital SSH nao corresponde ao painel Hostinger."
+            exit 1
+          fi
+          ssh -T -p "$SECOM_PORT" -i "$tmp/key" -o BatchMode=yes -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$tmp/known_hosts" -o GlobalKnownHostsFile=/dev/null -o HostKeyAlgorithms=ssh-ed25519 -o ConnectTimeout=15 "$SECOM_USER@$SECOM_HOST" secom-sync
