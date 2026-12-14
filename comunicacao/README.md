@@ -1,73 +1,71 @@
-# SECOM — Gestão da Comunicação | Protótipo V1.9
+# SECOM — versão PHP para homologação
 Prefeitura Municipal de Coari · Secretaria Municipal de Comunicação
 
-## Acesso institucional (PHP)
-A tela de login real está em [funcional/public/login.php](funcional/public/login.php). Para utilizá-la, configure o document root do domínio de teste exclusivamente para `comunicacao/funcional/public/`, conforme [manual funcional](funcional/README.md). Abra a raiz desse domínio: o controlador encaminha visitantes sem sessão para `login.php`. Não publique a pasta completa do repositório sob a raiz HTTP; o HTML abaixo é um protótipo, sem credenciais reais.
+Este pacote substitui a base PHP D02 e não inclui o protótipo HTML nem dados fictícios. Contém o fluxo de recepção, planejamento, equipe, captação, edição, análise, correções, agenda, registro de publicação, histórico, atividade recente e acervo. A interface utiliza a identidade visual, CSS, listagens e modais da base PHP original. Não é reprodução integral das telas e opções do protótipo HTML V1.9.
 
-## Como abrir o protótipo
-1. Extraia o ZIP inteiro, mantendo as pastas.
-2. Abra `index.html` em Chrome ou Edge. Escolha um perfil demonstrativo.
-3. Para testar o fluxo, use **Trocar ambiente** no menu lateral ou clique no perfil no canto superior direito. Em Influencer e Editor, selecione a conta no topo.
-4. Preferencialmente, hospede a pasta em um servidor estático (sem PHP) ou execute `python -m http.server 8000` e abra `http://localhost:8000`. O funcionamento de localStorage entre arquivos `file://` diferentes depende do navegador; a hospedagem estática permite compartilhar os registros entre módulos e perfis.
+## Instalação na Hostinger (somente SECOM)
+1. Confirme que o site selecionado é `secom.lucascorrea.pro`. Faça backup dos arquivos e do banco exclusivo antes de substituir a base. O ZIP de hospedagem é organizado para extrair **na pasta do domínio**, que contém `public_html`, nunca dentro de `public_html`. O ZIP do GitHub contém a pasta `funcional` com `public/`. Preserve `.secom-source` e os outros sites; não utilize a implantação automática antiga para sobrescrever esta versão.
+2. Extraia o pacote de hospedagem nessa pasta. `public_html` contém exclusivamente os arquivos web. `app`, `config`, `database`, `scripts`, `tests`, `storage` e `.env` precisam permanecer ao lado de `public_html` e fora do HTTP. Este pacote nao inclui .env real. Configure-o somente na hospedagem; troque a senha MySQL da SECOM antes de liberar o ambiente. O exemplo `.env.example` não contém senha. Utilize localhost no PHP hospedado no mesmo servidor; se não funcionar, confirme o host com a Hostinger. Nunca habilite acesso externo ao banco sem necessidade.
+3. Abra o terminal do próprio Gerenciador de arquivos, na pasta do domínio. Execute:
 
-## O que contém
-- Sete perfis de produção (Recepção, Admin, Influencer, Editor, Secretário, Social Media e Diretor), com menus e filas próprios, e ambiente técnico separado.
-- Solicitações com ou sem ofício; protocolo único, briefing, prioridades, prazos, equipes com quatro ou mais integrantes distintos.
-- Captação com múltiplos clipes de até 15s e conclusão individual; líder encaminha ao editor após as entregas.
-- Edição com um vídeo completo por versão, revisão, devolução com comentário, nova versão, aprovação vinculada à versão vigente.
-- Social Media com fila de aprovados, calendário semanal, pendências, legenda, canal, agendamento interno e registro manual da publicação.
-- Diretor com indicadores, equipes e acompanhamento. Admin com acervo vinculado às demandas e simulações de transferência, recebimento, expiração e indisponibilidade.
-- Páginas V1.4 de armazenamento geral e suporte preservadas em `acervo-geral.html` e `pages/`; a matriz técnica e os perfis foram atualizados. O cadastro técnico sincroniza a seleção de usuários ativos e a disponibilidade de servidores ao reabrir o fluxo, quando o navegador compartilha localStorage. Acervo geral legado e acervo vinculado às demandas são conjuntos de dados demonstrativos distintos.
-- Identidade azul-marinho SECOM V1.6; listagem primeiro, formulário/modal de ações por linha, layout responsivo.
+```sh
+cd ~/domains/secom.lucascorrea.pro
+chmod 600 .env
+chmod 700 storage
+php scripts/check.php
+php scripts/migrate.php
+```
 
-## Roteiro de demonstração integrado
-1. Recepção: criar solicitação (com ou sem ofício) e anotar protocolo.
-2. Admin: em Demandas recebidas, abrir a demanda, selecionar quatro ou mais integrantes, incluindo um editor e um líder de captação. Completar briefing e prazos.
-3. Influencer: escolher cada conta da equipe no seletor superior. Adicionar clipe de até 15s, concluir sua entrega. Ao concluir todas as entregas, o líder encaminha à edição. Um clipe de 16s será rejeitado.
-4. Editor: iniciar edição e enviar versão V01. Use nome fictício ou selecione um único arquivo local.
-5. Secretário: abrir Aguardando análise, solicitar correção e informar observação. O editor inicia as correções e envia V02. Voltar ao Secretário e aprovar V02.
-6. Social Media: somente a versão aprovada aparece em Vídeos aprovados; programar canal/data/legenda, registrar link da publicação e finalizar após a guarda local confirmada. Ver calendário e pendências.
-7. Diretor: consultar indicadores e histórico. Admin: em Acervo de demandas, simular transferência ao local, recebimento e vencimento. Para demonstrar o prazo, abra um material e clique em Simular vencimento deste arquivo. A rotina também avalia prazos ao abrir a aplicação.
-8. Suporte: abrir o perfil de suporte no acesso inicial; consultar servidores, monitoramento, usuários, matriz de permissões, retenção, rotinas, backups e auditoria. Usar o link para voltar aos perfis de produção.
+O script de migração permite apenas o banco `u784961086_secom`, renomeia as tabelas legadas em inglês com RENAME TABLE e aplica os três SQL em ordem, sem DROP. Faça backup e use janela de manutenção; não execute código antigo enquanto as tabelas são renomeadas. Conflitos entre nomes antigos e novos interrompem a migração. Para banco NOVO, vazio, pode importar `database/INSTALACAO.sql` no phpMyAdmin. Para banco já usado, utilize somente `scripts/migrate.php`. Não execute em banco de outro sistema. As colunas e códigos internos foram mantidos para preservar o contrato PHP.
+4. Criar o primeiro suporte pelo terminal. Troque o e-mail de exemplo pelo seu e-mail. Escolha senha temporária exclusiva, de pelo menos 12 bytes. Não use a senha MySQL para entrar no painel.
 
-## Limitações e decisões provisórias
-O projeto é apenas HTML, CSS e JavaScript. Não possui PHP, banco de dados, segurança de autenticação real, upload, exclusão de arquivos binários, integração externa, rotinas de fundo ou publicação em redes sociais. As ações alteram metadados fictícios no navegador. Clipes selecionados são lidos localmente para obter a duração, quando o navegador suporta o formato; vídeos completos selecionados podem ser reproduzidos na mesma sessão por URL temporária. As demais prévias usam um vídeo ilustrativo. Download gera manifesto JSON demonstrativo, não os vídeos originais. Arquivos reais não permanecem armazenados após a sessão. A validação de duração e permissões deverá ser feita no servidor na fase PHP. Retomada real de uploads, verificação SHA-256, player de arquivos persistidos, segurança, backups e integração de armazenamento são requisitos futuros, não implementados. Notificações são histórico de eventos visível ao perfil, não mensagens push.
+```sh
+read -rsp 'Senha temporária (12 a 72 bytes): ' SECOM_TEMP; echo
+printf '%s\n' "$SECOM_TEMP" | php scripts/create-support.php 'Suporte SECOM' 'seu-email@exemplo.com'
+unset SECOM_TEMP
+```
 
-Nesta demonstração, Secretário e Diretor são separados; os quatro integrantes incluem editor; todos os participantes de captação devem concluir sua entrega antes de o líder encaminhar; calendário de segunda a domingo usa data/hora local do navegador; publicação é manual; cópias híbridas preservam o local; a cópia única protegida fica em exceção ao expirar. Todas essas propostas continuam sujeitas a confirmação da Secretaria. Não inserir dados reais.
+5. Acesse `https://secom.lucascorrea.pro/`. Faça login e altere a senha inicial. No menu Usuários, o suporte cria contas reais dos perfis operacionais. Não há conta padrão. Teste com uma recepção, admin, pelo menos 3 influencers e 1 editor, secretário, social media e diretor. O suporte gerencia contas e auditoria; não ganha acesso operacional por padrão.
+6. Configure PHP 8.2+ (web e CLI), PDO MySQL, HTTPS, fileinfo, `proc_open` e ffprobe executável para vídeos. `FFPROBE_PATH` deve apontar ao binário disponível na hospedagem. Sem ffprobe, uploads de vídeo são recusados, não aceitos sem verificação. Ajuste `upload_max_filesize`, `post_max_size` e limites de execução do PHP conforme a hospedagem; o limite interno padrão é 100 MiB por arquivo. Aplique o menor limite compatível com a necessidade. Não use permissões 777.
+7. Configure um Cron Job na Hostinger para executar, de hora em hora, o PHP CLI com o arquivo `/home/u784961086/domains/secom.lucascorrea.pro/scripts/maintenance.php` (confirme o caminho absoluto do PHP com `command -v php`). A rotina remove clipes vencidos após cinco dias e limpa limites de login. O acesso a clipes expirados é bloqueado mesmo antes da rotina rodar. Garanta cópias de segurança antes do vencimento; configure backups restritos e política de retenção apropriada.
 
-## Validação
-Fluxo principal executado em Chromium com HTML/CSS/JS carregados inline, pois o ambiente de teste bloqueia a navegação direta para localhost. Testes: solicitação sem ofício, mínimo de quatro pessoas, rejeição de 16s e aceitação de 15s, exclusão de acesso a demanda de outra equipe, entrega de todos os integrantes, V01 devolvida com comentário obrigatório, V02 aprovada, Social Media sem acesso à versão devolvida, agendamento, publicação, finalização e indicadores. Tela mobile em largura 390px sem overflow horizontal da página. A navegação real por arquivos separados e a integração de localStorage entre módulos precisam ser conferidas na hospedagem de teste.
+## Segurança e funcionamento
+- Hash Argon2id (64 MiB, 3 iterações, 1 thread) quando disponível; alternativa bcrypt custo 12. Salt aleatório gerenciado pelo PHP. Rehash de contas antigas após login válido. Não é criptografia reversível de senha.
+- Sessões com cookies HttpOnly/Secure/SameSite, CSRF, expiração, limitação de tentativas e revogação após mudança de senha ou conta. SQL preparado, escape de HTML, autorização de perfil e escopo de demanda no servidor.
+- Arquivos reais guardados fora do diretório público sob nomes aleatórios, downloads autorizados por sessão e escopo, tipo verificado e duração de clipes <= 15 s validada no servidor. Recepção pode anexar PDF depois de criar a demanda. O editor baixa materiais e envia versões. Secretário aprova/devolve. Social Media agenda e registra o link publicado externamente; não envia diretamente às redes.
+- Armazenamento implementado nesta versão é a hospedagem. Não há integração com outro servidor local/nuvem independente, sincronização híbrida, upload retomável, comentário por timestamp, confirmação individual de recebimento, prévia/comparação de vídeo no navegador, notificações push, administração de backups pelo painel, nem todos os módulos de infraestrutura do protótipo. Complementação retorna a equipe inteira de captação, não apenas os membros selecionados. Acervo e atividade recente usam registros reais e respeitam escopo. As novas funcionalidades são integradas aos modais e listagens PHP; não são equivalência completa de V1.9.
+- O script de implantação já existe no GitHub em `comunicacao/deploy-hostinger.sh`. Publique a versão PHP em `comunicacao/funcional/`, prepare o `.env` na hospedagem, rode a migração manual e configure o Cron conforme `comunicacao/DEPLOY_HOSTINGER.md`. Não copie o `.env` para o Git. `git pull` sozinho não atualiza os arquivos publicados. Alterações no SQL exigem migração manual; dados e mídias não são sincronizados.
 
-## Arquivos
-`index.html` — acesso e produção; `assets/workflow.js` — estado e regras simuladas; `assets/workflow.css` — estilos; `assets/icons.js` — ícones; `assets/demo.mp4` — vídeo ilustrativo; `acervo-geral.html`, `pages/`, `assets/app.js` — armazenamento geral e suporte; `AGENTS.md` — regras e requisitos do desenvolvimento futuro.
+## Verificação realizada
+PHP 8.4 CLI: testes de segurança, demandas, fluxo e planejamento de renomeação executados localmente; veja o relatório do pacote. JavaScript verificado com `node --check`. Servidor PHP local: `/` responde 302 e `/login.php` responde 200. Corrigida a colisão com `localtime()` nativa do PHP, que causava erro fatal antes da renderização. O ambiente de desenvolvimento não tem pdo_mysql nem servidor MySQL; nenhum teste de conexão ao banco real ou teste integrado de upload/fluxo com banco foi executado. O pacote é para homologação, não produção aprovada. A aprovação da Secretaria e testes de acesso, integridade e recuperação continuam necessários.
 
-## Atualização V1.6 — 04/12/2026
-- Novo nome institucional: SECOM — Gestão da Comunicação, escolhido a partir da referência enviada. Marca, títulos, login e rodapés atualizados.
-- Paleta: azul-marinho #0F172A, seleção #1E293B, fundo #F4F7FB, cartões brancos, destaques #60A5FA. Status semânticos continuam coloridos.
-- Clique no perfil superior direito ou em Trocar ambiente para abrir a nova modal. O ambiente atual é sinalizado; escolha outro perfil de produção, acervo geral (na área de acervo/suporte) ou suporte. A troca livre continua sendo exclusiva da demonstração; no PHP será limitada por autorização real.
-- Encerrar sessão no menu lateral ou na modal exige confirmação. Cancelar mantém o painel e os registros; confirmar volta ao acesso principal.
-- Alterar senha é somente uma simulação com validação de confirmação; nenhuma senha é armazenada. As chaves internas antigas de localStorage foram mantidas para preservar os registros do protótipo, quando executado na mesma origem.
+Executar verificações no servidor:
 
-### Validação da V1.6
-Chromium (HTML/CSS/JS carregados inline): troca de perfil de produção, identificação do ambiente atual, cancelamento e confirmação de saída, validação da alteração fictícia de senha, modal em largura 390px e abertura das 29 páginas legadas (incluindo modais de conta nas páginas autenticadas de demonstração), sem erros JavaScript observados. A política do ambiente de testes bloqueou navegação direta por file:// e pela origem de teste, por isso a troca entre documentos de produção e suporte e o compartilhamento persistente de dados devem ser conferidos em hospedagem estática. Os testes anteriores do fluxo audiovisual não foram repetidos integralmente nesta revisão visual.
+```sh
+php tests/security.php
+php tests/demands.php
+php tests/workflow.php
+php tests/schema.php
+php scripts/check.php
+```
 
-## M01 — Mobile First
-Atalhos inferiores por perfil/ambiente, cartões mobile de demandas e arquivos, ações de perfil em lista, modais adaptadas, formulários em uma coluna e agenda em lista no celular. Desktop mantém as tabelas e menu lateral. Não altera regras de produção nem cria autenticação ou uploads reais. Conferir em aparelhos reais e repetir o roteiro integrado de homologação.
+Roteiro de homologação: testar login incorreto/correto, troca de senha inicial, perfis e acesso cruzado, solicitação com/sem PDF, planejamento com 4 profissionais, captura com clipes válidos e rejeição de vídeo >15 s, entrega por cada influencer, edição e envio da versão, devolução pelo secretário e nova versão, aprovação, agenda e registro de publicação, finalização, downloads autorizados e negados, expiração e backup. Testar mobile e desktop e conferir logs PHP. Não usar dados reais antes de homologar.
 
-## M02 — Navegação e produtividade
-A produção recupera o contexto demonstrativo na mesma aba ao recarregar, incluindo página, filtros por conta, semana, demanda aberta e formulários compatíveis. O acervo geral mantém filtros por ambiente e página. Rascunhos de solicitação, planejamento, dados textuais de versão e agendamento são recuperáveis na mesma aba; anexos e vídeos precisam ser selecionados de novo. Ações rápidas respeitam os fluxos já existentes e o histórico foi recolhido na modal. Não constitui autenticação real, persistência compartilhada ou recuperação de mídia. Testar na hospedagem, inclusive recarga, troca de perfil, descarte, conclusão e logout.
+## Tabelas em português
 
-## M03 — Recepção e planejamento
-Cadastro rápido com sugestões de órgãos e solicitantes, informações opcionais recolhíveis e complementação de ofício na demanda existente. Admin e Diretor possuem Quadro de produção por etapas, filtros e indicadores de atraso. Admin registra indisponibilidades por período; a montagem da equipe mostra contagem, carga ativa e alertas de agenda no dia da gravação. Alertas exigem confirmação para prosseguir, sem substituir as regras de negócio. A lista de órgãos é ilustrativa, não oficial; o conflito por dia é apenas indicativo, sem comparação de horários. O quadro não permite arrastar cartões para mudar estado. Testar em celular e desktop, incluindo rascunhos, quatro integrantes, perfis e histórico. Continua sendo protótipo.
+| Legado | Atual |
+|---|---|
+| `roles` | `perfis` |
+| `users` | `usuarios` |
+| `login_limits` | `limites_login` |
+| `audit_events` | `eventos_auditoria` |
+| `demands` | `demandas` |
+| `demand_team` | `equipes_demanda` |
+| `demand_events` | `historico_demanda` |
+| `team_unavailability` | `indisponibilidades_equipe` |
+| `demand_media` | `midias_demanda` |
+| `media_reviews` | `analises_midia` |
+| `demand_publications` | `publicacoes_demanda` |
+| `demand_complements` | `complementacoes_demanda` |
 
-## M04 — Central de captação mobile
-No Influencer, abra uma demanda em captação e selecione Central de captação. A câmera e a galeria são solicitadas pelo seletor nativo; disponibilidade varia por navegador. A fila lê duração real, exibe miniaturas quando possível, permite prévia, descrição, reordenação e registro separado dos clipes válidos. Inválidos permanecem na fila. Use Adicionar clipe fictício para testar sem arquivos. A barra indica validação local, não upload. No planejamento Admin, informe cenas opcionais uma por linha; cada influencer marca suas cenas e a demanda exibe entregas por integrante. A conclusão exige ao menos um clipe disponível e fila resolvida. A fila e prévias não sobrevivem a recarga; somente metadados registrados persistem. Não há transferência real. Homologar câmera e player em celulares reais e repetir o fluxo completo.
-
-## M05 — Central de edição e aprovação
-O Editor organiza clipes por integrante, seleciona materiais, gera manifesto demonstrativo e confirma recebimento em lote. Pode solicitar gravação complementar com integrantes e motivo; Admin autoriza ou recusa. Autorização retorna à captação sem perder protocolo e versões; os integrantes selecionados registram novos clipes e o líder consolida a entrega. O Secretário possui player adaptado ao celular, comentários por trecho mm:ss, observação geral, botões separados e confirmação de aprovação ou devolução. O Editor acompanha checklist de correções da versão devolvida e pode comparar versões; as prévias reais existem somente na sessão local. Social Media recebe apenas a versão aprovada. Não há download de vídeos, upload real, armazenamento binário ou autenticação. Fluxo e interface requerem homologação em Android/iOS e desktop.
-
-## M06 a M09 — Protótipo V1.9
-- M06: central do Social Media, calendário diário/semanal/mensal, filtro por canal, legendas, compartilhamento de arquivo local quando suportado, agendamento/reagendamento e registro manual de publicação.
-- M07: alertas de pendências por conta, leitura e filtros; consulta integrada do acervo geral e das demandas sem duplicar registros, com busca e abertura na origem. Não sincroniza dispositivos nem envia notificações externas.
-- M08: PWA por HTTPS/localhost, manifesto, service worker com cache de interface e aviso de conexão, paginação progressiva de demandas e consulta integrada. Vídeos não são cacheados/enviados em segundo plano. O modo offline só é demonstrativo e requer carga inicial; suporte à instalação depende do navegador. Não usar dados reais.
-- M09: regressão técnica preliminar, 128 verificações aprovadas em ambiente simulado (82 combinações de conta/tela), mais consulta integrada, sintaxe e manifesto. Execute `node comunicacao/tests/homologacao.js` na raiz do repositório. Consulte `HOMOLOGACAO.md` para validar a hospedagem e os aparelhos. Homologação institucional e desempenho real pendentes.
+O SQL de instalação não deve ser usado para renomear um banco existente. O script PHP é o caminho de migração. Não há teste integrado MySQL neste ambiente.

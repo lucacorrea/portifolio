@@ -1,0 +1,8 @@
+SECOM — validação da revisão de tabelas
+PHP 8.4 CLI: 22 arquivos PHP com sintaxe válida.
+83 verificações aprovadas (15 segurança, 35 demandas, 24 fluxo/hash, 9 planejamento de renomeação).
+JavaScript: node --check aprovado.
+12 nomes de tabelas em português; referências FK correspondentes e nenhuma consulta PHP para nomes legados (exceto mapeamento de migração).
+Interface CSS e JS preservadas.
+MySQL real e migração RENAME TABLE ainda precisam ser testados na hospedagem; ambiente local sem pdo_mysql. Não homologado.
+O pacote não inclui .env privado nem senhas.
